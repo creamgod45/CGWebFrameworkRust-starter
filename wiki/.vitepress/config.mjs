@@ -3,33 +3,170 @@ import { defineConfig } from 'vitepress';
 /*
  * Both languages share one structure: same paths, English under /en/.
  * When adding a page, add it on both sides and give it a zh and an en title.
+ * The sections follow the PHP project's wiki, so a page there has a counterpart here.
  */
-const pages = [
-    ['quick-start', '快速上手', 'Quick Start'],
-    ['components', '使用元件', 'Using Components'],
-    ['render', '片段渲染', 'Render Fragments'],
-    ['linker', 'Linker', 'Linker'],
-    ['sync', '跟 PHP 專案同步', 'Syncing with PHP'],
-    ['limitations', '與 PHP 版的差異', 'Differences from PHP'],
-];
+const structure = {
+    quickStart: [
+        {
+            zh: '快速上手', en: 'Quick Start',
+            items: [
+                ['quick-start/', '安裝與啟動', 'Install & Run'],
+                ['quick-start/first-component', '第一個 Linker 元件', 'Your First Linker Component'],
+                ['quick-start/render', '第一個片段渲染區塊', 'Your First Render Fragment'],
+            ],
+        },
+        {
+            zh: '實作教學', en: 'Tutorials',
+            items: [
+                ['tutorials/', '總覽', 'Overview'],
+                ['tutorials/searchable-list', '可搜尋的客戶列表', 'Searchable Customer List'],
+                ['tutorials/wizard', '多步驟精靈', 'Multi-step Wizard'],
+            ],
+        },
+    ],
+    intro: [
+        {
+            zh: '介紹', en: 'Introduction',
+            items: [
+                ['intro/', '這是什麼', 'What Is This'],
+                ['intro/tradeoffs', '已知的取捨', 'Known Trade-offs'],
+            ],
+        },
+    ],
+    concepts: [
+        {
+            zh: '核心觀念', en: 'Core Ideas',
+            items: [['guide/mental-model', '心智模型', 'Mental Model']],
+        },
+        {
+            zh: '片段渲染', en: 'Render Fragments',
+            items: [
+                ['render/', '概觀', 'Overview'],
+                ['render/objects', '物件與允許清單', 'Objects & Allow Lists'],
+                ['render/state', '客戶端狀態', 'Client State'],
+                ['render/bindings', '宣告式綁定', 'Declarative Bindings'],
+                ['render/fragments', '向伺服器要片段', 'Fetching Fragments'],
+                ['render/recipes', '情境食譜', 'Recipes'],
+                ['render/troubleshooting', '疑難排解', 'Troubleshooting'],
+            ],
+        },
+        {
+            zh: 'Linker', en: 'Linker',
+            items: [
+                ['linker/', '概觀', 'Overview'],
+                ['linker/attributes', '模板屬性', 'Template Attributes'],
+                ['linker/actions', '回應與動作', 'Responses & Actions'],
+                ['linker/modes', 'Stateful 與 Stateless', 'Stateful vs Stateless'],
+                ['linker/access-control', '存取控制', 'Access Control'],
+                ['linker/errors', '錯誤處理', 'Error Handling'],
+            ],
+        },
+    ],
+    components: [
+        {
+            zh: '元件', en: 'Components',
+            items: [
+                ['components/', '元件總覽', 'Overview'],
+                ['components/badge', 'Badge', 'Badge'],
+                ['components/button', 'Button', 'Button'],
+                ['components/icon', 'Icon', 'Icon'],
+                ['components/templates', '樣板函式與屬性', 'Template Functions & Attributes'],
+                ['components/porting', '移植新元件', 'Porting a Component'],
+            ],
+        },
+    ],
+    compare: [
+        {
+            zh: '比較', en: 'Comparisons',
+            items: [
+                ['compare/', '總覽', 'Overview'],
+                ['compare/php', 'vs PHP 版', 'vs the PHP Version'],
+                ['compare/livewire', 'vs Livewire', 'vs Livewire'],
+                ['compare/htmx-hotwire', 'vs htmx / Hotwire', 'vs htmx / Hotwire'],
+                ['compare/spa', 'vs Inertia / SPA + API', 'vs Inertia / SPA + API'],
+            ],
+        },
+    ],
+    security: [
+        {
+            zh: '安全實踐', en: 'Security Practices',
+            items: [
+                ['security/', '信任邊界', 'Trust Boundaries'],
+                ['security/server', '伺服器端把關', 'Server-side Checks'],
+                ['security/client', '前端與 XSS', 'Front End & XSS'],
+                ['security/deployment', '部署與營運', 'Deployment & Operations'],
+                ['security/checklist', '審查檢查表', 'Review Checklist'],
+            ],
+        },
+    ],
+    advanced: [
+        {
+            zh: '進階篇幅', en: 'Advanced',
+            items: [
+                ['advanced/', '總覽', 'Overview'],
+                ['advanced/table-repeat', 'dom.repeat：隱藏模板與重複結構', 'dom.repeat: Hidden Templates & Repeats'],
+                ['advanced/triggers', '動作監聽與觸發', 'Triggers & Listeners'],
+                ['advanced/actions', 'Action 控管', 'Governing Actions'],
+                ['advanced/timing', '時序執行方式', 'Execution Order'],
+                ['advanced/testing', '測試', 'Testing'],
+                ['advanced/sync', '跟 PHP 專案同步', 'Syncing with PHP'],
+                ['advanced/commands', '指令與工具', 'Commands & Tools'],
+            ],
+        },
+        {
+            zh: '參考', en: 'Reference',
+            items: [
+                ['advanced/api', 'Rust API 字典', 'Rust API Dictionary'],
+                ['advanced/reference', '屬性速查表', 'Attribute Cheat Sheet'],
+            ],
+        },
+    ],
+};
+
+const sidebarSections = {
+    'quick-start/': 'quickStart',
+    'tutorials/': 'quickStart',
+    'intro/': 'intro',
+    'guide/': 'concepts',
+    'render/': 'concepts',
+    'linker/': 'concepts',
+    'components/': 'components',
+    'compare/': 'compare',
+    'security/': 'security',
+    'advanced/': 'advanced',
+};
 
 function sidebarFor(lang, prefix) {
-    return [
-        {
-            text: lang === 'zh' ? '文件' : 'Guide',
-            items: pages.map(([path, zh, en]) => ({ text: lang === 'zh' ? zh : en, link: prefix + path })),
-        },
-    ];
+    const sidebar = {};
+
+    for (const [path, key] of Object.entries(sidebarSections)) {
+        sidebar[prefix + path] = structure[key].map((group) => ({
+            text: group[lang],
+            items: group.items.map(([link, zh, en]) => ({ text: lang === 'zh' ? zh : en, link: prefix + link })),
+        }));
+    }
+
+    return sidebar;
 }
 
 function navFor(lang, prefix) {
     const t = (zh, en) => (lang === 'zh' ? zh : en);
 
     return [
-        { text: t('快速上手', 'Quick Start'), link: prefix + 'quick-start' },
-        { text: t('元件', 'Components'), link: prefix + 'components' },
-        { text: t('片段渲染', 'Render'), link: prefix + 'render' },
-        { text: 'Linker', link: prefix + 'linker' },
+        { text: t('快速上手', 'Quick Start'), link: prefix + 'quick-start/' },
+        { text: t('介紹', 'Introduction'), link: prefix + 'intro/' },
+        {
+            text: t('學習概念', 'Concepts'),
+            items: [
+                { text: t('心智模型', 'Mental Model'), link: prefix + 'guide/mental-model' },
+                { text: t('片段渲染', 'Render Fragments'), link: prefix + 'render/' },
+                { text: 'Linker', link: prefix + 'linker/' },
+            ],
+        },
+        { text: t('元件', 'Components'), link: prefix + 'components/' },
+        { text: t('比較', 'Compare'), link: prefix + 'compare/' },
+        { text: t('安全', 'Security'), link: prefix + 'security/' },
+        { text: t('進階', 'Advanced'), link: prefix + 'advanced/' },
     ];
 }
 
@@ -42,6 +179,14 @@ export default defineConfig({
     // The quick start points at the local dev server.
     ignoreDeadLinks: [/^https?:\/\/localhost/],
     lastUpdated: true,
+
+    markdown: {
+        // MiniJinja's {{ … }} in inline code is not a Vue interpolation (fenced blocks are already v-pre).
+        config(md) {
+            const render = md.renderer.rules.code_inline;
+            md.renderer.rules.code_inline = (...args) => render(...args).replace(/^<code/, '<code v-pre');
+        },
+    },
 
     locales: {
         root: {
