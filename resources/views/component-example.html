@@ -1,0 +1,19 @@
+{% extends "layouts.site" %}
+
+{% block title %}cg-component{% endblock %}
+
+{% block content %}
+    <main class="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-12">
+        <h1 class="text-2xl font-semibold">cg-component</h1>
+
+        <div class="flex flex-wrap items-center gap-2">
+            {{ status }}
+            {{ cg_badge("Template function", color="primary") }}
+        </div>
+
+        <form method="GET" action="/components" class="flex flex-wrap gap-2">
+            {{ cg_button("送出", icon="check", type="submit") }}
+            {{ cg_button("取消", variant="ghost", color="neutral") }}
+        </form>
+    </main>
+{% endblock %}
