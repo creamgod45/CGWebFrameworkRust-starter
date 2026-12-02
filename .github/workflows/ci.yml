@@ -22,7 +22,9 @@ jobs:
             # Override .cargo/config.toml's shared local build-dir for rust-cache...
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
             DB_CONNECTION: sqlite
-            DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
+            # In-memory: each test's pool gets its own database. A shared SQLite file can hit
+            # "database is locked" when parallel tests prepare their copies on a slow runner.
+            DATABASE_URL: 'sqlite::memory:'
         steps:
             - uses: actions/checkout@v7
 
