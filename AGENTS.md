@@ -17,7 +17,8 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
 - `crates/cg-component/` — CG components (Badge, Button, Icon…) that render their own HTML, matching the PHP cg-component markup.
 - `resources/views/layouts/site.html` + `resources/css/site.css` — layout and stylesheet for server-rendered pages.
-- `resources/css/cg-component.css` — generated from the PHP repository by `scripts/sync-php-assets.py`; never edit by hand.
+- `resources/css/cg-component.css`, `resources/js/cg/`, `resources/js/cg-lang.json` — generated from the PHP repository by `scripts/sync-php-assets.py`; never edit by hand.
+- `crates/cg-component/src/runtime/` — server side of the PHP JS runtime: render fragments and Linker (same endpoints and JSON as PHP). `src/cg/` holds this app's fragments and Linker components; register new ones in `src/cg/mod.rs`.
 
 ## Commands
 
@@ -54,3 +55,4 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - The PHP cg-component package is the source of truth for markup and CSS. A Rust component must render the same element tree, attributes and classes as the PHP Blade view; prove it with a test in `crates/cg-component/tests/php_parity.rs` against the copied snapshots.
 - Pages use server-rendered views with state in the GET query string, so they work without JavaScript.
 - Use components from Rust (`Badge::new(..).render()` passed with `View::with_html`) or from templates (`{{ cg_badge(..) }}`), never by hand-writing `cg-*` markup.
+- Interactive behaviour goes through the synced runtime: `runtime::render_auto` / `render_trigger` / `render_object` attributes and `LinkerComponent`s. Keep the wire format identical to PHP; `tests/runtime.rs` checks it over HTTP.
