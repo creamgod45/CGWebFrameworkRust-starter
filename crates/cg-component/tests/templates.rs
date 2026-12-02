@@ -59,3 +59,76 @@ fn invalid_options_fail_with_the_php_message() {
 fn boolean_button_values_follow_php() {
     assert!(render(r#"{{ cg_button("x", name="flag", value=true) }}"#).contains(r#"name="flag" value="1""#));
 }
+
+#[test]
+fn all_61_template_functions_render_from_minijinja() {
+    let calls = [
+        r#"{{ cg_badge("New") }}"#,
+        r#"{{ cg_heading("Title", level=2) }}"#,
+        r#"{{ cg_icon("check") }}"#,
+        r#"{{ cg_image("/a.png", alt="A") }}"#,
+        r#"{{ cg_label("Name", for="name") }}"#,
+        r#"{{ cg_separator() }}"#,
+        r#"{{ cg_stack(items=[cg_badge("A")]) }}"#,
+        r#"{{ cg_button("Save") }}"#,
+        r#"{{ cg_button_group(items=[cg_button("A")]) }}"#,
+        r#"{{ cg_dropdown_menu("More", items=[cg_button("Edit")]) }}"#,
+        r#"{{ cg_link("Docs", "/docs") }}"#,
+        r#"{{ cg_checkbox("agree", label="Agree") }}"#,
+        r#"{{ cg_color_picker("brand", label="Color") }}"#,
+        r#"{{ cg_combobox("city", label="City", options=[{"value": "tpe", "label": "Taipei"}]) }}"#,
+        r#"{{ cg_date_input("dob", label="Date") }}"#,
+        r#"{{ cg_date_picker("due", label="Due") }}"#,
+        r#"{{ cg_file_upload("avatar", label="Avatar") }}"#,
+        r#"{{ cg_radio_button("plan", "pro", label="Pro") }}"#,
+        r#"{{ cg_rating("score", label="Score", value=4) }}"#,
+        r#"{{ cg_rich_text_editor("body", label="Body") }}"#,
+        r#"{{ cg_search_input("q", label="Search") }}"#,
+        r#"{{ cg_segmented_control("view", label="View", options=[{"value": "grid", "label": "Grid"}]) }}"#,
+        r#"{{ cg_select("lang", label="Lang", options=[{"value": "zh", "label": "中文"}]) }}"#,
+        r#"{{ cg_slider("vol", label="Volume", value=50) }}"#,
+        r#"{{ cg_text_area("bio", label="Bio") }}"#,
+        r#"{{ cg_text_input("email", label="Email") }}"#,
+        r#"{{ cg_toggle("dark", label="Dark") }}"#,
+        r#"{{ cg_accordion(items=[{"key": "q1", "label": "Q1", "content": "A1"}]) }}"#,
+        r#"{{ cg_chart("sales", series=[{"field": "rev", "label": "Revenue"}]) }}"#,
+        r#"{{ cg_item_list(items=[{"key": "i1", "label": "Item 1"}]) }}"#,
+        r#"{{ cg_table(columns=[{"key": "name", "label": "Name"}], rows=[{"key": "r1", "name": "Alice"}]) }}"#,
+        r#"{{ cg_tabs(tabs=[{"key": "t1", "label": "Tab 1", "content": "Body"}]) }}"#,
+        r#"{{ cg_tree_view(nodes=[{"key": "n1", "label": "Root"}]) }}"#,
+        r#"{{ cg_alert("Saved", type="success") }}"#,
+        r#"{{ cg_callout("Tip", type="info") }}"#,
+        r#"{{ cg_toast("Done", type="success") }}"#,
+        r#"{{ cg_breadcrumbs(items=[{"key": "home", "label": "Home", "url": "/"}]) }}"#,
+        r#"{{ cg_navigation(items=[{"key": "home", "label": "Home", "url": "/"}]) }}"#,
+        r#"{{ cg_pagination(1, 3, "/items") }}"#,
+        r#"{{ cg_progress_bar("Upload", value=60) }}"#,
+        r#"{{ cg_progress_indicator("Sync", value=75) }}"#,
+        r#"{{ cg_skeleton() }}"#,
+        r#"{{ cg_spinner() }}"#,
+        r#"{{ cg_stepper(steps=[{"key": "s1", "label": "Step 1"}]) }}"#,
+        r#"{{ cg_avatar("Alice") }}"#,
+        r#"{{ cg_card(title="Card", body="Hello") }}"#,
+        r#"{{ cg_carousel(slides=[{"key": "s1", "content": "Slide 1"}]) }}"#,
+        r#"{{ cg_file("report.pdf", "/files/report.pdf") }}"#,
+        r#"{{ cg_quote("Keep it simple.") }}"#,
+        r#"{{ cg_sound("/audio/demo.mp3") }}"#,
+        r#"{{ cg_video("/video/demo.mp4") }}"#,
+        r#"{{ cg_drawer("filters", title="Filters") }}"#,
+        r#"{{ cg_modal("confirm", title="Confirm") }}"#,
+        r#"{{ cg_popover(cg_button("Open"), "Details", title="Info") }}"#,
+        r#"{{ cg_tooltip(cg_button("Info"), "Helpful hint") }}"#,
+        r#"{{ cg_field_set("Account", items=[cg_text_input("user")]) }}"#,
+        r#"{{ cg_footer(copyright="© 2026") }}"#,
+        r#"{{ cg_header(brand="CG", brand_url="/") }}"#,
+        r#"{{ cg_hero("Welcome") }}"#,
+        r#"{{ cg_skip_link("main") }}"#,
+        r#"{{ cg_visually_hidden("Hidden") }}"#,
+    ];
+
+    assert_eq!(calls.len(), 61);
+    for tpl in calls {
+        let out = render(tpl);
+        assert!(out.starts_with('<'), "template `{tpl}` rendered: {out}");
+    }
+}

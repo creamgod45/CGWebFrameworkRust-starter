@@ -122,6 +122,14 @@ pub fn has(name: &str) -> bool {
     registry().read().expect("render registry").contains_key(name)
 }
 
+/// All registered fragment names, sorted alphabetically.
+#[must_use]
+pub fn registered() -> Vec<String> {
+    let mut names: Vec<String> = registry().read().expect("render registry").keys().cloned().collect();
+    names.sort();
+    names
+}
+
 fn renderer(name: &str) -> Option<Renderer> {
     registry().read().expect("render registry").get(name).cloned()
 }

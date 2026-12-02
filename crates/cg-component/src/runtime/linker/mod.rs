@@ -46,7 +46,10 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 
-pub use response::{Action, BUILTIN_ACTIONS, FailureKind, LinkerResponse, On, messages};
+pub use response::{
+    ACTION_TYPES, Action, ActionDefinition, BUILTIN_ACTIONS, FailureKind, LinkerResponse, On, define_action,
+    defined_actions, is_valid_action_name, is_valid_action_type, is_valid_arg_name, messages,
+};
 
 use super::endpoints;
 use crate::Attributes;
@@ -57,10 +60,31 @@ pub type Args = Map<String, Value>;
 /// Minimum milliseconds between submissions (`data-linker-min-delay`, PHP 0.8 s).
 pub const MIN_DELAY_MS: u64 = 800;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum LinkerMode {
     Stateful,
     Stateless,
+}
+
+impl LinkerMode {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Stateful => "stateful",
+            Self::Stateless => "stateless",
+        }
+    }
+}
+
+/// Public metadata for a registered Linker component (used by `linker:list` and audits).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LinkerInfo {
+    pub alias: &'static str,
+    pub type_name: &'static str,
+    pub mode: LinkerMode,
+    pub methods: &'static [&'static str],
+    pub allows_referer_urls: &'static [&'static str],
 }
 
 /// What a component knows about the call.
@@ -114,7 +138,10 @@ struct Dispatched {
 
 #[derive(Clone, Copy)]
 struct Entry {
+    type_name: &'static str,
     mode: LinkerMode,
+    methods: &'static [&'static str],
+    allows_referer_urls: &'static [&'static str],
     dispatch: fn(Option<Value>, LinkerContext, String, Args) -> BoxFuture<Dispatched>,
 }
 
@@ -129,17 +156,45 @@ fn registry() -> &'static RwLock<HashMap<&'static str, Entry>> {
 ///
 /// Panics when the alias or a method name doesn't follow the PHP naming rules.
 pub fn register<C: LinkerComponent>() {
-    assert!(valid_alias(C::ALIAS), "Linker alias 不合法：{}", C::ALIAS);
+    assert!(is_valid_alias(C::ALIAS), "Linker alias 不合法：{}", C::ALIAS);
     for method in C::METHODS {
-        assert!(valid_method(method), "Linker 方法名稱不合法：{}::{method}", C::ALIAS);
+        assert!(is_valid_method(method), "Linker 方法名稱不合法：{}::{method}", C::ALIAS);
     }
     registry().write().expect("linker registry").insert(
         C::ALIAS,
         Entry {
+            type_name: std::any::type_name::<C>(),
             mode: C::MODE,
+            methods: C::METHODS,
+            allows_referer_urls: C::ALLOWS_REFERER_URLS,
             dispatch: |state, context, method, args| Box::pin(dispatch::<C>(state, context, method, args)),
         },
     );
+}
+
+/// Metadata for every registered Linker component, sorted by alias.
+#[must_use]
+pub fn registered() -> Vec<LinkerInfo> {
+    let mut list: Vec<LinkerInfo> = registry()
+        .read()
+        .expect("linker registry")
+        .iter()
+        .map(|(alias, entry)| LinkerInfo {
+            alias,
+            type_name: entry.type_name,
+            mode: entry.mode,
+            methods: entry.methods,
+            allows_referer_urls: entry.allows_referer_urls,
+        })
+        .collect();
+    list.sort_by_key(|info| info.alias);
+    list
+}
+
+/// Returns the mode of a registered Linker alias.
+#[must_use]
+pub fn mode(alias: &str) -> Option<LinkerMode> {
+    entry(alias).map(|(_, entry)| entry.mode)
 }
 
 fn entry(alias: &str) -> Option<(&'static str, Entry)> {
@@ -150,13 +205,17 @@ fn entry(alias: &str) -> Option<(&'static str, Entry)> {
         .map(|(alias, entry)| (*alias, *entry))
 }
 
-fn valid_alias(alias: &str) -> bool {
+/// Validates a Linker alias (`^[a-z][a-zA-Z0-9]*$`, max 64 chars).
+#[must_use]
+pub fn is_valid_alias(alias: &str) -> bool {
     alias.len() <= 64
         && alias.chars().next().is_some_and(|c| c.is_ascii_lowercase())
         && alias.chars().all(|c| c.is_ascii_alphanumeric())
 }
 
-fn valid_method(method: &str) -> bool {
+/// Validates a Linker method name (`^[a-zA-Z][a-zA-Z0-9]*$`, max 64 chars).
+#[must_use]
+pub fn is_valid_method(method: &str) -> bool {
     method.len() <= 64
         && method.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
         && method.chars().all(|c| c.is_ascii_alphanumeric())
@@ -406,7 +465,7 @@ fn args_of(body: &Args, errors: &mut Map<String, Value>) -> Args {
 
 fn check_method(body: &Args, errors: &mut Map<String, Value>) -> String {
     let method = text(body, "method").unwrap_or_default().to_owned();
-    if !valid_method(&method) {
+    if !is_valid_method(&method) {
         errors.insert("method".into(), json!(["The method field format is invalid."]));
     }
     method
@@ -430,7 +489,7 @@ pub async fn stateful<U: Authenticatable>(
 
     let mut errors = Map::new();
     let alias = text(&body, "component").unwrap_or_default().to_owned();
-    if !valid_alias(&alias) {
+    if !is_valid_alias(&alias) {
         errors.insert("component".into(), json!(["The component field format is invalid."]));
     }
     let instance = text(&body, "instance").unwrap_or_default().to_owned();
@@ -613,11 +672,11 @@ mod tests {
 
     #[test]
     fn names_follow_the_php_rules() {
-        assert!(valid_alias("customerList"));
-        assert!(!valid_alias("Customer"));
-        assert!(!valid_alias("customer-list"));
-        assert!(valid_method("increment"));
-        assert!(!valid_method("1x"));
+        assert!(is_valid_alias("customerList"));
+        assert!(!is_valid_alias("Customer"));
+        assert!(!is_valid_alias("customer-list"));
+        assert!(is_valid_method("increment"));
+        assert!(!is_valid_method("1x"));
     }
 
     #[test]

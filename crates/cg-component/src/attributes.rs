@@ -105,6 +105,24 @@ impl Attributes {
     /// Renders ` class="defaults extra" other="…"` (with a leading space when anything renders).
     #[must_use]
     pub fn render(&self, default_classes: &[&str]) -> String {
+        self.render_with(default_classes, &[], &[])
+    }
+
+    /// Renders `default_classes` + custom classes + custom attributes excluding `except`.
+    #[must_use]
+    pub fn render_except(&self, default_classes: &[&str], except: &[&str]) -> String {
+        self.render_with(default_classes, &[], except)
+    }
+
+    /// Mirrors PHP `HasAttributes::attributesHtml($defaults, $except)`: default classes come first,
+    /// default attributes come next, and caller attributes override defaults unless listed in `except`.
+    #[must_use]
+    pub fn render_with(
+        &self,
+        default_classes: &[&str],
+        defaults: &[(&str, Option<AttributeValue>)],
+        except: &[&str],
+    ) -> String {
         let mut html = String::new();
 
         let classes: Vec<&str> = default_classes
@@ -118,7 +136,23 @@ impl Attributes {
             let _ = write!(html, " class=\"{}\"", escape(&classes.join(" ")));
         }
 
+        let mut merged: Vec<(String, AttributeValue)> = Vec::new();
+        for (name, value) in defaults {
+            if let Some(value) = value {
+                merged.push(((*name).to_owned(), value.clone()));
+            }
+        }
         for (name, value) in &self.entries {
+            if except.contains(&name.as_str()) {
+                continue;
+            }
+            match merged.iter_mut().find(|(existing, _)| existing == name) {
+                Some((_, existing)) => *existing = value.clone(),
+                None => merged.push((name.clone(), value.clone())),
+            }
+        }
+
+        for (name, value) in &merged {
             match value {
                 AttributeValue::Flag(false) => {}
                 AttributeValue::Flag(true) => {

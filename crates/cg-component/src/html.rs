@@ -48,6 +48,89 @@ impl Content {
             Self::Html(_) => None,
         }
     }
+
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Self::Text(text) => text.is_empty(),
+            Self::Html(html) => html.as_str().is_empty(),
+        }
+    }
+
+    pub fn write_html(&self, html: &mut String) {
+        html.push_str(&self.to_markup());
+    }
+}
+
+/// Validates a safe URL for general navigation links (relative, `http`, `https`, `mailto`, `tel`).
+#[must_use]
+pub fn safe_link_url(url: &str) -> bool {
+    safe_url_matches(url, &["http", "https", "mailto", "tel"])
+}
+
+/// Validates a safe URL for media sources (`img`, `audio`, `video`, relative or `http`/`https`).
+#[must_use]
+pub fn safe_media_url(url: &str) -> bool {
+    safe_http_url(url)
+}
+
+/// Validates a safe URL for forms, pagination, sorting, and actions (relative or `http`/`https`).
+#[must_use]
+pub fn safe_http_url(url: &str) -> bool {
+    safe_url_matches(url, &["http", "https"])
+}
+
+fn safe_url_matches(url: &str, schemes: &[&str]) -> bool {
+    if url.is_empty() {
+        return true;
+    }
+    if url != url.trim() || url.bytes().any(|b| b <= 0x20 || b == 0x7F || b == b'\\') {
+        return false;
+    }
+    if url.starts_with('/') || url.starts_with('#') || url.starts_with('?') {
+        return true;
+    }
+    // RFC 3986 scheme check before the first `/`, `?`, or `#`.
+    let head = url.split(['/', '?', '#']).next().unwrap_or(url);
+    match head.split_once(':') {
+        None => true,
+        Some((scheme, _)) => {
+            !scheme.is_empty()
+                && scheme.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
+                && scheme
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
+                && schemes.iter().any(|allowed| scheme.eq_ignore_ascii_case(allowed))
+        }
+    }
+}
+
+/// Validates an HTML ID (`^[A-Za-z][A-Za-z0-9_:.-]*$`).
+#[must_use]
+pub fn is_valid_html_id(id: &str) -> bool {
+    let mut chars = id.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | ':' | '.' | '-'))
+}
+
+/// Produces a lowercase ASCII slug like Laravel `Str::slug` for field/component IDs.
+#[must_use]
+pub fn slug(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    let mut prev_dash = true;
+    for ch in value.chars() {
+        if ch.is_ascii_alphanumeric() {
+            out.push(ch.to_ascii_lowercase());
+            prev_dash = false;
+        } else if !prev_dash {
+            out.push('-');
+            prev_dash = true;
+        }
+    }
+    while out.ends_with('-') {
+        out.pop();
+    }
+    out
 }
 
 impl From<&str> for Content {

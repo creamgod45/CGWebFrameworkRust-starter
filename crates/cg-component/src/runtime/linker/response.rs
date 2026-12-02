@@ -9,6 +9,9 @@
 //! actions.js` registers, and [`Action`] knows the same table, so a typo fails here instead of in
 //! the browser.
 
+use std::collections::BTreeMap;
+use std::sync::{OnceLock, RwLock};
+
 use laravel::http::StatusCode;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
@@ -87,6 +90,17 @@ pub struct Action {
     args: Map<String, Value>,
 }
 
+/// Supported argument types for Linker action specs (`?` suffix marks optional).
+pub const ACTION_TYPES: &[&str] = &["string", "int", "number", "bool", "array", "mixed"];
+
+/// Metadata for a registered Linker action (built-in or application-defined).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct ActionDefinition {
+    pub name: String,
+    pub args: Vec<(String, String)>,
+    pub builtin: bool,
+}
+
 /// `(name, [(arg, type)])`; a type ending in `?` is optional. Mirrors PHP `LinkerAction`.
 pub const BUILTIN_ACTIONS: &[(&str, &[(&str, &str)])] = &[
     ("dom.scrollTo", &[("target", "string")]),
@@ -119,7 +133,6 @@ pub const BUILTIN_ACTIONS: &[(&str, &[(&str, &str)])] = &[
         &[("items", "array"), ("ref", "string?"), ("mode", "string?")],
     ),
     ("ui.toast", &[("level", "string"), ("message", "string")]),
-    ("ui.test", &[("level", "string"), ("message", "string")]),
     (
         "ui.confirm",
         &[
@@ -133,30 +146,101 @@ pub const BUILTIN_ACTIONS: &[(&str, &[(&str, &str)])] = &[
     ),
 ];
 
+type ActionSpec = Vec<(String, String)>;
+type CustomActionMap = BTreeMap<String, ActionSpec>;
+
+fn custom_actions() -> &'static RwLock<CustomActionMap> {
+    static REGISTRY: OnceLock<RwLock<CustomActionMap>> = OnceLock::new();
+    REGISTRY.get_or_init(Default::default)
+}
+
+/// Registers an application-defined Linker action spec (mirrors PHP `LinkerAction::define()`).
+///
+/// # Panics
+///
+/// Panics when `name` is not `namespace.action` or when any parameter name/type is invalid.
+pub fn define_action(name: &str, spec: &[(&str, &str)]) {
+    assert!(
+        is_valid_action_name(name),
+        "Linker 動作名稱不合法（需為 namespace.action）：{name}"
+    );
+    let mut normalized = Vec::with_capacity(spec.len());
+    for (arg, kind) in spec {
+        assert!(is_valid_arg_name(arg), "Linker 動作 {name} 的參數名不合法：{arg}");
+        assert!(
+            is_valid_action_type(kind),
+            "Linker 動作 {name} 的參數 {arg} 型別不合法：{kind}"
+        );
+        normalized.push(((*arg).to_owned(), (*kind).to_owned()));
+    }
+    custom_actions()
+        .write()
+        .expect("custom linker action registry")
+        .insert(name.to_owned(), normalized);
+}
+
+/// Returns every defined Linker action (built-in + application-defined), sorted by name.
+#[must_use]
+pub fn defined_actions() -> Vec<ActionDefinition> {
+    let mut actions: BTreeMap<String, ActionDefinition> = BTreeMap::new();
+    for (name, spec) in BUILTIN_ACTIONS {
+        actions.insert(
+            (*name).to_owned(),
+            ActionDefinition {
+                name: (*name).to_owned(),
+                args: spec.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(),
+                builtin: true,
+            },
+        );
+    }
+    for (name, spec) in custom_actions().read().expect("custom linker action registry").iter() {
+        actions.insert(
+            name.clone(),
+            ActionDefinition {
+                name: name.clone(),
+                args: spec.clone(),
+                builtin: false,
+            },
+        );
+    }
+    actions.into_values().collect()
+}
+
+fn spec_for(name: &str) -> Option<Vec<(String, String)>> {
+    if let Some((_, spec)) = BUILTIN_ACTIONS.iter().find(|(builtin, _)| *builtin == name) {
+        return Some(spec.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect());
+    }
+    custom_actions()
+        .read()
+        .expect("custom linker action registry")
+        .get(name)
+        .cloned()
+}
+
 impl Action {
-    /// An action by name. Built-in names have their arguments checked against the table; other
-    /// names must look like `scope.name` (an action the application registered in JavaScript).
+    /// An action by name. Built-in and [`define_action`]-registered names have their arguments
+    /// checked against the table; other names must look like `scope.name`.
     ///
     /// # Errors
     ///
     /// Returns a message for a malformed name, a missing or unknown argument, or a wrong type.
     pub fn new(name: &str, args: Value) -> Result<Self, String> {
-        if !valid_name(name) {
+        if !is_valid_action_name(name) {
             return Err(format!("Linker 動作名稱不合法：{name}"));
         }
         let Value::Object(args) = args else {
             return Err(format!("Linker 動作 {name} 的參數必須是物件。"));
         };
 
-        if let Some((_, spec)) = BUILTIN_ACTIONS.iter().find(|(builtin, _)| *builtin == name) {
+        if let Some(spec) = spec_for(name) {
             for key in args.keys() {
                 if !spec.iter().any(|(arg, _)| arg == key) {
                     return Err(format!("Linker 動作 {name} 不認得參數 {key}。"));
                 }
             }
-            for (arg, kind) in *spec {
+            for (arg, kind) in &spec {
                 let optional = kind.ends_with('?');
-                match args.get(*arg) {
+                match args.get(arg.as_str()) {
                     None | Some(Value::Null) if optional => {}
                     None => return Err(format!("Linker 動作 {name} 缺少參數 {arg}。")),
                     Some(value) if !matches_type(value, kind.trim_end_matches('?')) => {
@@ -239,8 +323,9 @@ impl Action {
     }
 }
 
-fn valid_name(name: &str) -> bool {
-    // ^[a-z][a-z0-9]*\.[a-z][a-zA-Z0-9]*$
+/// Validates a Linker action name: `^[a-z][a-z0-9]*\.[a-z][a-zA-Z0-9]*$`.
+#[must_use]
+pub fn is_valid_action_name(name: &str) -> bool {
     let Some((scope, action)) = name.split_once('.') else {
         return false;
     };
@@ -249,6 +334,20 @@ fn valid_name(name: &str) -> bool {
         && scope.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
         && lower_start(action)
         && action.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+/// Validates a Linker action parameter name: `^[a-zA-Z][a-zA-Z0-9_]*$`.
+#[must_use]
+pub fn is_valid_arg_name(name: &str) -> bool {
+    name.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
+        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// Validates a Linker action parameter type (`string`, `int`, `number`, `bool`, `array`, `mixed`, optionally suffixed with `?`).
+#[must_use]
+pub fn is_valid_action_type(kind: &str) -> bool {
+    let base = kind.strip_suffix('?').unwrap_or(kind);
+    ACTION_TYPES.contains(&base)
 }
 
 fn matches_type(value: &Value, kind: &str) -> bool {
@@ -439,5 +538,20 @@ mod tests {
         assert!(Action::new("Bad.name", json!({})).is_err());
         assert!(Action::new("app.custom", json!({"anything": 1})).is_ok());
         assert!(Action::new("form.reset", json!({})).is_ok());
+    }
+
+    #[test]
+    fn custom_defined_actions_are_validated() {
+        define_action("app.testSpinner", &[("target", "string"), ("on", "bool?")]);
+
+        assert!(Action::new("app.testSpinner", json!({"target": "#box"})).is_ok());
+        assert!(Action::new("app.testSpinner", json!({"target": "#box", "on": true})).is_ok());
+        assert!(Action::new("app.testSpinner", json!({})).is_err());
+        assert!(Action::new("app.testSpinner", json!({"target": 123})).is_err());
+        assert!(
+            defined_actions()
+                .iter()
+                .any(|a| a.name == "app.testSpinner" && !a.builtin)
+        );
     }
 }

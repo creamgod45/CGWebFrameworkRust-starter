@@ -9,6 +9,9 @@ pub fn configure() -> ApplicationBuilder {
     crate::cg::register();
 
     Application::configure()
+        .with_providers(|providers| {
+            providers.add(cg_component::CgServiceProvider);
+        })
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
@@ -21,14 +24,10 @@ pub fn configure() -> ApplicationBuilder {
                 .channels(routes::channels::routes)
                 .health("/up");
         })
-        .with_views(|views, _| {
-            cg_component::register(views);
-        })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
-                    .append(example_middleware)
-                    .append(cg_component::runtime::share_head);
+                    .append(example_middleware);
             });
         })
 }

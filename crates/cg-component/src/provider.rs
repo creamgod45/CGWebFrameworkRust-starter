@@ -1,0 +1,23 @@
+//! Laravel for Rust [`ServiceProvider`] for `cg-component`.
+//!
+//! Registering [`CgServiceProvider`] in `src/app.rs` wires:
+//! - MiniJinja template functions (`cg_badge`, `cg_button`, `cg_icon`, `cg_head`, `cg_html_attrs`)
+//! - Web middleware (`cg_component::runtime::share_head`)
+//! - Package CLI commands (`linker:list`, `make:linker`, `make:linker-action`, `component:list`,
+//!   `component:lint`, `make:component`)
+
+use laravel::container::Registrar;
+use laravel::foundation::ServiceProvider;
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CgServiceProvider;
+
+impl ServiceProvider for CgServiceProvider {
+    fn register(&self, app: &mut Registrar) {
+        app.views().minijinja(crate::jinja::add_functions);
+        app.middleware().web(|web| {
+            web.append(crate::runtime::share_head);
+        });
+        app.discover(env!("CARGO_CRATE_NAME"));
+    }
+}
