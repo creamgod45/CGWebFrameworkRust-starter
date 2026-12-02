@@ -4,6 +4,8 @@
 
 cg-component 原本是 PHP（Laravel 13 + Blade）的元件框架，設計原則是：伺服器端渲染 HTML、狀態都放在 GET 查詢字串、沒有 JavaScript 也能用。Laravel for Rust 不能跑 Blade（它的樣板是 MiniJinja），所以這裡的元件改成 **Rust struct 自己輸出 HTML**，輸出的結構跟 PHP 版一致，因此 **CSS 與 JavaScript runtime 都原封不動共用**。PHP 版的互動功能（片段渲染 `renderBlade` / `renderAuto` / `renderObject` 與 Linker）也已移植：瀏覽器端用同一份 JS，伺服器端由 `cg_component::runtime` 回應同樣的 JSON。
 
+完整文件（中文／English）：<https://creamgod45.github.io/CGWebFrameworkRust-starter/>，原始檔在 `wiki/`（VitePress），推到 `main` 時由 `.github/workflows/wiki-pages.yml` 自動部署。本機預覽：`cd wiki && npm install && npm run dev`。
+
 ## 需求
 
 - Rust 1.99 以上
