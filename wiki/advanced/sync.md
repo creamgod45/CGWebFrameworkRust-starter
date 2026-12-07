@@ -54,7 +54,7 @@ npm run build
 - PHP 專案改了 `resources/js/` 裡 runtime 用到的模組（`state.js`、`linker.js`、`renderBlade.js`、元件 binder…）。
 - PHP 專案新增了內建動作 → 同步後還要把規格加進 `BUILTIN_ACTIONS`。
 - PHP 專案改了 runtime 的翻譯（`lang/*/linker.php` 等）。
-- 移植新元件前（先確定 snapshot 是最新的）。
+- 新增或調整元件前（先確定 snapshot 是最新的）。
 
 ## 什麼東西不在同步範圍
 

@@ -16,5 +16,5 @@
 附錄：[屬性速查表](./reference)。
 
 ::: info PHP 版有、這裡沒有的篇章
-PHP wiki 的「Table 資料表」與「圖表（amCharts）」是那兩個元件的使用說明；Rust 版還沒移植這兩個元件，所以沒有對應頁面。瀏覽器端的 JS（`table.js`、`chart/`）已經同步過來，移植時照[移植新元件](/components/porting)的步驟做。
+PHP wiki 的「Table 資料表」與「圖表（amCharts）」對應 [Table](/components/table) 與 [Chart](/components/chart) 兩頁。
 :::

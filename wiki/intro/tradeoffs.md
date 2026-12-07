@@ -10,7 +10,7 @@
 
 Rust 版另外有幾個取捨：
 
-- **元件要用 Rust 寫一次。** Blade view 不能直接用，每個元件都要移植成 builder，並用 snapshot 測試證明輸出一致。目前只有 Badge、Button、Icon。
+- **元件要用 Rust 寫一次。** Blade view 不能直接用，每個元件都要移植成 builder，並用 snapshot 測試證明輸出一致。目前已提供 64 個元件。
 - **片段渲染函式拿不到登入的使用者。** `RenderInput` 只有 `method`、`params`、`target`、`url`。需要依使用者決定內容時，讓 Linker 決定（它知道 `context.user`），見[伺服器端把關](/security/server#片段函式看不到使用者)。
 - **沒有屬性巨集。** PHP 的 `#[Validate]`、`#[RequiresAuth]`、`#[Authorize]` 在 Rust 裡是 `call` 方法裡的幾行程式碼。少了宣告式的一覽，多了編譯器檢查。
 - **Linker 一律要登入。** 端點在沒有使用者時直接回 401。匿名功能請走一般路由或片段渲染。

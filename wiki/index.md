@@ -28,7 +28,7 @@ features:
     link: /guide/mental-model
   - icon: 🧱
     title: 元件
-    details: Badge、Button、Icon 由 Rust struct 自己輸出 HTML，結構與 PHP snapshot 逐一比對；樣板函式與移植新元件的流程。
+    details: 64 個元件由 Rust struct 自己輸出 HTML，結構與 PHP snapshot 對照；每個元件一頁，附用法、範例與輸出。
     link: /components/
   - icon: ⚖️
     title: 比較

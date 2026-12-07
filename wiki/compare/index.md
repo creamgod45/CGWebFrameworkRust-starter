@@ -31,7 +31,6 @@
 - 需要成熟生態系、套件、社群答案 → Livewire / Hotwire / htmx。
 - 高互動、離線、即時協作 → SPA，或 Leptos / Dioxus 這類 Rust 前端框架。
 - 內容頁、SEO 為主 → 一般伺服器渲染就夠。
-- 需要的元件還沒移植（目前只有 Badge、Button、Icon）且沒有時間自己移植 → 見[移植新元件](/components/porting)。
 
 ## 各別比較
 

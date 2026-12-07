@@ -28,7 +28,7 @@ features:
     link: /en/guide/mental-model
   - icon: 🧱
     title: Components
-    details: Badge, Button and Icon are Rust structs that write their own HTML, compared element by element with the PHP snapshots. Template functions and how to port new components.
+    details: 64 components are Rust structs that write their own HTML, checked against the PHP snapshots. Every component has a page with usage, examples and output.
     link: /en/components/
   - icon: ⚖️
     title: Comparisons

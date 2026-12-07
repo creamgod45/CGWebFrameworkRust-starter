@@ -2,17 +2,128 @@
 
 cg-component started as a PHP (Laravel + Blade) component framework: server-rendered HTML, state in the GET query string, usable without JavaScript. Laravel for Rust templates are MiniJinja and can't run Blade, so here the components are **Rust structs that write their own HTML**. The output has the same structure as the PHP version, so `resources/css/cg-component.css` and the JS are shared unchanged.
 
-## Ported components
+## All components
 
-| Component | Rust | Template function | PHP source |
-|---|---|---|---|
-| [Badge](./badge) | `Badge` | `cg_badge(label, …)` | `app/Component/Badge/` |
-| [Button](./button) | `Button` | `cg_button(label, …)` | `app/Component/Button/` (extends `Action`) |
-| [Icon](./icon) | `Icon`, `IconDefinition` | `cg_icon(name, …)` | `app/Component/Icon/` |
+Each component has a page with Rust usage, template usage, real output and its methods. The Rust examples live in `crates/cg-component/tests/wiki_examples.rs`, where tests compile and run them.
 
-`tests/php_parity.rs` takes the same component from the PHP visual snapshots and compares tags, attributes, classes and text with the Rust output: Badge (on the overview and catalog pages), a Button with an icon, a Button with `state_set`, and an icon-only Button. Icon is compared as part of those Badges and Buttons.
+### Primitives
 
-The PHP version has 61 components. The **browser behavior** of the others (`modal.js`, `tabs.js`, `table.js`, `chart/`, `datePicker.js`…) is already in `resources/js/cg/`, and their CSS is in `cg-component.css`; only the Rust builders are missing. To use one, port it by following [Porting a new component](./porting).
+| Component | Template function | Description |
+|---|---|---|
+| [Badge](./badge) | `cg_badge` | A status or category label. |
+| [Heading](./heading) | `cg_heading` | A heading with an optional description. |
+| [Icon](./icon) | `cg_icon` | An SVG icon. |
+| [Image](./image) | `cg_image` | A responsive image, lazy loaded by default. |
+| [Label](./label) | `cg_label` | A form field label. |
+| [Separator](./separator) | `cg_separator` | A horizontal or vertical divider, optionally labelled. |
+| [Stack](./stack) | `cg_stack` | A flex container that lays out its children. |
+
+### Actions
+
+| Component | Template function | Description |
+|---|---|---|
+| [Button](./button) | `cg_button` | An interactive button. |
+| [ButtonGroup](./button-group) | `cg_button_group` | Groups related buttons. |
+| [DropdownMenu](./dropdown-menu) | `cg_dropdown_menu` | A dropdown built on native `<details>`; it opens without JavaScript. |
+| [Link](./link) | `cg_link` | A hyperlink styled like a button. |
+
+### Form Fields
+
+| Component | Template function | Description |
+|---|---|---|
+| [Checkbox](./checkbox) | `cg_checkbox` | A checkbox. |
+| [ColorPicker](./color-picker) | `cg_color_picker` | A color picker with optional presets. |
+| [Combobox](./combobox) | `cg_combobox` | A searchable dropdown. |
+| [DateInput](./date-input) | `cg_date_input` | A native date and time input. |
+| [DatePicker](./date-picker) | `cg_date_picker` | A date picker with a calendar popup. |
+| [FileUpload](./file-upload) | `cg_file_upload` | A file upload field with type, count and size limits. |
+| [RadioButton](./radio-button) | `cg_radio_button` | A radio button. Buttons sharing a `name` are exclusive. |
+| [Rating](./rating) | `cg_rating` | A star rating. |
+| [RichTextEditor](./rich-text-editor) | `cg_rich_text_editor` | A rich text editor. |
+| [SearchInput](./search-input) | `cg_search_input` | A search box that can be cleared and can carry a submit button. |
+| [SegmentedControl](./segmented-control) | `cg_segmented_control` | A segmented single-choice control. |
+| [Select](./select) | `cg_select` | A native select, with multiple selection. |
+| [Slider](./slider) | `cg_slider` | A numeric range slider. |
+| [TextArea](./text-area) | `cg_text_area` | A multi-line text input. |
+| [TextInput](./text-input) | `cg_text_input` | A single-line input; `input_type` picks text, email, number and so on. |
+| [Toggle](./toggle) | `cg_toggle` | A toggle switch. |
+
+### Data
+
+| Component | Template function | Description |
+|---|---|---|
+| [Accordion](./accordion) | `cg_accordion` | Collapsible panels built on native `<details>`. |
+| [Chart](./chart) | `cg_chart` | A chart (amCharts / Chart.js) with its data embedded in the HTML. |
+| [ItemList](./item-list) | `cg_item_list` | A structured list with descriptions, links and icons. |
+| [Table](./table) | `cg_table` | A data table with sort links, pagination and an empty state. |
+| [Tabs](./tabs) | `cg_tabs` | Tabbed content. |
+| [TreeView](./tree-view) | `cg_tree_view` | A hierarchical tree. |
+
+### Feedback
+
+| Component | Template function | Description |
+|---|---|---|
+| [Alert](./alert) | `cg_alert` | An inline alert or status message. |
+| [Callout](./callout) | `cg_callout` | A supplementary note set beside the content. |
+| [Toast](./toast) | `cg_toast` | A floating notification with a configurable timeout. |
+
+### Navigation
+
+| Component | Template function | Description |
+|---|---|---|
+| [Breadcrumbs](./breadcrumbs) | `cg_breadcrumbs` | A breadcrumb trail. |
+| [Navigation](./navigation) | `cg_navigation` | A main navigation menu that can nest. |
+| [Pagination](./pagination) | `cg_pagination` | Page links kept in the query string; works without JavaScript. |
+
+### Status
+
+| Component | Template function | Description |
+|---|---|---|
+| [ProgressBar](./progress-bar) | `cg_progress_bar` | A linear progress bar. |
+| [ProgressIndicator](./progress-indicator) | `cg_progress_indicator` | A circular progress indicator. |
+| [Skeleton](./skeleton) | `cg_skeleton` | A loading skeleton placeholder. |
+| [Spinner](./spinner) | `cg_spinner` | A spinning loading indicator. |
+| [Stepper](./stepper) | `cg_stepper` | A progress tracker for multi-step flows. |
+
+### Content
+
+| Component | Template function | Description |
+|---|---|---|
+| [Avatar](./avatar) | `cg_avatar` | A user avatar with an optional status dot. |
+| [Card](./card) | `cg_card` | A card container with title, description, image and actions. |
+| [Carousel](./carousel) | `cg_carousel` | A carousel of slides. |
+| [File](./file) | `cg_file` | A file download card. |
+| [Quote](./quote) | `cg_quote` | A quotation with its source. |
+| [Sound](./sound) | `cg_sound` | An audio player with an optional transcript. |
+| [Video](./video) | `cg_video` | A video player with optional caption tracks. |
+
+### Overlays
+
+| Component | Template function | Description |
+|---|---|---|
+| [Drawer](./drawer) | `cg_drawer` | A drawer that slides in from the side. |
+| [Modal](./modal) | `cg_modal` | A dialog window. |
+| [Popover](./popover) | `cg_popover` | Floating content positioned next to its trigger. |
+| [Tooltip](./tooltip) | `cg_tooltip` | A hint shown on hover or focus. |
+
+### Structure
+
+| Component | Template function | Description |
+|---|---|---|
+| [Cluster](./cluster) | `cg_cluster` | Pages sharing one navigation and rendering the active page. |
+| [FieldSet](./field-set) | `cg_field_set` | Wraps related fields in a group with a legend. |
+| [Footer](./footer) | `cg_footer` | A page footer. |
+| [Header](./header) | `cg_header` | A page header with brand and navigation. |
+| [Hero](./hero) | `cg_hero` | A landing-page hero. |
+| [Page](./page) | `cg_page` | A titled page made of schemas. |
+| [Schema](./schema) | `cg_schema` | Groups components as `entries`, `actions` or a `form` (with CSRF and method spoofing). |
+
+### Accessibility
+
+| Component | Template function | Description |
+|---|---|---|
+| [SkipLink](./skip-link) | `cg_skip_link` | A link that lets keyboard users jump to the main content. |
+| [VisuallyHidden](./visually-hidden) | `cg_visually_hidden` | Text that only screen readers read. |
 
 ## Two ways to use them
 

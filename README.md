@@ -186,7 +186,6 @@ python3 scripts/sync-php-assets.py /path/to/CGWebFramework
 
 ## 已知限制
 
-- 目前只移植了 Badge、Button、Icon（Button 繼承自 PHP 的 `Action`）。
 - Linker 沒有 PHP 的 `#[Validate]`、`#[RequiresAuth]` 等屬性：驗證與授權寫在 `call` 裡。`allowsRefererUrls` 只支援路徑樣式（`/orders/*`），不支援路由名稱。
 - 片段渲染沒有 PHP 的分頁 rebase 與 HTML 壓縮；指紋用 SHA-256（PHP 是 xxh128，瀏覽器只比對字串，不影響）。
 - 只有 `src/cg/` 註冊的片段與 Linker 元件可以呼叫；PHP 版其他業務事件（`resources/js/Events/*` 的登入、上傳等）沒有搬。

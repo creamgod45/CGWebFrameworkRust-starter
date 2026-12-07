@@ -16,5 +16,5 @@ Once the basics are familiar, these pages deal with problems real modules run in
 Appendix: [Attribute cheat sheet](./reference).
 
 ::: info Chapters the PHP version has and this one doesn't
-The PHP wiki's "Table" and "Charts (amCharts)" pages document those two components; the Rust version hasn't ported them yet, so there are no matching pages. The browser JS (`table.js`, `chart/`) is already synced; to port them, follow [Porting a new component](/en/components/porting).
+The PHP wiki's "Table" and "Charts (amCharts)" pages correspond to [Table](/en/components/table) and [Chart](/en/components/chart).
 :::

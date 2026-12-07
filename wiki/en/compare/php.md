@@ -8,7 +8,7 @@ This starter is the **Rust implementation** of the PHP project: the browser's Ja
 |---|---|---|
 | Back-end framework | Laravel | Laravel for Rust 0.1.4 (beta) |
 | Templates | Blade (`@renderObject`, `@linker`…) | MiniJinja + Rust builders; runtime attributes produced by handlers |
-| Components | Dozens (Badge, Button, Modal, Table, Chart, FileDrop…) | Badge, Button, Icon |
+| Components | Dozens (Badge, Button, Modal, Table, Chart, FileDrop…) | 64 built-in components (including Schema, Page and Cluster) |
 | Fragment allow list | Controllers using `CanRenderCallSafely` | Names registered with `render::register("name", async fn)` |
 | Linker method allow list | `#[Computable]` | The `METHODS` constant |
 | Argument validation | `#[Validate([...])]`; undeclared keys are rejected | Read and validate them yourself in `call`; `args` is the whole map |

@@ -31,7 +31,6 @@ This describes each framework's **common default usage**. Every framework has ex
 - You need a mature ecosystem, packages and community answers → Livewire / Hotwire / htmx.
 - Highly interactive, offline, real-time collaboration → an SPA, or a Rust front-end framework like Leptos / Dioxus.
 - Content pages, SEO-first → plain server rendering is enough.
-- The components you need aren't ported yet (only Badge, Button and Icon so far) and you have no time to port them → see [Porting a new component](/en/components/porting).
 
 ## Individual comparisons
 

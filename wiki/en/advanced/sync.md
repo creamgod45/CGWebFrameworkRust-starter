@@ -54,7 +54,7 @@ Checks that Vite can bundle the new JS (run `npm install` for new npm dependenci
 - The PHP project changed modules in `resources/js/` that the runtime uses (`state.js`, `linker.js`, `renderBlade.js`, component binders…).
 - The PHP project added a built-in action → after syncing, also add its spec to `BUILTIN_ACTIONS`.
 - The PHP project changed the runtime's translations (`lang/*/linker.php` and so on).
-- Before porting a new component (to be sure the snapshots are current).
+- Before adding or changing a component (to be sure the snapshots are current).
 
 ## What's outside the sync
 

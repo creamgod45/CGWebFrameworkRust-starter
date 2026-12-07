@@ -8,7 +8,7 @@
 |---|---|---|
 | 後端框架 | Laravel | Laravel for Rust 0.1.4（beta） |
 | 樣板 | Blade（`@renderObject`、`@linker`…） | MiniJinja + Rust builder；runtime 屬性由 handler 產生 |
-| 元件 | 數十個（Badge、Button、Modal、Table、Chart、FileDrop…） | Badge、Button、Icon |
+| 元件 | 數十個（Badge、Button、Modal、Table、Chart、FileDrop…） | 64 個內建元件（含 Schema、Page、Cluster） |
 | 片段白名單 | 用了 `CanRenderCallSafely` 的 Controller | `render::register("名稱", async fn)` 註冊的名稱 |
 | Linker 方法白名單 | `#[Computable]` | `METHODS` 常數 |
 | 參數驗證 | `#[Validate([...])]`，未宣告的鍵拒絕 | 在 `call` 裡自己讀、自己驗；`args` 是整包 map |
