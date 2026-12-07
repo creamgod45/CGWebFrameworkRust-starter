@@ -24,6 +24,7 @@ pub fn configure() -> ApplicationBuilder {
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
+            ("DB_CONNECTION", "sqlite"),
         ])
         .refresh_database()
 }

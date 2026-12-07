@@ -1,6 +1,7 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::now;
 use laravel::time::Timestamp;
 
 #[model]
@@ -26,8 +27,10 @@ impl UserFactory {
         create!(User {
             name: fake.name(),
             email: fake.unique().email(),
-            email_verified_at: laravel::now(),
+            email_verified_at: now(),
             password: "password",
+            created_at: now(),
+            updated_at: now(),
         })
     }
 
