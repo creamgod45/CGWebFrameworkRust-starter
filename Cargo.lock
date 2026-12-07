@@ -853,6 +853,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 name = "cg-component"
 version = "0.1.0"
 dependencies = [
+ "cg-component-macros",
  "hex",
  "hmac 0.12.1",
  "laravel-rust",
@@ -861,6 +862,15 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "subtle",
+]
+
+[[package]]
+name = "cg-component-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]

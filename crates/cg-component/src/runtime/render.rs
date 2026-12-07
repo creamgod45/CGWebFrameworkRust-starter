@@ -19,6 +19,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, OnceLock, RwLock};
 
+use laravel::auth::Authenticatable;
 use laravel::http::{Request, Response, StatusCode};
 use laravel::prelude::*;
 use laravel::session::Session;
@@ -80,6 +81,10 @@ pub struct RenderInput {
     pub target: Option<String>,
     /// The page the browser was on when it asked.
     pub url: Option<String>,
+    /// The logged-in user's id, as text (PHP `auth()->id()`); `None` for a guest.
+    pub user: Option<String>,
+    /// The session's `locale`, when one is set.
+    pub locale: Option<String>,
 }
 
 impl RenderInput {
@@ -114,6 +119,19 @@ where
         .write()
         .expect("render registry")
         .insert(name.to_owned(), renderer);
+}
+
+/// Registers one safe renderer under its Rust-facing alias and legacy PHP class names.
+///
+/// Each name is an explicit whitelist entry; names are never resolved to code dynamically.
+pub fn register_many<F, Fut>(names: &[&str], renderer: F)
+where
+    F: Fn(RenderInput) -> Fut + Clone + Send + Sync + 'static,
+    Fut: Future<Output = laravel::Result<Html>> + Send + 'static,
+{
+    for name in names {
+        register(name, renderer.clone());
+    }
 }
 
 /// Whether a renderer is registered under `name`.
@@ -192,17 +210,20 @@ pub async fn token(Params(prefix): Params<String>, session: Session) -> Response
 }
 
 /// `POST /{prefix}/render`.
-pub async fn render(Params(prefix): Params<String>, request: Request) -> laravel::Result<Response> {
+pub async fn render<U: Authenticatable>(Params(prefix): Params<String>, request: Request) -> laravel::Result<Response> {
     if prefix != endpoints::prefix() {
         return Ok(StatusCode::NOT_FOUND.into_response());
     }
     let session = request.session()?.clone();
     let input = request.parse::<Map<String, Value>>()?;
 
-    let validated = match validate(&input) {
+    let mut validated = match validate(&input) {
         Ok(validated) => validated,
         Err(errors) => return Ok(invalid(errors)),
     };
+
+    validated.input.user = super::linker::current_user::<U>(&request).await?;
+    validated.input.locale = super::linker::session_locale(&request);
 
     if !consume(&session, &validated.key) {
         return Ok(json_status(
@@ -333,6 +354,8 @@ fn validate(input: &Map<String, Value>) -> Result<Validated, Map<String, Value>>
             params,
             target,
             url,
+            user: None,
+            locale: None,
         },
     })
 }

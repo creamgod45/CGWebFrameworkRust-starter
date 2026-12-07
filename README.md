@@ -35,7 +35,7 @@ laravel migrate
 laravel dev
 ```
 
-打開 <http://localhost:8000/components> 會看到元件範例頁，<http://localhost:8000/runtime> 是片段渲染與 Linker 的範例（Linker 需要登入；`APP_DEBUG=true` 時頁面上有「用示範帳號登入」）。`/` 仍是 Laravel 預設的 Inertia + React 歡迎頁，不需要可以拿掉。
+打開 <http://localhost:8000/components> 會看到元件範例頁，<http://localhost:8000/runtime> 是片段渲染與 Linker 的範例（Linker 需要登入；`APP_DEBUG=true` 時頁面上有「用示範帳號登入」）。`/` 是伺服器端渲染的歡迎頁（`resources/views/welcome.html`），專案不含 React／Inertia。
 
 資料庫預設是 SQLite（`storage/app/database.sqlite`，第一次連線時自動建立）。要改用 PostgreSQL，把 `Cargo.toml` 的 `database-sqlite` feature 換成 `database-postgres`，再改 `.env` 的 `DB_CONNECTION`、`DATABASE_URL` 和 `src/config/database.rs`。
 

@@ -104,6 +104,7 @@ pub use button_group::ButtonGroup;
 pub use callout::Callout;
 pub use card::Card;
 pub use carousel::{Carousel, CarouselSlide};
+pub use cg_component_macros::{computable, linker_component};
 pub use chart::{Chart, ChartSeries};
 pub use checkbox::Checkbox;
 pub use color_picker::ColorPicker;

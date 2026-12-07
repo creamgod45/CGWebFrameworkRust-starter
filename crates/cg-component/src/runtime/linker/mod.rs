@@ -87,6 +87,14 @@ pub struct LinkerInfo {
     pub allows_referer_urls: &'static [&'static str],
 }
 
+/// Result of a method's declarative argument-validation callback.
+pub enum LinkerValidation {
+    /// Validation passed; the returned arguments reach the method.
+    Valid(Args),
+    /// Validation failed; the response is returned without invoking the method.
+    Invalid(LinkerResponse),
+}
+
 /// What a component knows about the call.
 #[derive(Clone, Debug)]
 pub struct LinkerContext {
@@ -97,6 +105,8 @@ pub struct LinkerContext {
     pub instance: Option<String>,
     /// The `Referer` header, when the browser sent one.
     pub referer: Option<String>,
+    /// The session's `locale` (PHP `app()->getLocale()` after `SetLocale`), when one is set.
+    pub locale: Option<String>,
 }
 
 /// A component the browser can call.
@@ -354,6 +364,7 @@ pub async fn mount<C: LinkerComponent, U: Authenticatable>(user: &U, params: Arg
                 alias: C::ALIAS,
                 instance: None,
                 referer: None,
+                locale: None,
             };
             let mut component = C::default();
             component.mount(&context, &params).await?;
@@ -443,7 +454,12 @@ fn referer(request: &Request) -> Option<String> {
     request.header("referer").map(str::to_owned)
 }
 
-async fn current_user<U: Authenticatable>(request: &Request) -> laravel::Result<Option<String>> {
+/// The session's `locale` value, which the application's locale switch writes.
+pub(crate) fn session_locale(request: &Request) -> Option<String> {
+    request.session().ok()?.get::<String>("locale")
+}
+
+pub(crate) async fn current_user<U: Authenticatable>(request: &Request) -> laravel::Result<Option<String>> {
     Ok(request.user::<U>().await?.map(|user| user_id(&user)))
 }
 
@@ -519,6 +535,7 @@ pub async fn stateful<U: Authenticatable>(
         alias: static_alias,
         instance: Some(instance.clone()),
         referer: referer(&request),
+        locale: session_locale(&request),
     };
 
     let lock = cache::lock(&format!("linker:dispatch:{user}:{instance}"), 60.seconds())?;
@@ -647,6 +664,7 @@ pub async fn stateless<U: Authenticatable>(
         alias,
         instance: None,
         referer: referer(&request),
+        locale: session_locale(&request),
     };
     let Dispatched { response, .. } = (entry.dispatch)(None, context, method, args).await;
 
