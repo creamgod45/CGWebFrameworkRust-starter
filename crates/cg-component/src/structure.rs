@@ -19,7 +19,21 @@ use laravel::view::Html;
 
 use crate::Component;
 use crate::attributes::{AttributeValue, Attributes};
-use crate::html::{escape, safe_http_url, slug};
+use crate::html::{escape, safe_http_url};
+
+/// Laravel `Str::slug` that keeps non-ASCII letters, so a page titled `使用者` still has a slug.
+fn slugify(text: &str) -> String {
+    let mut slug = String::with_capacity(text.len());
+    for character in text.chars() {
+        let character = if character == '_' { '-' } else { character };
+        if character.is_alphanumeric() {
+            slug.extend(character.to_lowercase());
+        } else if (character == '-' || character.is_whitespace()) && !slug.ends_with('-') {
+            slug.push('-');
+        }
+    }
+    slug.trim_matches('-').to_owned()
+}
 
 macro_rules! attribute_builders {
     ($ty:ty) => {
@@ -263,7 +277,7 @@ impl Page {
     /// The explicit slug, else `Str::slug($title)`.
     #[must_use]
     pub fn get_slug(&self) -> String {
-        self.slug.clone().unwrap_or_else(|| slug(&self.title))
+        self.slug.clone().unwrap_or_else(|| slugify(&self.title))
     }
 }
 
@@ -348,7 +362,7 @@ impl Cluster {
 
     #[must_use]
     pub fn get_slug(&self) -> String {
-        self.slug.clone().unwrap_or_else(|| slug(&self.label))
+        self.slug.clone().unwrap_or_else(|| slugify(&self.label))
     }
 
     fn resolved_active(&self) -> Option<&Page> {
@@ -435,6 +449,12 @@ mod tests {
     #[should_panic(expected = "Form action")]
     fn form_rejects_unsafe_action() {
         let _ = Schema::form().action("javascript:alert(1)");
+    }
+
+    #[test]
+    fn non_ascii_titles_keep_a_slug() {
+        assert_eq!(Page::new("使用者 設定").get_slug(), "使用者-設定");
+        assert_eq!(Cluster::new("後台").get_slug(), "後台");
     }
 
     #[test]

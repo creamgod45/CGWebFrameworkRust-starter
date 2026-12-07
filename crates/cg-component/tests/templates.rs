@@ -153,3 +153,47 @@ fn schema_page_and_cluster_templates_match_the_builders() {
 
     assert_eq!(templated, built);
 }
+
+#[test]
+fn structure_layers_compose_with_other_components() {
+    use cg_component::{Alert, Card, Cluster, Page, Schema, Select, Stack, Table, TableColumn, TableRow, TextInput};
+
+    let form = Schema::form()
+        .method("POST")
+        .action("/users")
+        .csrf(Some("tok"))
+        .push(&TextInput::new("name", Some("姓名".into())))
+        .push(&Select::new("role", Some("角色".into())))
+        .push(&Button::new("儲存").button_type(ButtonType::Submit));
+    let table = Table::default()
+        .columns([TableColumn::new("id", "ID")])
+        .rows([TableRow::new("1").cell("id", "1")]);
+    let html = Cluster::new("後台")
+        .page(
+            Page::new("使用者")
+                .schema(
+                    Schema::entries()
+                        .push(&Alert::new("hi"))
+                        .push(&Card::new())
+                        .push(&table),
+                )
+                .schema(Schema::actions().push(&Stack::new().push(&Badge::new("x"))))
+                .schema(form),
+        )
+        .active_page("使用者")
+        .render()
+        .into_string();
+
+    for needle in [
+        "cg-alert",
+        "cg-card",
+        "cg-table",
+        "cg-stack",
+        "cg-badge",
+        r#"name="name""#,
+        r#"name="role""#,
+        "cg-button",
+    ] {
+        assert!(html.contains(needle), "missing {needle} in {html}");
+    }
+}
