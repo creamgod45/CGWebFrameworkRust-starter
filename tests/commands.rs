@@ -107,8 +107,8 @@ async fn component_lint_passes_on_the_workspace(app: Application) {
     let report: serde_json::Value = serde_json::from_str(output.output()).unwrap();
     assert_eq!(report["stats"]["errors"], 0);
     assert_eq!(report["stats"]["warnings"], 0);
-    assert_eq!(report["stats"]["registered"], 61);
-    assert_eq!(report["stats"]["discovered"], 61);
+    assert_eq!(report["stats"]["registered"], 64);
+    assert_eq!(report["stats"]["discovered"], 64);
 }
 
 #[laravel::test]

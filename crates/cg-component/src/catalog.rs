@@ -817,6 +817,39 @@ const BUILTIN_COMPONENTS: &[BuiltinSpec] = &[
     ),
     // Structure
     builtin!(
+        "schema",
+        "Schema",
+        "structure",
+        "cg_schema",
+        "Schema",
+        Structure,
+        Component,
+        "元件群組：entries、actions 或 form（含 CSRF 與方法偽裝）。",
+        &["layout", "form", "admin"]
+    ),
+    builtin!(
+        "page",
+        "Page",
+        "structure",
+        "cg_page",
+        "Page",
+        Structure,
+        Component,
+        "帶標題的頁面，由多個 Schema 組成。",
+        &["layout", "admin"]
+    ),
+    builtin!(
+        "cluster",
+        "Cluster",
+        "structure",
+        "cg_cluster",
+        "Cluster",
+        Structure,
+        Component,
+        "多個 Page 共用一組導覽並顯示作用中的頁面。",
+        &["layout", "navigation", "admin"]
+    ),
+    builtin!(
         "field-set",
         "FieldSet",
         "field_set",

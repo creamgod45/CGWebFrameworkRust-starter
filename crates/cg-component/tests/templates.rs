@@ -132,3 +132,24 @@ fn all_61_template_functions_render_from_minijinja() {
         assert!(out.starts_with('<'), "template `{tpl}` rendered: {out}");
     }
 }
+
+#[test]
+fn schema_page_and_cluster_templates_match_the_builders() {
+    use cg_component::{Cluster, Page, Schema};
+
+    let built = Cluster::new("Admin")
+        .page(Page::new("Users").schema(Schema::entries().push(&Badge::new("New"))))
+        .page(Page::new("Settings"))
+        .active_page("users")
+        .render()
+        .into_string();
+
+    let templated = render(
+        r#"{{ cg_cluster(label="Admin", pages=[
+            {"title": "Users", "schemas": [cg_schema(items=[cg_badge("New")])]},
+            {"title": "Settings"},
+        ], active="users") }}"#,
+    );
+
+    assert_eq!(templated, built);
+}

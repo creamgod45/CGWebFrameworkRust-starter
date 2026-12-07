@@ -7,16 +7,16 @@ use laravel::view::{Html, ViewConfig};
 use crate::attributes::{AttributeValue, Attributes, validate_name};
 use crate::{
     Accordion, AccordionItem, Alert, Avatar, Badge, BreadcrumbItem, Breadcrumbs, Button, ButtonGroup, ButtonValue,
-    Callout, Card, Carousel, CarouselSlide, Chart, ChartSeries, Checkbox, ColorPicker, Combobox, ComboboxOption,
-    Component, Content, DateInput, DatePicker, Drawer, DropdownMenu, FeedbackType, FieldSet, File, FileUpload, Footer,
-    Header, Heading, Hero, Icon, IconDefinition, Image, ItemList, Label, Link, ListItem, Modal, Navigation,
-    NavigationItem, Pagination, Popover, ProgressBar, ProgressIndicator, Quote, RadioButton, Rating, RichTextEditor,
-    SearchInput, SegmentedControl, SegmentedOption, Select, SelectOption, Separator, Skeleton, SkipLink, Slider, Sound,
-    Spinner, Stack, Step, StepStatus, Stepper, Tab, Table, TableColumn, TableRow, Tabs, TextArea, TextInput, Toast,
-    Toggle, Tooltip, TreeNode, TreeView, Video, VisuallyHidden,
+    Callout, Card, Carousel, CarouselSlide, Chart, ChartSeries, Checkbox, Cluster, ColorPicker, Combobox,
+    ComboboxOption, Component, Content, DateInput, DatePicker, Drawer, DropdownMenu, FeedbackType, FieldSet, File,
+    FileUpload, Footer, Header, Heading, Hero, Icon, IconDefinition, Image, ItemList, Label, Link, ListItem, Modal,
+    Navigation, NavigationItem, Page, Pagination, Popover, ProgressBar, ProgressIndicator, Quote, RadioButton, Rating,
+    RichTextEditor, Schema, SearchInput, SegmentedControl, SegmentedOption, Select, SelectOption, Separator, Skeleton,
+    SkipLink, Slider, Sound, Spinner, Stack, Step, StepStatus, Stepper, Tab, Table, TableColumn, TableRow, Tabs,
+    TextArea, TextInput, Toast, Toggle, Tooltip, TreeNode, TreeView, Video, VisuallyHidden,
 };
 
-/// Registers all 61 CG component template functions plus `cg_head` and `cg_html_attrs`.
+/// Registers all 64 CG component template functions plus `cg_head` and `cg_html_attrs`.
 ///
 /// Call it from `with_views` in `src/app.rs` (or a package's service provider):
 ///
@@ -109,10 +109,13 @@ pub fn add_functions(environment: &mut Environment<'static>) {
     environment.add_function("cg_tooltip", tooltip);
 
     // Structure
+    environment.add_function("cg_cluster", cluster);
     environment.add_function("cg_field_set", field_set);
     environment.add_function("cg_footer", footer);
     environment.add_function("cg_header", header);
     environment.add_function("cg_hero", hero);
+    environment.add_function("cg_page", page);
+    environment.add_function("cg_schema", schema);
 
     // Accessibility
     environment.add_function("cg_skip_link", skip_link);
@@ -275,6 +278,106 @@ fn stack(kwargs: Kwargs) -> Result<Value, Error> {
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
     Ok(safe(&stack.attributes(attrs)))
+}
+
+/// `cg_schema(kind="entries", items=[], method=, action=, csrf=, multipart=, novalidate=, attrs={})`
+fn schema(kwargs: Kwargs) -> Result<Value, Error> {
+    let mut schema = match kwargs.get::<Option<&str>>("kind")?.unwrap_or("entries") {
+        "entries" => Schema::entries(),
+        "actions" => Schema::actions(),
+        "form" => Schema::form(),
+        other => {
+            return Err(Error::new(
+                ErrorKind::InvalidOperation,
+                format!("cg_schema 不支援 kind [{other}]。"),
+            ));
+        }
+    };
+    if let Some(items) = kwargs.get::<Option<Value>>("items")? {
+        for html in html_seq(&items)? {
+            schema = schema.push_html(html);
+        }
+    }
+    if let Some(method) = kwargs.get::<Option<&str>>("method")? {
+        schema = schema.method(method);
+    }
+    if let Some(action) = kwargs.get::<Option<&str>>("action")? {
+        schema = schema.action(action);
+    }
+    if let Some(token) = kwargs.get::<Option<&str>>("csrf")? {
+        schema = schema.csrf(Some(token));
+    }
+    if let Some(multipart) = kwargs.get::<Option<bool>>("multipart")? {
+        schema = schema.multipart(multipart);
+    }
+    if let Some(novalidate) = kwargs.get::<Option<bool>>("novalidate")? {
+        schema = schema.novalidate(novalidate);
+    }
+    let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
+    kwargs.assert_all_used()?;
+    Ok(safe(&schema.attributes(attrs)))
+}
+
+/// `cg_page(title=, schemas=[], slug=, url=, attrs={})`
+fn page(kwargs: Kwargs) -> Result<Value, Error> {
+    let mut page = page_from(&kwargs)?;
+    let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
+    kwargs.assert_all_used()?;
+    page = page.attributes(attrs);
+    Ok(safe(&page))
+}
+
+fn page_from(kwargs: &Kwargs) -> Result<Page, Error> {
+    let mut page = Page::new(kwargs.get::<&str>("title")?);
+    if let Some(schemas) = kwargs.get::<Option<Value>>("schemas")? {
+        for html in html_seq(&schemas)? {
+            page = page.schema_html(html);
+        }
+    }
+    if let Some(slug) = kwargs.get::<Option<&str>>("slug")? {
+        page = page.slug(slug);
+    }
+    if let Some(url) = kwargs.get::<Option<&str>>("url")? {
+        page = page.url(url);
+    }
+    Ok(page)
+}
+
+/// `cg_cluster(label=, pages=[{title, slug, url, schemas}], active=, slug=, attrs={})`
+fn cluster(kwargs: Kwargs) -> Result<Value, Error> {
+    let mut cluster = Cluster::new(kwargs.get::<&str>("label")?);
+    if let Some(pages) = kwargs.get::<Option<Value>>("pages")? {
+        for item in seq_items(&pages)? {
+            let mut page = Page::new(map_str(&item, "title")?.unwrap_or_default());
+            if let Some(schemas) = map_value(&item, "schemas")? {
+                for html in html_seq(&schemas)? {
+                    page = page.schema_html(html);
+                }
+            }
+            if let Some(slug) = map_str(&item, "slug")? {
+                page = page.slug(slug);
+            }
+            if let Some(url) = map_str(&item, "url")? {
+                page = page.url(url);
+            }
+            cluster = cluster.page(page);
+        }
+    }
+    if let Some(slug) = kwargs.get::<Option<&str>>("slug")? {
+        cluster = cluster.slug(slug);
+    }
+    if let Some(active) = kwargs.get::<Option<&str>>("active")? {
+        if cluster.find_page(active).is_none() {
+            return Err(Error::new(
+                ErrorKind::InvalidOperation,
+                format!("cg_cluster 找不到 Page [{active}]。"),
+            ));
+        }
+        cluster = cluster.active_page(active);
+    }
+    let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
+    kwargs.assert_all_used()?;
+    Ok(safe(&cluster.attributes(attrs)))
 }
 
 // ============================================================================

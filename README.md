@@ -96,6 +96,26 @@ pub async fn show() -> View {
 
 `attrs` 的規則跟 PHP 的 `attributes()` 一樣：`class` 接字串或陣列，附加在元件自己的 class 後面；`true` 輸出成 `name=""`，`false` 和 `none` 不輸出。
 
+### 組合管理介面（Schema／Page／Cluster）
+
+不用寫 HTML 或前端，只用後端物件拼接，做法類似 Filament：`Schema`（`entries`／`actions`／`form`）放元件，`Page` 放多個 Schema，`Cluster` 放多個 `Page`，自動產生導覽並顯示作用中的頁面。
+
+```rust
+use cg_component::{Badge, Button, Cluster, Component, Page, Schema};
+
+let admin = Cluster::new("後台")
+    .page(Page::new("使用者")
+        .schema(Schema::entries().push(&Badge::new("3 位使用者")))
+        .schema(Schema::form().method("POST").action("/users").csrf(Some(&token))
+            .push(&Button::new("儲存"))))
+    .page(Page::new("設定"))
+    .active_page("使用者");
+
+view("admin", ()).with_html("admin", admin.render())
+```
+
+樣板裡也可以用 `cg_schema(kind=, items=)`、`cg_page(title=, schemas=)`、`cg_cluster(label=, pages=, active=)`（皆為具名參數）。
+
 ## 片段渲染與 Linker
 
 PHP 版的 JavaScript runtime 照搬到 `resources/js/cg/`，伺服器端由 `cg_component::runtime` 實作同樣的協定：
