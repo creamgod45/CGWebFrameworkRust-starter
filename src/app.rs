@@ -2,6 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, model};
 
 use crate::http::middleware::example_middleware;
+use crate::http::view_compose;
 use crate::models::User;
 use crate::routes;
 
@@ -26,7 +27,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
-                web.append(example_middleware);
+                web.append(example_middleware).append(view_compose::share_menu);
             });
         })
 }
