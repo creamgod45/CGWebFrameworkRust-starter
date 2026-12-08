@@ -26,7 +26,11 @@ fn heading() {
 
     let html = Heading::new("訂單").level(2).description("近 30 天").render();
     // #endregion heading
-    check("heading", &html, r####"{{ cg_heading("訂單", level=2, description="近 30 天") }}"####);
+    check(
+        "heading",
+        &html,
+        r####"{{ cg_heading("訂單", level=2, description="近 30 天") }}"####,
+    );
 }
 
 #[test]
@@ -34,9 +38,16 @@ fn image() {
     // #region image
     use cg_component::{Component, Image};
 
-    let html = Image::new("/images/cover.jpg", "商品封面").dimensions(Some(640), Some(360)).fit("cover").render();
+    let html = Image::new("/images/cover.jpg", "商品封面")
+        .dimensions(Some(640), Some(360))
+        .fit("cover")
+        .render();
     // #endregion image
-    check("image", &html, r####"{{ cg_image("/images/cover.jpg", alt="商品封面", width=640, height=360, fit="cover") }}"####);
+    check(
+        "image",
+        &html,
+        r####"{{ cg_image("/images/cover.jpg", alt="商品封面", width=640, height=360, fit="cover") }}"####,
+    );
 }
 
 #[test]
@@ -70,7 +81,11 @@ fn stack() {
         .push((Badge::new("A"), Badge::new("B")))
         .render();
     // #endregion stack
-    check("stack", &html, r####"{{ cg_stack(items=[cg_badge("A"), cg_badge("B")], direction="row", gap="sm") }}"####);
+    check(
+        "stack",
+        &html,
+        r####"{{ cg_stack(items=[cg_badge("A"), cg_badge("B")], direction="row", gap="sm") }}"####,
+    );
 }
 
 #[test]
@@ -83,7 +98,11 @@ fn button_group() {
         .push([Button::new("上一頁"), Button::new("下一頁")])
         .render();
     // #endregion button-group
-    check("button-group", &html, r####"{{ cg_button_group(items=[cg_button("上一頁"), cg_button("下一頁")], attached=true) }}"####);
+    check(
+        "button-group",
+        &html,
+        r####"{{ cg_button_group(items=[cg_button("上一頁"), cg_button("下一頁")], attached=true) }}"####,
+    );
 }
 
 #[test]
@@ -96,7 +115,11 @@ fn dropdown_menu() {
         .push(Link::new("刪除", "/orders/1/delete"))
         .render();
     // #endregion dropdown-menu
-    check("dropdown-menu", &html, r####"{{ cg_dropdown_menu("更多", items=[cg_link("編輯", "/orders/1/edit"), cg_link("刪除", "/orders/1/delete")]) }}"####);
+    check(
+        "dropdown-menu",
+        &html,
+        r####"{{ cg_dropdown_menu("更多", items=[cg_link("編輯", "/orders/1/edit"), cg_link("刪除", "/orders/1/delete")]) }}"####,
+    );
 }
 
 #[test]
@@ -106,7 +129,11 @@ fn link() {
 
     let html = Link::new("說明文件", "/docs").new_tab(true).render();
     // #endregion link
-    check("link", &html, r####"{{ cg_link("說明文件", "/docs", new_tab=true) }}"####);
+    check(
+        "link",
+        &html,
+        r####"{{ cg_link("說明文件", "/docs", new_tab=true) }}"####,
+    );
 }
 
 #[test]
@@ -116,7 +143,11 @@ fn checkbox() {
 
     let html = Checkbox::new("agree", "我同意服務條款").checked(true).render();
     // #endregion checkbox
-    check("checkbox", &html, r####"{{ cg_checkbox("agree", label="我同意服務條款", checked=true) }}"####);
+    check(
+        "checkbox",
+        &html,
+        r####"{{ cg_checkbox("agree", label="我同意服務條款", checked=true) }}"####,
+    );
 }
 
 #[test]
@@ -124,9 +155,16 @@ fn color_picker() {
     // #region color-picker
     use cg_component::{ColorPicker, Component};
 
-    let html = ColorPicker::new("color", "主題色").value("#3b82f6").presets(["#3b82f6", "#10b981"]).render();
+    let html = ColorPicker::new("color", "主題色")
+        .value("#3b82f6")
+        .presets(["#3b82f6", "#10b981"])
+        .render();
     // #endregion color-picker
-    check("color-picker", &html, r####"{{ cg_color_picker("color", label="主題色", value="#3b82f6", presets=["#3b82f6", "#10b981"]) }}"####);
+    check(
+        "color-picker",
+        &html,
+        r####"{{ cg_color_picker("color", label="主題色", value="#3b82f6", presets=["#3b82f6", "#10b981"]) }}"####,
+    );
 }
 
 #[test]
@@ -140,7 +178,11 @@ fn combobox() {
         .placeholder("選擇城市")
         .render();
     // #endregion combobox
-    check("combobox", &html, r####"{{ cg_combobox("city", label="城市", options=[{"value": "tpe", "label": "台北"}, {"value": "khh", "label": "高雄"}], selected="tpe") }}"####);
+    check(
+        "combobox",
+        &html,
+        r####"{{ cg_combobox("city", label="城市", options=[{"value": "tpe", "label": "台北"}, {"value": "khh", "label": "高雄"}], selected="tpe") }}"####,
+    );
 }
 
 #[test]
@@ -148,9 +190,16 @@ fn date_input() {
     // #region date-input
     use cg_component::{Component, DateInput};
 
-    let html = DateInput::new("birthday", "生日").mode("date").max("2026-12-31").render();
+    let html = DateInput::new("birthday", "生日")
+        .mode("date")
+        .max("2026-12-31")
+        .render();
     // #endregion date-input
-    check("date-input", &html, r####"{{ cg_date_input("birthday", label="生日", mode="date", max="2026-12-31") }}"####);
+    check(
+        "date-input",
+        &html,
+        r####"{{ cg_date_input("birthday", label="生日", mode="date", max="2026-12-31") }}"####,
+    );
 }
 
 #[test]
@@ -158,9 +207,16 @@ fn date_picker() {
     // #region date-picker
     use cg_component::{Component, DatePicker};
 
-    let html = DatePicker::new("start", "開始日").value("2026-12-07").clearable(true).render();
+    let html = DatePicker::new("start", "開始日")
+        .value("2026-12-07")
+        .clearable(true)
+        .render();
     // #endregion date-picker
-    check("date-picker", &html, r####"{{ cg_date_picker("start", label="開始日", value="2026-12-07", clearable=true) }}"####);
+    check(
+        "date-picker",
+        &html,
+        r####"{{ cg_date_picker("start", label="開始日", value="2026-12-07", clearable=true) }}"####,
+    );
 }
 
 #[test]
@@ -168,9 +224,16 @@ fn file_upload() {
     // #region file-upload
     use cg_component::{Component, FileUpload};
 
-    let html = FileUpload::new("avatar", "頭像").accept("image/*").max_size_kb(2048).render();
+    let html = FileUpload::new("avatar", "頭像")
+        .accept("image/*")
+        .max_size_kb(2048)
+        .render();
     // #endregion file-upload
-    check("file-upload", &html, r####"{{ cg_file_upload("avatar", label="頭像", accept="image/*", max_size_kb=2048) }}"####);
+    check(
+        "file-upload",
+        &html,
+        r####"{{ cg_file_upload("avatar", label="頭像", accept="image/*", max_size_kb=2048) }}"####,
+    );
 }
 
 #[test]
@@ -180,7 +243,11 @@ fn radio_button() {
 
     let html = RadioButton::new("plan", "pro", "專業版").checked(true).render();
     // #endregion radio-button
-    check("radio-button", &html, r####"{{ cg_radio_button("plan", "pro", label="專業版", checked=true) }}"####);
+    check(
+        "radio-button",
+        &html,
+        r####"{{ cg_radio_button("plan", "pro", label="專業版", checked=true) }}"####,
+    );
 }
 
 #[test]
@@ -190,7 +257,11 @@ fn rating() {
 
     let html = Rating::new("score", "評分").max(5).value(4).render();
     // #endregion rating
-    check("rating", &html, r####"{{ cg_rating("score", label="評分", max=5, value=4) }}"####);
+    check(
+        "rating",
+        &html,
+        r####"{{ cg_rating("score", label="評分", max=5, value=4) }}"####,
+    );
 }
 
 #[test]
@@ -198,9 +269,16 @@ fn rich_text_editor() {
     // #region rich-text-editor
     use cg_component::{Component, RichTextEditor};
 
-    let html = RichTextEditor::new("body", "內容").placeholder("輸入內容").height("md").render();
+    let html = RichTextEditor::new("body", "內容")
+        .placeholder("輸入內容")
+        .height("md")
+        .render();
     // #endregion rich-text-editor
-    check("rich-text-editor", &html, r####"{{ cg_rich_text_editor("body", label="內容", placeholder="輸入內容", height="md") }}"####);
+    check(
+        "rich-text-editor",
+        &html,
+        r####"{{ cg_rich_text_editor("body", label="內容", placeholder="輸入內容", height="md") }}"####,
+    );
 }
 
 #[test]
@@ -208,9 +286,16 @@ fn search_input() {
     // #region search-input
     use cg_component::{Component, SearchInput};
 
-    let html = SearchInput::new("q", "搜尋").placeholder("關鍵字").clearable(true).render();
+    let html = SearchInput::new("q", "搜尋")
+        .placeholder("關鍵字")
+        .clearable(true)
+        .render();
     // #endregion search-input
-    check("search-input", &html, r####"{{ cg_search_input("q", label="搜尋", placeholder="關鍵字", clearable=true) }}"####);
+    check(
+        "search-input",
+        &html,
+        r####"{{ cg_search_input("q", label="搜尋", placeholder="關鍵字", clearable=true) }}"####,
+    );
 }
 
 #[test]
@@ -223,7 +308,11 @@ fn segmented_control() {
         .selected("list")
         .render();
     // #endregion segmented-control
-    check("segmented-control", &html, r####"{{ cg_segmented_control("view", label="檢視", options=[{"value": "list", "label": "清單"}, {"value": "grid", "label": "格狀"}], selected="list") }}"####);
+    check(
+        "segmented-control",
+        &html,
+        r####"{{ cg_segmented_control("view", label="檢視", options=[{"value": "list", "label": "清單"}, {"value": "grid", "label": "格狀"}], selected="list") }}"####,
+    );
 }
 
 #[test]
@@ -236,7 +325,11 @@ fn select() {
         .selected("user")
         .render();
     // #endregion select
-    check("select", &html, r####"{{ cg_select("role", label="角色", options=[{"value": "admin", "label": "管理員"}, {"value": "user", "label": "一般使用者"}], selected="user") }}"####);
+    check(
+        "select",
+        &html,
+        r####"{{ cg_select("role", label="角色", options=[{"value": "admin", "label": "管理員"}, {"value": "user", "label": "一般使用者"}], selected="user") }}"####,
+    );
 }
 
 #[test]
@@ -244,9 +337,17 @@ fn slider() {
     // #region slider
     use cg_component::{Component, Slider};
 
-    let html = Slider::new("volume", "音量").range(0.0, 100.0).value(40.0).show_value(true).render();
+    let html = Slider::new("volume", "音量")
+        .range(0.0, 100.0)
+        .value(40.0)
+        .show_value(true)
+        .render();
     // #endregion slider
-    check("slider", &html, r####"{{ cg_slider("volume", label="音量", min=0, max=100, value=40, show_value=true) }}"####);
+    check(
+        "slider",
+        &html,
+        r####"{{ cg_slider("volume", label="音量", min=0, max=100, value=40, show_value=true) }}"####,
+    );
 }
 
 #[test]
@@ -256,7 +357,11 @@ fn text_area() {
 
     let html = TextArea::new("note", "備註").rows(4).max_length(200).render();
     // #endregion text-area
-    check("text-area", &html, r####"{{ cg_text_area("note", label="備註", rows=4, max_length=200) }}"####);
+    check(
+        "text-area",
+        &html,
+        r####"{{ cg_text_area("note", label="備註", rows=4, max_length=200) }}"####,
+    );
 }
 
 #[test]
@@ -264,9 +369,16 @@ fn text_input() {
     // #region text-input
     use cg_component::{Component, TextInput};
 
-    let html = TextInput::new("email", "Email").input_type("email").placeholder("you@example.com").render();
+    let html = TextInput::new("email", "Email")
+        .input_type("email")
+        .placeholder("you@example.com")
+        .render();
     // #endregion text-input
-    check("text-input", &html, r####"{{ cg_text_input("email", label="Email", type="email", placeholder="you@example.com") }}"####);
+    check(
+        "text-input",
+        &html,
+        r####"{{ cg_text_input("email", label="Email", type="email", placeholder="you@example.com") }}"####,
+    );
 }
 
 #[test]
@@ -274,9 +386,16 @@ fn toggle() {
     // #region toggle
     use cg_component::{Component, Toggle};
 
-    let html = Toggle::new("notify", "接收通知").checked(true).color("success").render();
+    let html = Toggle::new("notify", "接收通知")
+        .checked(true)
+        .color("success")
+        .render();
     // #endregion toggle
-    check("toggle", &html, r####"{{ cg_toggle("notify", label="接收通知", checked=true, color="success") }}"####);
+    check(
+        "toggle",
+        &html,
+        r####"{{ cg_toggle("notify", label="接收通知", checked=true, color="success") }}"####,
+    );
 }
 
 #[test]
@@ -295,7 +414,11 @@ fn chart() {
         ])
         .render();
     // #endregion chart
-    check("chart", &html, r####"{{ cg_chart("sales", type="column", title="月營收", category_field="month", series=[{"field": "amount", "label": "營收"}], data=[{"month": "1 月", "amount": 120}, {"month": "2 月", "amount": 180}]) }}"####);
+    check(
+        "chart",
+        &html,
+        r####"{{ cg_chart("sales", type="column", title="月營收", category_field="month", series=[{"field": "amount", "label": "營收"}], data=[{"month": "1 月", "amount": 120}, {"month": "2 月", "amount": 180}]) }}"####,
+    );
 }
 
 #[test]
@@ -308,7 +431,11 @@ fn accordion() {
         .push(AccordionItem::new("q2", "運費怎麼算？", "滿千免運。"))
         .render();
     // #endregion accordion
-    check("accordion", &html, r####"{{ cg_accordion(items=[{"key": "q1", "label": "如何退貨？", "content": "七天內可退貨。", "open": true}, {"key": "q2", "label": "運費怎麼算？", "content": "滿千免運。"}]) }}"####);
+    check(
+        "accordion",
+        &html,
+        r####"{{ cg_accordion(items=[{"key": "q1", "label": "如何退貨？", "content": "七天內可退貨。", "open": true}, {"key": "q2", "label": "運費怎麼算？", "content": "滿千免運。"}]) }}"####,
+    );
 }
 
 #[test]
@@ -321,7 +448,11 @@ fn item_list() {
         .push(ListItem::new("b", "第二項").url("/b"))
         .render();
     // #endregion item-list
-    check("item-list", &html, r####"{{ cg_item_list(items=[{"key": "a", "label": "第一項", "description": "說明文字"}, {"key": "b", "label": "第二項", "url": "/b"}]) }}"####);
+    check(
+        "item-list",
+        &html,
+        r####"{{ cg_item_list(items=[{"key": "a", "label": "第一項", "description": "說明文字"}, {"key": "b", "label": "第二項", "url": "/b"}]) }}"####,
+    );
 }
 
 #[test]
@@ -335,7 +466,11 @@ fn table() {
         .striped(true)
         .render();
     // #endregion table
-    check("table", &html, r####"{{ cg_table(columns=[{"key": "id", "label": "ID"}, {"key": "name", "label": "姓名"}], rows=[{"key": "1", "id": 1, "name": "王小明"}], striped=true) }}"####);
+    check(
+        "table",
+        &html,
+        r####"{{ cg_table(columns=[{"key": "id", "label": "ID"}, {"key": "name", "label": "姓名"}], rows=[{"key": "1", "id": 1, "name": "王小明"}], striped=true) }}"####,
+    );
 }
 
 #[test]
@@ -349,7 +484,11 @@ fn tabs() {
         .active("overview")
         .render();
     // #endregion tabs
-    check("tabs", &html, r####"{{ cg_tabs(tabs=[{"key": "overview", "label": "概覽", "content": "概覽內容"}, {"key": "settings", "label": "設定", "content": "設定內容"}], active="overview") }}"####);
+    check(
+        "tabs",
+        &html,
+        r####"{{ cg_tabs(tabs=[{"key": "overview", "label": "概覽", "content": "概覽內容"}, {"key": "settings", "label": "設定", "content": "設定內容"}], active="overview") }}"####,
+    );
 }
 
 #[test]
@@ -358,10 +497,18 @@ fn tree_view() {
     use cg_component::{Component, TreeNode, TreeView};
 
     let html = TreeView::new()
-        .push(TreeNode::new("src", "src").expanded(true).push(TreeNode::new("main", "main.rs")))
+        .push(
+            TreeNode::new("src", "src")
+                .expanded(true)
+                .push(TreeNode::new("main", "main.rs")),
+        )
         .render();
     // #endregion tree-view
-    check("tree-view", &html, r####"{{ cg_tree_view(nodes=[{"key": "src", "label": "src", "expanded": true, "children": [{"key": "main", "label": "main.rs"}]}]) }}"####);
+    check(
+        "tree-view",
+        &html,
+        r####"{{ cg_tree_view(nodes=[{"key": "src", "label": "src", "expanded": true, "children": [{"key": "main", "label": "main.rs"}]}]) }}"####,
+    );
 }
 
 #[test]
@@ -371,7 +518,11 @@ fn alert() {
 
     let html = Alert::new("儲存成功").success().title("完成").render();
     // #endregion alert
-    check("alert", &html, r####"{{ cg_alert("儲存成功", title="完成", type="success") }}"####);
+    check(
+        "alert",
+        &html,
+        r####"{{ cg_alert("儲存成功", title="完成", type="success") }}"####,
+    );
 }
 
 #[test]
@@ -381,7 +532,11 @@ fn callout() {
 
     let html = Callout::new("請先備份資料再升級。").warning().title("注意").render();
     // #endregion callout
-    check("callout", &html, r####"{{ cg_callout("請先備份資料再升級。", title="注意", type="warning") }}"####);
+    check(
+        "callout",
+        &html,
+        r####"{{ cg_callout("請先備份資料再升級。", title="注意", type="warning") }}"####,
+    );
 }
 
 #[test]
@@ -391,7 +546,11 @@ fn toast() {
 
     let html = Toast::new("已複製到剪貼簿").success().timeout(3000).render();
     // #endregion toast
-    check("toast", &html, r####"{{ cg_toast("已複製到剪貼簿", type="success", timeout=3000) }}"####);
+    check(
+        "toast",
+        &html,
+        r####"{{ cg_toast("已複製到剪貼簿", type="success", timeout=3000) }}"####,
+    );
 }
 
 #[test]
@@ -404,7 +563,11 @@ fn breadcrumbs() {
         .push(BreadcrumbItem::new("orders", "訂單").current(true))
         .render();
     // #endregion breadcrumbs
-    check("breadcrumbs", &html, r####"{{ cg_breadcrumbs(items=[{"key": "home", "label": "首頁", "url": "/"}, {"key": "orders", "label": "訂單", "current": true}]) }}"####);
+    check(
+        "breadcrumbs",
+        &html,
+        r####"{{ cg_breadcrumbs(items=[{"key": "home", "label": "首頁", "url": "/"}, {"key": "orders", "label": "訂單", "current": true}]) }}"####,
+    );
 }
 
 #[test]
@@ -417,7 +580,11 @@ fn navigation() {
         .push(NavigationItem::new("settings", "設定").url("/settings"))
         .render();
     // #endregion navigation
-    check("navigation", &html, r####"{{ cg_navigation(items=[{"key": "home", "label": "首頁", "url": "/", "current": true}, {"key": "settings", "label": "設定", "url": "/settings"}]) }}"####);
+    check(
+        "navigation",
+        &html,
+        r####"{{ cg_navigation(items=[{"key": "home", "label": "首頁", "url": "/", "current": true}, {"key": "settings", "label": "設定", "url": "/settings"}]) }}"####,
+    );
 }
 
 #[test]
@@ -437,7 +604,11 @@ fn progress_bar() {
 
     let html = ProgressBar::new("上傳進度").value(60.0).show_value(true).render();
     // #endregion progress-bar
-    check("progress-bar", &html, r####"{{ cg_progress_bar("上傳進度", value=60, show_value=true) }}"####);
+    check(
+        "progress-bar",
+        &html,
+        r####"{{ cg_progress_bar("上傳進度", value=60, show_value=true) }}"####,
+    );
 }
 
 #[test]
@@ -447,7 +618,11 @@ fn progress_indicator() {
 
     let html = ProgressIndicator::new("完成度").value(75.0).show_value(true).render();
     // #endregion progress-indicator
-    check("progress-indicator", &html, r####"{{ cg_progress_indicator("完成度", value=75, show_value=true) }}"####);
+    check(
+        "progress-indicator",
+        &html,
+        r####"{{ cg_progress_indicator("完成度", value=75, show_value=true) }}"####,
+    );
 }
 
 #[test]
@@ -482,7 +657,11 @@ fn stepper() {
         .active("pay")
         .render();
     // #endregion stepper
-    check("stepper", &html, r####"{{ cg_stepper(steps=[{"key": "cart", "label": "購物車", "status": "complete"}, {"key": "pay", "label": "付款", "status": "current"}, {"key": "done", "label": "完成"}], active="pay") }}"####);
+    check(
+        "stepper",
+        &html,
+        r####"{{ cg_stepper(steps=[{"key": "cart", "label": "購物車", "status": "complete"}, {"key": "pay", "label": "付款", "status": "current"}, {"key": "done", "label": "完成"}], active="pay") }}"####,
+    );
 }
 
 #[test]
@@ -490,9 +669,17 @@ fn avatar() {
     // #region avatar
     use cg_component::{Avatar, Component};
 
-    let html = Avatar::new("王小明").initials("王").size("lg").status("online").render();
+    let html = Avatar::new("王小明")
+        .initials("王")
+        .size("lg")
+        .status("online")
+        .render();
     // #endregion avatar
-    check("avatar", &html, r####"{{ cg_avatar("王小明", initials="王", size="lg", status="online") }}"####);
+    check(
+        "avatar",
+        &html,
+        r####"{{ cg_avatar("王小明", initials="王", size="lg", status="online") }}"####,
+    );
 }
 
 #[test]
@@ -500,9 +687,16 @@ fn card() {
     // #region card
     use cg_component::{Card, Component};
 
-    let html = Card::titled("方案").description("適合小型團隊").body("每月 NT$299").render();
+    let html = Card::titled("方案")
+        .description("適合小型團隊")
+        .body("每月 NT$299")
+        .render();
     // #endregion card
-    check("card", &html, r####"{{ cg_card(title="方案", description="適合小型團隊", body="每月 NT$299") }}"####);
+    check(
+        "card",
+        &html,
+        r####"{{ cg_card(title="方案", description="適合小型團隊", body="每月 NT$299") }}"####,
+    );
 }
 
 #[test]
@@ -516,7 +710,11 @@ fn carousel() {
         .active("a")
         .render();
     // #endregion carousel
-    check("carousel", &html, r####"{{ cg_carousel(slides=[{"key": "a", "content": "第一張"}, {"key": "b", "content": "第二張"}], active="a") }}"####);
+    check(
+        "carousel",
+        &html,
+        r####"{{ cg_carousel(slides=[{"key": "a", "content": "第一張"}, {"key": "b", "content": "第二張"}], active="a") }}"####,
+    );
 }
 
 #[test]
@@ -524,9 +722,16 @@ fn file() {
     // #region file
     use cg_component::{Component, File};
 
-    let html = File::new("報價單.pdf", "/files/quote.pdf").size_bytes(204_800).mime_type("application/pdf").render();
+    let html = File::new("報價單.pdf", "/files/quote.pdf")
+        .size_bytes(204_800)
+        .mime_type("application/pdf")
+        .render();
     // #endregion file
-    check("file", &html, r####"{{ cg_file("報價單.pdf", "/files/quote.pdf", size_bytes=204800, mime_type="application/pdf") }}"####);
+    check(
+        "file",
+        &html,
+        r####"{{ cg_file("報價單.pdf", "/files/quote.pdf", size_bytes=204800, mime_type="application/pdf") }}"####,
+    );
 }
 
 #[test]
@@ -534,9 +739,16 @@ fn quote() {
     // #region quote
     use cg_component::{Component, Quote};
 
-    let html = Quote::new("簡單就是終極的複雜。").author("某位設計師").source("設計筆記", Some("/notes")).render();
+    let html = Quote::new("簡單就是終極的複雜。")
+        .author("某位設計師")
+        .source("設計筆記", Some("/notes"))
+        .render();
     // #endregion quote
-    check("quote", &html, r####"{{ cg_quote("簡單就是終極的複雜。", author="某位設計師", source="設計筆記", source_url="/notes") }}"####);
+    check(
+        "quote",
+        &html,
+        r####"{{ cg_quote("簡單就是終極的複雜。", author="某位設計師", source="設計筆記", source_url="/notes") }}"####,
+    );
 }
 
 #[test]
@@ -546,7 +758,11 @@ fn sound() {
 
     let html = Sound::new("/audio/guide.mp3").label("導覽語音").render();
     // #endregion sound
-    check("sound", &html, r####"{{ cg_sound("/audio/guide.mp3", label="導覽語音") }}"####);
+    check(
+        "sound",
+        &html,
+        r####"{{ cg_sound("/audio/guide.mp3", label="導覽語音") }}"####,
+    );
 }
 
 #[test]
@@ -556,7 +772,11 @@ fn video() {
 
     let html = Video::new("/video/intro.mp4").label("介紹影片").controls(true).render();
     // #endregion video
-    check("video", &html, r####"{{ cg_video("/video/intro.mp4", label="介紹影片", controls=true) }}"####);
+    check(
+        "video",
+        &html,
+        r####"{{ cg_video("/video/intro.mp4", label="介紹影片", controls=true) }}"####,
+    );
 }
 
 #[test]
@@ -564,9 +784,17 @@ fn drawer() {
     // #region drawer
     use cg_component::{Component, Drawer};
 
-    let html = Drawer::new("filters").side("right").title("篩選").body("篩選條件放這裡").render();
+    let html = Drawer::new("filters")
+        .side("right")
+        .title("篩選")
+        .body("篩選條件放這裡")
+        .render();
     // #endregion drawer
-    check("drawer", &html, r####"{{ cg_drawer("filters", side="right", title="篩選", body="篩選條件放這裡") }}"####);
+    check(
+        "drawer",
+        &html,
+        r####"{{ cg_drawer("filters", side="right", title="篩選", body="篩選條件放這裡") }}"####,
+    );
 }
 
 #[test]
@@ -574,9 +802,16 @@ fn modal() {
     // #region modal
     use cg_component::{Component, Modal};
 
-    let html = Modal::new("confirm").title("確認刪除").body("確定要刪除這筆資料嗎？").render();
+    let html = Modal::new("confirm")
+        .title("確認刪除")
+        .body("確定要刪除這筆資料嗎？")
+        .render();
     // #endregion modal
-    check("modal", &html, r####"{{ cg_modal("confirm", title="確認刪除", body="確定要刪除這筆資料嗎？") }}"####);
+    check(
+        "modal",
+        &html,
+        r####"{{ cg_modal("confirm", title="確認刪除", body="確定要刪除這筆資料嗎？") }}"####,
+    );
 }
 
 #[test]
@@ -584,9 +819,16 @@ fn popover() {
     // #region popover
     use cg_component::{Button, Component, Popover};
 
-    let html = Popover::new(Button::new("說明"), "這是說明內容").title("提示").placement("bottom", "start").render();
+    let html = Popover::new(Button::new("說明"), "這是說明內容")
+        .title("提示")
+        .placement("bottom", "start")
+        .render();
     // #endregion popover
-    check("popover", &html, r####"{{ cg_popover(cg_button("說明"), "這是說明內容", title="提示") }}"####);
+    check(
+        "popover",
+        &html,
+        r####"{{ cg_popover(cg_button("說明"), "這是說明內容", title="提示") }}"####,
+    );
 }
 
 #[test]
@@ -596,7 +838,11 @@ fn tooltip() {
 
     let html = Tooltip::new(Button::new("?"), "點我看說明").placement("top").render();
     // #endregion tooltip
-    check("tooltip", &html, r####"{{ cg_tooltip(cg_button("?"), "點我看說明", placement="top") }}"####);
+    check(
+        "tooltip",
+        &html,
+        r####"{{ cg_tooltip(cg_button("?"), "點我看說明", placement="top") }}"####,
+    );
 }
 
 #[test]
@@ -616,7 +862,11 @@ fn schema() {
         ))
         .render();
     // #endregion schema
-    check("schema", &html, r####"{{ cg_schema(kind="form", method="PUT", action="/users/1", csrf="token", items=[cg_text_input("name", label="姓名"), cg_button("儲存", type="submit")]) }}"####);
+    check(
+        "schema",
+        &html,
+        r####"{{ cg_schema(kind="form", method="PUT", action="/users/1", csrf="token", items=[cg_text_input("name", label="姓名"), cg_button("儲存", type="submit")]) }}"####,
+    );
 }
 
 #[test]
@@ -631,7 +881,11 @@ fn page() {
         ])
         .render();
     // #endregion page
-    check("page", &html, r####"{{ cg_page(title="使用者", schemas=[cg_schema(items=[cg_badge("3 位使用者")])]) }}"####);
+    check(
+        "page",
+        &html,
+        r####"{{ cg_page(title="使用者", schemas=[cg_schema(items=[cg_badge("3 位使用者")])]) }}"####,
+    );
 }
 
 #[test]
@@ -645,7 +899,11 @@ fn cluster() {
         .active_page("使用者")
         .render();
     // #endregion cluster
-    check("cluster", &html, r####"{{ cg_cluster(label="後台", pages=[{"title": "使用者"}, {"title": "設定"}], active="使用者") }}"####);
+    check(
+        "cluster",
+        &html,
+        r####"{{ cg_cluster(label="後台", pages=[{"title": "使用者"}, {"title": "設定"}], active="使用者") }}"####,
+    );
 }
 
 #[test]
@@ -657,7 +915,11 @@ fn field_set() {
         .push(TextInput::new("email", "Email"))
         .render();
     // #endregion field-set
-    check("field-set", &html, r####"{{ cg_field_set("聯絡方式", items=[cg_text_input("email", label="Email")]) }}"####);
+    check(
+        "field-set",
+        &html,
+        r####"{{ cg_field_set("聯絡方式", items=[cg_text_input("email", label="Email")]) }}"####,
+    );
 }
 
 #[test]
@@ -677,7 +939,11 @@ fn header() {
 
     let html = Header::new().brand("Example", Some("/")).sticky(true).render();
     // #endregion header
-    check("header", &html, r####"{{ cg_header(brand="Example", brand_url="/", sticky=true) }}"####);
+    check(
+        "header",
+        &html,
+        r####"{{ cg_header(brand="Example", brand_url="/", sticky=true) }}"####,
+    );
 }
 
 #[test]
@@ -685,9 +951,16 @@ fn hero() {
     // #region hero
     use cg_component::{Component, Hero};
 
-    let html = Hero::new("歡迎").eyebrow("新功能").description("用後端物件拼出介面。").render();
+    let html = Hero::new("歡迎")
+        .eyebrow("新功能")
+        .description("用後端物件拼出介面。")
+        .render();
     // #endregion hero
-    check("hero", &html, r####"{{ cg_hero("歡迎", eyebrow="新功能", description="用後端物件拼出介面。") }}"####);
+    check(
+        "hero",
+        &html,
+        r####"{{ cg_hero("歡迎", eyebrow="新功能", description="用後端物件拼出介面。") }}"####,
+    );
 }
 
 #[test]
@@ -697,7 +970,11 @@ fn skip_link() {
 
     let html = SkipLink::new("main-content").label("跳到主要內容").render();
     // #endregion skip-link
-    check("skip-link", &html, r####"{{ cg_skip_link("main-content", label="跳到主要內容") }}"####);
+    check(
+        "skip-link",
+        &html,
+        r####"{{ cg_skip_link("main-content", label="跳到主要內容") }}"####,
+    );
 }
 
 #[test]
@@ -707,5 +984,9 @@ fn visually_hidden() {
 
     let html = VisuallyHidden::new("螢幕閱讀器專用文字").render();
     // #endregion visually-hidden
-    check("visually-hidden", &html, r####"{{ cg_visually_hidden("螢幕閱讀器專用文字") }}"####);
+    check(
+        "visually-hidden",
+        &html,
+        r####"{{ cg_visually_hidden("螢幕閱讀器專用文字") }}"####,
+    );
 }
