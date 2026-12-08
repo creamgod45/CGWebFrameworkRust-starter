@@ -1,9 +1,10 @@
 use std::fmt::Write;
 
 use crate::Component;
+use crate::IntoLabel;
 use crate::attributes::AttributeValue;
 use crate::field::{FieldBase, impl_field_methods};
-use crate::html::{Content, escape};
+use crate::html::escape;
 use crate::icon::Icon;
 use crate::options::IconSize;
 
@@ -25,7 +26,8 @@ impl_field_methods!(SearchInput);
 
 impl SearchInput {
     #[must_use]
-    pub fn new(name: impl Into<String>, label: Option<Content>) -> Self {
+    pub fn new(name: impl Into<String>, label: impl IntoLabel) -> Self {
+        let label = label.into_label();
         Self {
             field: FieldBase::new(name, label),
             value: None,

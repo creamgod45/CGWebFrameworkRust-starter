@@ -42,8 +42,8 @@ cg_header(brand=, brand_url=, variant=, sticky=, bordered=, compact=, attrs={})
 |---|
 | `Header::new()` |
 | `.brand(brand: impl Into<Content>, url: Option<&str>)` |
-| `.push(component: &impl Component)` |
-| `.push_action(action: &impl Component)` |
+| `.push(component: impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.variant(variant: &str)` |
 | `.sticky(sticky: bool)` |
 | `.bordered(bordered: bool)` |

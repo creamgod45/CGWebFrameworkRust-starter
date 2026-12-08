@@ -44,7 +44,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 | Method |
 |---|
 | `Stack::new()` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.push_html(html: Html)` |
 | `.children(items: impl IntoIterator<Item = Html>)` |
 | `.direction(direction: &str)` |

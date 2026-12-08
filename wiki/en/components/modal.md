@@ -62,9 +62,9 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `.static_backdrop(is_static: bool)` |
 | `.autofocus(selector: impl Into<String>)` |
 | `.close_button(show: bool)` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.body(content: impl Into<Content>)` |
-| `.push_footer(action: &impl Component)` |
+| `.push_footer(action: impl Component)` |
 | `.open_button(label: impl Into<Content>)` |
 | `.body_id()` |
 

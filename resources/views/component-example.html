@@ -17,5 +17,20 @@
             {{ cg_button("送出", icon="check", type="submit") }}
             {{ cg_button("取消", variant="ghost", color="neutral") }}
         </form>
+
+        {% if session("status") %}
+            {{ cg_alert(session("status"), type="success") }}
+        {% endif %}
+
+        <h2 class="text-lg font-semibold">表單：Rust builder</h2>
+        {{ contact }}
+
+        <h2 class="text-lg font-semibold">表單：模板函式</h2>
+        <form method="POST" action="/components" novalidate class="flex flex-col gap-4">
+            {{ csrf_field() }}
+            {{ cg_text_input("name", label="姓名", id="template-name", required=true) }}
+            {{ cg_text_input("email", label="Email", id="template-email", type="email", required=true) }}
+            {{ cg_button("送出", type="submit") }}
+        </form>
     </main>
 {% endblock %}

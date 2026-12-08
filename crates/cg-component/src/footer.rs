@@ -36,13 +36,13 @@ impl Footer {
     }
 
     #[must_use]
-    pub fn push(mut self, column: &impl Component) -> Self {
+    pub fn push(mut self, column: impl Component) -> Self {
         self.columns.push(column.render());
         self
     }
 
     #[must_use]
-    pub fn push_action(mut self, action: &impl Component) -> Self {
+    pub fn push_action(mut self, action: impl Component) -> Self {
         self.actions.push(action.render());
         self
     }

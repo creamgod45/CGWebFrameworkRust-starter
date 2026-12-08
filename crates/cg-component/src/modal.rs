@@ -101,7 +101,7 @@ impl Modal {
     }
 
     #[must_use]
-    pub fn push(mut self, component: &impl Component) -> Self {
+    pub fn push(mut self, component: impl Component) -> Self {
         self.body.push(component.render());
         self
     }
@@ -113,7 +113,7 @@ impl Modal {
     }
 
     #[must_use]
-    pub fn push_footer(mut self, action: &impl Component) -> Self {
+    pub fn push_footer(mut self, action: impl Component) -> Self {
         self.footer.push(action.render());
         self
     }

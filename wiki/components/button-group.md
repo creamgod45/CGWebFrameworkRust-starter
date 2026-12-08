@@ -44,7 +44,7 @@ cg_button_group(items=[], orientation=, attached=, label=, attrs={})
 | 方法 |
 |---|
 | `ButtonGroup::new()` |
-| `.push(action: &impl Component)` |
+| `.push(action: impl Component)` |
 | `.push_html(html: Html)` |
 | `.orientation(orientation: &str)` |
 | `.attached(attached: bool)` |

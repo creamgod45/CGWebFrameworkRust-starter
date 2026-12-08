@@ -74,7 +74,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `Schema::entries()` |
 | `Schema::actions()` |
 | `Schema::form()` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.push_html(html: Html)` |
 | `.method(method: &str)` |
 | `.action(action: &str)` |
@@ -88,6 +88,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 |---|
 | `Page::new(title: impl Into<String>)` |
 | `.schema(schema: Schema)` |
+| `.schemas(schemas: impl IntoIterator<Item = Schema>)` |
 | `.schema_html(html: Html)` |
 | `.slug(slug: impl Into<String>)` |
 | `.url(url: impl Into<String>)` |

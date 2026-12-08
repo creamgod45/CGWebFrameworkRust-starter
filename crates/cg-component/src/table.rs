@@ -92,7 +92,7 @@ impl TableRow {
     }
 
     #[must_use]
-    pub fn cell_component(mut self, column: impl Into<String>, component: &impl Component) -> Self {
+    pub fn cell_component(mut self, column: impl Into<String>, component: impl Component) -> Self {
         self.cells.insert(column.into(), Content::Html(component.render()));
         self
     }

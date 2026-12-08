@@ -1,9 +1,10 @@
 use std::fmt::Write;
 
 use crate::Component;
+use crate::IntoLabel;
 use crate::attributes::AttributeValue;
 use crate::field::{FieldBase, impl_field_methods};
-use crate::html::{Content, escape};
+use crate::html::escape;
 use crate::label::Label;
 
 #[derive(Clone, Debug)]
@@ -23,7 +24,8 @@ impl_field_methods!(DatePicker);
 
 impl DatePicker {
     #[must_use]
-    pub fn new(name: impl Into<String>, label: Option<Content>) -> Self {
+    pub fn new(name: impl Into<String>, label: impl IntoLabel) -> Self {
+        let label = label.into_label();
         Self {
             field: FieldBase::new(name, label),
             value: None,
@@ -92,6 +94,13 @@ impl DatePicker {
 
 impl Component for DatePicker {
     fn write_html(&self, html: &mut String) {
+        // PHP `oldValue()`: after a failed validation, show what the user submitted.
+        if let Some(old) = self.field.old_text()
+            && self.value.as_deref() != Some(old.as_str())
+        {
+            return self.clone().value(old).write_html(html);
+        }
+
         let id = self.field.resolved_id();
         let described = self.field.described_by();
 

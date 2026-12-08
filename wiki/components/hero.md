@@ -45,9 +45,9 @@ cg_hero(title, eyebrow=, description=, heading_level=, align=, size=, tone=, att
 | `Hero::new(title: impl Into<Content>)` |
 | `.eyebrow(eyebrow: impl Into<Content>)` |
 | `.description(description: impl Into<Content>)` |
-| `.push(component: &impl Component)` |
-| `.media(media: &impl Component)` |
-| `.push_action(action: &impl Component)` |
+| `.push(component: impl Component)` |
+| `.media(media: impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.heading_level(level: u8)` |
 | `.align(alignment: &str)` |
 | `.size(size: &str)` |

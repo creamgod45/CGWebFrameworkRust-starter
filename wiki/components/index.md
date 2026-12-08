@@ -115,8 +115,8 @@ cg-component 原本是 PHP（Laravel + Blade）的元件框架：伺服器端渲
 | [Footer](./footer) | `cg_footer` | 頁面頁尾。 |
 | [Header](./header) | `cg_header` | 頁面頁首，含品牌與導覽。 |
 | [Hero](./hero) | `cg_hero` | 首頁的主視覺區塊。 |
-| [Page](./page) | `cg_page` | 有標題的頁面，由多個 Schema 組成。 |
-| [Schema](./schema) | `cg_schema` | 把元件分組：`entries`、`actions` 或 `form`（含 CSRF 與方法偽裝）。 |
+| [Page](./page) | `cg_page` | 有標題的頁面，由多個 Schema 組成；`schemas([...])` 一次放多個。 |
+| [Schema](./schema) | `cg_schema` | 把元件分組：`entries`、`actions` 或 `form`（含 CSRF 與方法偽裝）。`push` 一次可以放多個元件：tuple 放不同型別，陣列或 `Vec` 放同型別。 |
 
 ### 無障礙
 

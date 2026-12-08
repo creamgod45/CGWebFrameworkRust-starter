@@ -53,9 +53,9 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `.image(image: impl Into<String>)` |
 | `.color(color: &str)` |
 | `.heading_level(level: u8)` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.body(content: impl Into<Content>)` |
-| `.push_action(action: &impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.collapsible(collapsed: bool)` |
 
 The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

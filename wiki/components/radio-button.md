@@ -37,11 +37,15 @@ cg_radio_button(name, value, label=, checked=, ...)
 </div>
 ```
 
+## 驗證錯誤與舊值
+
+驗證失敗導回這頁時，欄位會自己從 session 帶上第一則錯誤訊息（`.error()` 有給就用它），多數欄位也會填回送出的值。同頁多個表單用 `.error_bag("名稱")`。詳見[驗證錯誤與舊值](./form-errors)。
+
 ## 可用方法
 
 | 方法 |
 |---|
-| `RadioButton::new(name: impl Into<String>, value: impl Into<String>, label: Option<Content>)` |
+| `RadioButton::new(name: impl Into<String>, value: impl Into<String>, label: impl IntoLabel)` |
 | `.checked(checked: bool)` |
 
 共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

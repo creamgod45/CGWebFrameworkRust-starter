@@ -38,11 +38,15 @@ This is the actual output of the Rust example above (indented for reading; the r
 </div>
 ```
 
+## Validation errors & old input
+
+Back on this page after a failed validation, the field shows its first error from the session on its own (an explicit `.error()` wins), and most fields refill the submitted value. With several forms on a page, use `.error_bag("name")`. See [Validation errors & old input](./form-errors).
+
 ## Methods
 
 | Method |
 |---|
-| `Select::new(name: impl Into<String>, label: Option<Content>)` |
+| `Select::new(name: impl Into<String>, label: impl IntoLabel)` |
 | `.options(options: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)` |
 | `.push_option(option: SelectOption)` |
 | `.selected(value: impl Into<String>)` |

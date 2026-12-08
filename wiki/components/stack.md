@@ -44,7 +44,7 @@ cg_stack(items=[], direction=, gap=, align=, justify=, wrap=, attrs={})
 | 方法 |
 |---|
 | `Stack::new()` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.push_html(html: Html)` |
 | `.children(items: impl IntoIterator<Item = Html>)` |
 | `.direction(direction: &str)` |

@@ -1,9 +1,10 @@
 use std::fmt::Write;
 
 use crate::Component;
+use crate::IntoLabel;
 use crate::attributes::AttributeValue;
 use crate::field::{FieldBase, impl_field_methods};
-use crate::html::{Content, escape};
+use crate::html::escape;
 use crate::label::Label;
 use crate::progress_bar::format_number;
 
@@ -23,7 +24,8 @@ impl_field_methods!(Slider);
 
 impl Slider {
     #[must_use]
-    pub fn new(name: impl Into<String>, label: Option<Content>) -> Self {
+    pub fn new(name: impl Into<String>, label: impl IntoLabel) -> Self {
+        let label = label.into_label();
         Self {
             field: FieldBase::new(name, label),
             min: 0.0,
@@ -85,6 +87,18 @@ impl Slider {
 
 impl Component for Slider {
     fn write_html(&self, html: &mut String) {
+        // PHP `oldValue()`: after a failed validation, show what the user submitted.
+        if let Some(old) = self.field.old_text().and_then(|old| old.parse::<f64>().ok())
+            && old.is_finite()
+            && old != self.value
+        {
+            return Self {
+                value: old,
+                ..self.clone()
+            }
+            .write_html(html);
+        }
+
         let id = self.field.resolved_id();
         let described = self.field.described_by();
         let clamped = self.value.clamp(self.min, self.max);

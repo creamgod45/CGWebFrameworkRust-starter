@@ -45,7 +45,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 | Method |
 |---|
 | `FieldSet::new(legend: impl Into<Content>)` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.push_html(html: Html)` |
 | `.description(description: impl Into<Content>)` |
 | `.description_id(id: impl Into<String>)` |

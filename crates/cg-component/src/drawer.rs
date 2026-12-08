@@ -54,7 +54,7 @@ impl Drawer {
     }
 
     #[must_use]
-    pub fn push(mut self, component: &impl Component) -> Self {
+    pub fn push(mut self, component: impl Component) -> Self {
         self.0 = self.0.push(component);
         self
     }
@@ -66,7 +66,7 @@ impl Drawer {
     }
 
     #[must_use]
-    pub fn push_footer(mut self, action: &impl Component) -> Self {
+    pub fn push_footer(mut self, action: impl Component) -> Self {
         self.0 = self.0.push_footer(action);
         self
     }

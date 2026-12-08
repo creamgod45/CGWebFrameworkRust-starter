@@ -164,7 +164,7 @@ fn badge(label: Value, kwargs: Kwargs) -> Result<Value, Error> {
     let attributes = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
 
-    Ok(safe(&badge.attributes(attributes)))
+    Ok(safe(badge.attributes(attributes)))
 }
 
 /// `cg_heading(text, level=, size=, description=, attrs={})`
@@ -181,7 +181,7 @@ fn heading(text: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&heading.attributes(attrs)))
+    Ok(safe(heading.attributes(attrs)))
 }
 
 /// `cg_icon(name, size=, label=, attrs={})`
@@ -198,7 +198,7 @@ fn icon(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     let attributes = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
 
-    Ok(safe(&icon.attributes(attributes)))
+    Ok(safe(icon.attributes(attributes)))
 }
 
 /// `cg_image(src, alt="", width=, height=, fit=, eager=, attrs={})`
@@ -218,7 +218,7 @@ fn image(src: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&img.attributes(attrs)))
+    Ok(safe(img.attributes(attrs)))
 }
 
 /// `cg_label(text, for=, required=, visually_hidden=, attrs={})`
@@ -235,7 +235,7 @@ fn label(text: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&lbl.attributes(attrs)))
+    Ok(safe(lbl.attributes(attrs)))
 }
 
 /// `cg_separator(label=, orientation=, attrs={})`
@@ -249,7 +249,7 @@ fn separator(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&sep.attributes(attrs)))
+    Ok(safe(sep.attributes(attrs)))
 }
 
 /// `cg_stack(items=[], direction=, gap=, align=, justify=, wrap=, attrs={})`
@@ -277,7 +277,7 @@ fn stack(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&stack.attributes(attrs)))
+    Ok(safe(stack.attributes(attrs)))
 }
 
 /// `cg_schema(kind="entries", items=[], method=, action=, csrf=, multipart=, novalidate=, attrs={})`
@@ -315,7 +315,7 @@ fn schema(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&schema.attributes(attrs)))
+    Ok(safe(schema.attributes(attrs)))
 }
 
 /// `cg_page(title=, schemas=[], slug=, url=, attrs={})`
@@ -377,7 +377,7 @@ fn cluster(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&cluster.attributes(attrs)))
+    Ok(safe(cluster.attributes(attrs)))
 }
 
 // ============================================================================
@@ -451,7 +451,7 @@ fn button_group(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&group.attributes(attrs)))
+    Ok(safe(group.attributes(attrs)))
 }
 
 /// `cg_dropdown_menu(label, items=[], color=, size=, variant=, icon=, icon_position=,
@@ -500,7 +500,7 @@ fn dropdown_menu(label: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&menu.attributes(attrs)))
+    Ok(safe(menu.attributes(attrs)))
 }
 
 /// `cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=,
@@ -550,7 +550,7 @@ fn link(label: Value, url: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&link.attributes(attrs)))
+    Ok(safe(link.attributes(attrs)))
 }
 
 // ============================================================================
@@ -567,6 +567,9 @@ macro_rules! apply_field_kwargs {
         }
         if let Some(error) = $kwargs.get::<Option<&str>>("error")? {
             $field = $field.error(error);
+        }
+        if let Some(bag) = $kwargs.get::<Option<&str>>("error_bag")? {
+            $field = $field.error_bag(bag);
         }
         if let Some(required) = $kwargs.get::<Option<bool>>("required")? {
             $field = $field.required(required);
@@ -1040,7 +1043,7 @@ fn accordion(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&acc.attributes(attrs)))
+    Ok(safe(acc.attributes(attrs)))
 }
 
 /// `cg_chart(name, type=, label=, title=, subtitle=, height=, category_field=, date_field=, series=[], data=[], source=, driver=, attrs={})`
@@ -1098,7 +1101,7 @@ fn chart(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&chart.attributes(attrs)))
+    Ok(safe(chart.attributes(attrs)))
 }
 
 /// `cg_item_list(items=[], ordered=, start=, spacing=, divided=, label=, attrs={})`
@@ -1149,7 +1152,7 @@ fn item_list(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&list.attributes(attrs)))
+    Ok(safe(list.attributes(attrs)))
 }
 
 /// `cg_table(columns=[], rows=[], caption=, label=, empty=, striped=, hoverable=, compact=, sticky_header=, attrs={})`
@@ -1209,7 +1212,7 @@ fn table(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&table.attributes(attrs)))
+    Ok(safe(table.attributes(attrs)))
 }
 
 /// `cg_tabs(tabs=[], active=, orientation=, activation=, label=, state_key=, scope=, attrs={})`
@@ -1254,7 +1257,7 @@ fn tabs(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&tabs.attributes(attrs)))
+    Ok(safe(tabs.attributes(attrs)))
 }
 
 fn parse_tree_node(item: &Value) -> Result<TreeNode, Error> {
@@ -1314,7 +1317,7 @@ fn tree_view(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&tree.attributes(attrs)))
+    Ok(safe(tree.attributes(attrs)))
 }
 
 // ============================================================================
@@ -1358,7 +1361,7 @@ fn alert(message: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&alert.attributes(attrs)))
+    Ok(safe(alert.attributes(attrs)))
 }
 
 /// `cg_callout(message, title=, type=, icon=, dismissible=, close_label=, visibility_state=, actions=[], attrs={})`
@@ -1395,7 +1398,7 @@ fn callout(message: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&callout.attributes(attrs)))
+    Ok(safe(callout.attributes(attrs)))
 }
 
 /// `cg_toast(message, id=, title=, type=, icon=, timeout=, delay=, stay=, dismissible=, close_label=, actions=[], attrs={})`
@@ -1441,7 +1444,7 @@ fn toast(message: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&toast.attributes(attrs)))
+    Ok(safe(toast.attributes(attrs)))
 }
 
 // ============================================================================
@@ -1478,7 +1481,7 @@ fn breadcrumbs(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&bc.attributes(attrs)))
+    Ok(safe(bc.attributes(attrs)))
 }
 
 fn parse_nav_item(item: &Value) -> Result<NavigationItem, Error> {
@@ -1538,7 +1541,7 @@ fn navigation(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&nav.attributes(attrs)))
+    Ok(safe(nav.attributes(attrs)))
 }
 
 /// `cg_pagination(current_page, last_page, base_url, page_param=, on_each_side=, label=, show_summary=, hide_when_single_page=, attrs={})`
@@ -1561,7 +1564,7 @@ fn pagination(current_page: u64, last_page: u64, base_url: &str, kwargs: Kwargs)
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&pag.attributes(attrs)))
+    Ok(safe(pag.attributes(attrs)))
 }
 
 // ============================================================================
@@ -1601,7 +1604,7 @@ fn progress_bar(label: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&bar.attributes(attrs)))
+    Ok(safe(bar.attributes(attrs)))
 }
 
 /// `cg_progress_indicator(label, value=, min=, max=, show_value=, suffix=, prefix=, color=, size=, attrs={})`
@@ -1631,7 +1634,7 @@ fn progress_indicator(label: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&pi.attributes(attrs)))
+    Ok(safe(pi.attributes(attrs)))
 }
 
 /// `cg_skeleton(label="載入中", shape=, animation=, width=, height=, lines=, decorative=, attrs={})`
@@ -1658,7 +1661,7 @@ fn skeleton(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&sk.attributes(attrs)))
+    Ok(safe(sk.attributes(attrs)))
 }
 
 /// `cg_spinner(label="載入中", color=, size=, decorative=, attrs={})`
@@ -1676,7 +1679,7 @@ fn spinner(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&sp.attributes(attrs)))
+    Ok(safe(sp.attributes(attrs)))
 }
 
 /// `cg_stepper(steps=[], label=, orientation=, active=, numbered=, attrs={})`
@@ -1721,7 +1724,7 @@ fn stepper(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&stepper.attributes(attrs)))
+    Ok(safe(stepper.attributes(attrs)))
 }
 
 // ============================================================================
@@ -1754,7 +1757,7 @@ fn avatar(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&av.attributes(attrs)))
+    Ok(safe(av.attributes(attrs)))
 }
 
 /// `cg_card(title=, description=, body=, key=, url=, image=, color=, heading_level=, collapsible=, collapsed=, attrs={})`
@@ -1790,7 +1793,7 @@ fn card(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&card.attributes(attrs)))
+    Ok(safe(card.attributes(attrs)))
 }
 
 /// `cg_carousel(slides=[], label=, active=, aspect=, effect=, controls=, indicators=, loop=, autoplay=, scope=, attrs={})`
@@ -1843,7 +1846,7 @@ fn carousel(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&carousel.attributes(attrs)))
+    Ok(safe(carousel.attributes(attrs)))
 }
 
 /// `cg_file(name, url, description=, size_bytes=, mime_type=, modified_at=, icon=, download=, new_tab=, variant=, disabled=, attrs={})`
@@ -1882,7 +1885,7 @@ fn file(name: Value, url: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&f.attributes(attrs)))
+    Ok(safe(f.attributes(attrs)))
 }
 
 /// `cg_quote(text, author=, source=, source_url=, align=, size=, attrs={})`
@@ -1903,7 +1906,7 @@ fn quote(text: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&q.attributes(attrs)))
+    Ok(safe(q.attributes(attrs)))
 }
 
 /// `cg_sound(src, label=, show_label=, muted=, loop=, preload=, cross_origin=, transcript=, attrs={})`
@@ -1932,7 +1935,7 @@ fn sound(src: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&s.attributes(attrs)))
+    Ok(safe(s.attributes(attrs)))
 }
 
 /// `cg_video(src, label=, poster=, controls=, autoplay=, muted=, loop=, plays_inline=, preload=, cross_origin=, width=, height=, attrs={})`
@@ -1972,7 +1975,7 @@ fn video(src: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&v.attributes(attrs)))
+    Ok(safe(v.attributes(attrs)))
 }
 
 // ============================================================================
@@ -2005,7 +2008,7 @@ fn drawer(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&d.attributes(attrs)))
+    Ok(safe(d.attributes(attrs)))
 }
 
 /// `cg_modal(name, title=, description=, label=, variant=, body=, static_backdrop=, autofocus=, close_button=, attrs={})`
@@ -2037,7 +2040,7 @@ fn modal(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&m.attributes(attrs)))
+    Ok(safe(m.attributes(attrs)))
 }
 
 /// `cg_popover(trigger, body, id=, title=, label=, placement=, align=, width=, offset=, open=, dismissible=, close_label=, state_key=, scope=, attrs={})`
@@ -2078,7 +2081,7 @@ fn popover(trigger: Value, body: Value, kwargs: Kwargs) -> Result<Value, Error> 
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&p.attributes(attrs)))
+    Ok(safe(p.attributes(attrs)))
 }
 
 /// `cg_tooltip(trigger, text, id=, placement=, delay=, offset=, attrs={})`
@@ -2098,7 +2101,7 @@ fn tooltip(trigger: Value, text: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&tt.attributes(attrs)))
+    Ok(safe(tt.attributes(attrs)))
 }
 
 // ============================================================================
@@ -2130,7 +2133,7 @@ fn field_set(legend: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&fs.attributes(attrs)))
+    Ok(safe(fs.attributes(attrs)))
 }
 
 /// `cg_footer(copyright=, variant=, bordered=, attrs={})`
@@ -2147,7 +2150,7 @@ fn footer(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&f.attributes(attrs)))
+    Ok(safe(f.attributes(attrs)))
 }
 
 /// `cg_header(brand=, brand_url=, variant=, sticky=, bordered=, compact=, attrs={})`
@@ -2171,7 +2174,7 @@ fn header(kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&h.attributes(attrs)))
+    Ok(safe(h.attributes(attrs)))
 }
 
 /// `cg_hero(title, eyebrow=, description=, heading_level=, align=, size=, tone=, attrs={})`
@@ -2197,7 +2200,7 @@ fn hero(title: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&h.attributes(attrs)))
+    Ok(safe(h.attributes(attrs)))
 }
 
 // ============================================================================
@@ -2215,7 +2218,7 @@ fn skip_link(target: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&link.attributes(attrs)))
+    Ok(safe(link.attributes(attrs)))
 }
 
 /// `cg_visually_hidden(text, tag=, focusable=, attrs={})`
@@ -2229,14 +2232,14 @@ fn visually_hidden(text: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(&vh.attributes(attrs)))
+    Ok(safe(vh.attributes(attrs)))
 }
 
 // ============================================================================
 // Helpers
 // ============================================================================
 
-fn safe(component: &impl Component) -> Value {
+fn safe(component: impl Component) -> Value {
     Value::from_safe_string(component.render().into_string())
 }
 

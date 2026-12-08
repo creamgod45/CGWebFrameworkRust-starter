@@ -6,6 +6,7 @@ use crate::models::User;
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.get("/components", component_example::show);
+    route.post("/components", component_example::store);
     route.get("/runtime", runtime_demo::show);
     route.post("/runtime/login", runtime_demo::login);
 

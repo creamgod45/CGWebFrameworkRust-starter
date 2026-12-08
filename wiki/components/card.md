@@ -53,9 +53,9 @@ cg_card(title=, description=, body=, key=, url=, image=, color=, heading_level=,
 | `.image(image: impl Into<String>)` |
 | `.color(color: &str)` |
 | `.heading_level(level: u8)` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.body(content: impl Into<Content>)` |
-| `.push_action(action: &impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.collapsible(collapsed: bool)` |
 
 共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

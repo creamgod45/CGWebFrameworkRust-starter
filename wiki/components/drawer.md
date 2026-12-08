@@ -61,9 +61,9 @@ cg_drawer(name, side=, title=, description=, label=, body=, static_backdrop=, cl
 | `.label(label: impl Into<String>)` |
 | `.static_backdrop(is_static: bool)` |
 | `.close_button(show: bool)` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.body(content: impl Into<Content>)` |
-| `.push_footer(action: &impl Component)` |
+| `.push_footer(action: impl Component)` |
 | `.open_button(label: impl Into<Content>)` |
 
 共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

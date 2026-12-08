@@ -138,7 +138,7 @@ fn schema_page_and_cluster_templates_match_the_builders() {
     use cg_component::{Cluster, Page, Schema};
 
     let built = Cluster::new("Admin")
-        .page(Page::new("Users").schema(Schema::entries().push(&Badge::new("New"))))
+        .page(Page::new("Users").schema(Schema::entries().push(Badge::new("New"))))
         .page(Page::new("Settings"))
         .active_page("users")
         .render()
@@ -162,22 +162,17 @@ fn structure_layers_compose_with_other_components() {
         .method("POST")
         .action("/users")
         .csrf(Some("tok"))
-        .push(&TextInput::new("name", Some("姓名".into())))
-        .push(&Select::new("role", Some("角色".into())))
-        .push(&Button::new("儲存").button_type(ButtonType::Submit));
+        .push(TextInput::new("name", Some("姓名".into())))
+        .push(Select::new("role", Some("角色".into())))
+        .push(Button::new("儲存").button_type(ButtonType::Submit));
     let table = Table::default()
         .columns([TableColumn::new("id", "ID")])
         .rows([TableRow::new("1").cell("id", "1")]);
     let html = Cluster::new("後台")
         .page(
             Page::new("使用者")
-                .schema(
-                    Schema::entries()
-                        .push(&Alert::new("hi"))
-                        .push(&Card::new())
-                        .push(&table),
-                )
-                .schema(Schema::actions().push(&Stack::new().push(&Badge::new("x"))))
+                .schema(Schema::entries().push(Alert::new("hi")).push(Card::new()).push(&table))
+                .schema(Schema::actions().push(Stack::new().push(Badge::new("x"))))
                 .schema(form),
         )
         .active_page("使用者")
@@ -196,4 +191,34 @@ fn structure_layers_compose_with_other_components() {
     ] {
         assert!(html.contains(needle), "missing {needle} in {html}");
     }
+}
+
+#[test]
+fn containers_take_several_components_by_value() {
+    use cg_component::{Checkbox, Schema, TextInput};
+
+    let one_by_one = Schema::entries()
+        .push(Badge::new("a"))
+        .push(Button::new("b"))
+        .render()
+        .into_string();
+    let tuple = Schema::entries()
+        .push((Badge::new("a"), Button::new("b")))
+        .render()
+        .into_string();
+    assert_eq!(tuple, one_by_one);
+
+    let badges = Schema::entries()
+        .push([Badge::new("a"), Badge::new("b")])
+        .push(vec![Badge::new("c")])
+        .push(None::<Badge>)
+        .render()
+        .into_string();
+    assert_eq!(badges.matches("cg-badge__label").count(), 3);
+
+    assert_eq!(
+        TextInput::new("name", "姓名").render().into_string(),
+        TextInput::new("name", Some("姓名".into())).render().into_string(),
+    );
+    assert!(!Checkbox::new("agree", None).render().as_str().contains("<label"));
 }

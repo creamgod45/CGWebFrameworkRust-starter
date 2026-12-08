@@ -42,8 +42,8 @@ This is the actual output of the Rust example above (indented for reading; the r
 |---|
 | `Header::new()` |
 | `.brand(brand: impl Into<Content>, url: Option<&str>)` |
-| `.push(component: &impl Component)` |
-| `.push_action(action: &impl Component)` |
+| `.push(component: impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.variant(variant: &str)` |
 | `.sticky(sticky: bool)` |
 | `.bordered(bordered: bool)` |

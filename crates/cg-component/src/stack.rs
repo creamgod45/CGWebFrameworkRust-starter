@@ -40,7 +40,7 @@ impl Stack {
     }
 
     #[must_use]
-    pub fn push(mut self, component: &impl Component) -> Self {
+    pub fn push(mut self, component: impl Component) -> Self {
         self.children.push(component.render());
         self
     }

@@ -16,6 +16,8 @@ pub struct FieldBase {
     pub field_id: Option<String>,
     pub helper_text: Option<String>,
     pub error_message: Option<String>,
+    /// The named form whose errors this field shows (PHP `errorBag`); `None` is the default form.
+    pub error_bag: Option<String>,
     pub required: bool,
     pub disabled: bool,
     pub read_only: bool,
@@ -38,6 +40,7 @@ impl FieldBase {
             field_id: None,
             helper_text: None,
             error_message: None,
+            error_bag: None,
             required: false,
             disabled: false,
             read_only: false,
@@ -83,12 +86,31 @@ impl FieldBase {
             .map(|_| format!("{}-help", self.resolved_id()))
     }
 
+    /// The explicit [`error`](Self::error_message), else the validation error the previous
+    /// request flashed for this field (PHP `Field::resolvedError`).
+    #[must_use]
+    pub fn resolved_error(&self) -> Option<String> {
+        match self.error_message.as_deref().filter(|text| !text.is_empty()) {
+            Some(message) => Some(message.to_owned()),
+            None => crate::form_state::error(&self.name, self.error_bag.as_deref()),
+        }
+    }
+
+    /// The submitted value the previous request flashed for this field (PHP `Field::oldValue`).
+    #[must_use]
+    pub fn old_text(&self) -> Option<String> {
+        crate::form_state::old_text(&self.name)
+    }
+
+    /// Like [`old_text`](Self::old_text), for fields that submit several values.
+    #[must_use]
+    pub fn old_texts(&self) -> Option<Vec<String>> {
+        crate::form_state::old_texts(&self.name)
+    }
+
     #[must_use]
     pub fn error_id(&self) -> Option<String> {
-        self.error_message
-            .as_deref()
-            .filter(|text| !text.is_empty())
-            .map(|_| format!("{}-error", self.resolved_id()))
+        self.resolved_error().map(|_| format!("{}-error", self.resolved_id()))
     }
 
     #[must_use]
@@ -105,7 +127,7 @@ impl FieldBase {
 
     #[must_use]
     pub fn has_error(&self) -> bool {
-        self.error_message.as_deref().is_some_and(|e| !e.is_empty())
+        self.resolved_error().is_some()
     }
 
     /// Writes `<div class="cg-field [has-error]" data-field="...">` and optional `<label>`.
@@ -140,14 +162,14 @@ impl FieldBase {
                 escape(helper)
             );
         }
-        if let Some(error) = self.error_message.as_deref().filter(|t| !t.is_empty())
+        if let Some(error) = self.resolved_error()
             && let Some(error_id) = self.error_id()
         {
             let _ = write!(
                 html,
                 "<p id=\"{}\" class=\"cg-field__error\" role=\"alert\">{}</p>",
                 escape(&error_id),
-                escape(error)
+                escape(&error)
             );
         }
         html.push_str("</div>");
@@ -223,6 +245,13 @@ macro_rules! impl_field_methods {
             #[must_use]
             pub fn error(mut self, message: impl Into<String>) -> Self {
                 self.field.error_message = Some(message.into());
+                self
+            }
+
+            /// Show the errors of the named form `bag` instead of the default form.
+            #[must_use]
+            pub fn error_bag(mut self, bag: impl Into<String>) -> Self {
+                self.field.error_bag = Some(bag.into());
                 self
             }
 

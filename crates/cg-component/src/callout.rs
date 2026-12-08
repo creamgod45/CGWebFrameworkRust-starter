@@ -64,7 +64,7 @@ impl Callout {
     }
 
     #[must_use]
-    pub fn push_action(mut self, action: &impl Component) -> Self {
+    pub fn push_action(mut self, action: impl Component) -> Self {
         self.0 = self.0.push_action(action);
         self
     }

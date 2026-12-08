@@ -44,7 +44,7 @@ impl DropdownMenu {
     }
 
     #[must_use]
-    pub fn push(mut self, action: &impl Component) -> Self {
+    pub fn push(mut self, action: impl Component) -> Self {
         self.actions.push(action.render());
         self
     }

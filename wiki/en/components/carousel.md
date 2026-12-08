@@ -76,7 +76,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 | Method |
 |---|
 | `CarouselSlide::new(key: impl Into<String>, content: impl Into<Content>)` |
-| `CarouselSlide::from_component(key: impl Into<String>, component: &impl Component)` |
+| `CarouselSlide::from_component(key: impl Into<String>, component: impl Component)` |
 | `.label(label: impl Into<String>)` |
 | `.caption(title: Option<Content>, description: Option<Content>)` |
 

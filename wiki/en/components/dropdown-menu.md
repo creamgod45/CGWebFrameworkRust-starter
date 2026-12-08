@@ -56,7 +56,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 | Method |
 |---|
 | `DropdownMenu::new(label: impl Into<Content>)` |
-| `.push(action: &impl Component)` |
+| `.push(action: impl Component)` |
 | `.push_html(html: Html)` |
 | `.color(color: Color)` |
 | `.size(size: Size)` |

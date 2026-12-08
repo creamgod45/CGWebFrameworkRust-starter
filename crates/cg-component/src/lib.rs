@@ -45,6 +45,7 @@ mod field_set;
 mod file;
 mod file_upload;
 mod footer;
+mod form_state;
 mod header;
 mod heading;
 mod hero;
@@ -119,6 +120,7 @@ pub use field_set::FieldSet;
 pub use file::File;
 pub use file_upload::FileUpload;
 pub use footer::Footer;
+pub use form_state::share_form_state;
 pub use header::Header;
 pub use heading::Heading;
 pub use hero::Hero;
@@ -177,3 +179,92 @@ pub trait Component {
         Html::raw(html)
     }
 }
+
+/// A form field label: text, [`Html`], [`Content`], or an `Option<Content>` (`None` for no label).
+pub trait IntoLabel {
+    fn into_label(self) -> Option<Content>;
+}
+
+impl IntoLabel for Option<Content> {
+    fn into_label(self) -> Option<Content> {
+        self
+    }
+}
+
+macro_rules! label_from {
+    ($($ty:ty),*) => {$(
+        impl IntoLabel for $ty {
+            fn into_label(self) -> Option<Content> {
+                Some(self.into())
+            }
+        }
+    )*};
+}
+
+label_from!(&str, String, Html, Content);
+
+// Containers take components by value; references, boxes, `Html`, `Option`s and collections are
+// components too, so `.push((badge, button))` or `.push(vec![...])` adds several at once.
+
+impl<T: Component + ?Sized> Component for &T {
+    fn write_html(&self, html: &mut String) {
+        (**self).write_html(html);
+    }
+}
+
+impl<T: Component + ?Sized> Component for Box<T> {
+    fn write_html(&self, html: &mut String) {
+        (**self).write_html(html);
+    }
+}
+
+impl Component for Html {
+    fn write_html(&self, html: &mut String) {
+        html.push_str(self.as_str());
+    }
+}
+
+impl<T: Component> Component for Option<T> {
+    fn write_html(&self, html: &mut String) {
+        if let Some(component) = self {
+            component.write_html(html);
+        }
+    }
+}
+
+impl<T: Component> Component for Vec<T> {
+    fn write_html(&self, html: &mut String) {
+        self.iter().for_each(|component| component.write_html(html));
+    }
+}
+
+impl<T: Component, const N: usize> Component for [T; N] {
+    fn write_html(&self, html: &mut String) {
+        self.iter().for_each(|component| component.write_html(html));
+    }
+}
+
+macro_rules! tuple_components {
+    ($($name:ident),+) => {
+        impl<$($name: Component),+> Component for ($($name,)+) {
+            #[allow(non_snake_case)]
+            fn write_html(&self, html: &mut String) {
+                let ($($name,)+) = self;
+                $($name.write_html(html);)+
+            }
+        }
+    };
+}
+
+tuple_components!(A);
+tuple_components!(A, B);
+tuple_components!(A, B, C);
+tuple_components!(A, B, C, D);
+tuple_components!(A, B, C, D, E);
+tuple_components!(A, B, C, D, E, F);
+tuple_components!(A, B, C, D, E, F, G);
+tuple_components!(A, B, C, D, E, F, G, H);
+tuple_components!(A, B, C, D, E, F, G, H, I);
+tuple_components!(A, B, C, D, E, F, G, H, I, J);
+tuple_components!(A, B, C, D, E, F, G, H, I, J, K);
+tuple_components!(A, B, C, D, E, F, G, H, I, J, K, L);

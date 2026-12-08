@@ -1,9 +1,10 @@
 use std::fmt::Write;
 
 use crate::Component;
+use crate::IntoLabel;
 use crate::attributes::AttributeValue;
 use crate::field::{FieldBase, impl_field_methods};
-use crate::html::{Content, escape};
+use crate::html::escape;
 use crate::label::Label;
 
 #[derive(Clone, Debug)]
@@ -21,7 +22,8 @@ impl_field_methods!(Toggle);
 
 impl Toggle {
     #[must_use]
-    pub fn new(name: impl Into<String>, label: Option<Content>) -> Self {
+    pub fn new(name: impl Into<String>, label: impl IntoLabel) -> Self {
+        let label = label.into_label();
         Self {
             field: FieldBase::new(name, label),
             value: "1".to_owned(),

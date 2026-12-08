@@ -66,10 +66,10 @@ fn stack_matches_the_php_overview_snapshot() {
         .direction("row")
         .gap("sm")
         .wrap(true)
-        .push(&Badge::new("Component").color(Color::Primary))
-        .push(&Badge::new("Form / Actions / Entries").color(Color::Info))
-        .push(&Badge::new("Page").color(Color::Warning))
-        .push(&Badge::new("Cluster").color(Color::Success))
+        .push(Badge::new("Component").color(Color::Primary))
+        .push(Badge::new("Form / Actions / Entries").color(Color::Info))
+        .push(Badge::new("Page").color(Color::Warning))
+        .push(Badge::new("Cluster").color(Color::Success))
         .render();
 
     assert_same_structure(&php_selector("overview", r#"[data-component="stack"]"#), rust.as_str());
@@ -81,10 +81,10 @@ fn card_matches_the_php_overview_snapshot() {
         .direction("row")
         .gap("sm")
         .wrap(true)
-        .push(&Badge::new("Component").color(Color::Primary))
-        .push(&Badge::new("Form / Actions / Entries").color(Color::Info))
-        .push(&Badge::new("Page").color(Color::Warning))
-        .push(&Badge::new("Cluster").color(Color::Success));
+        .push(Badge::new("Component").color(Color::Primary))
+        .push(Badge::new("Form / Actions / Entries").color(Color::Info))
+        .push(Badge::new("Page").color(Color::Warning))
+        .push(Badge::new("Cluster").color(Color::Success));
 
     let rust = Card::titled("成熟框架的組合邊界")
         .description("最小元件保持單一職責，上層集合只負責型別、排序與生命週期。")
@@ -180,7 +180,7 @@ fn card_with_actions_matches_the_php_interactions_snapshot() {
     let rust = Card::titled("漸進增強互動")
         .description("Modal 開關使用原生按鈕與本地狀態。")
         .push_action(
-            &Button::new("查看互動邊界")
+            Button::new("查看互動邊界")
                 .icon("info")
                 .opens_modal("catalog-architecture"),
         )
@@ -235,16 +235,16 @@ fn all_61_components_render_with_expected_data_component_markers() {
         ("image", Image::new("/img/a.png", "Alt").render().into_string()),
         ("label", Label::new("Name").for_id("name").render().into_string()),
         ("separator", Separator::new().render().into_string()),
-        ("stack", Stack::new().push(&Badge::new("A")).render().into_string()),
+        ("stack", Stack::new().push(Badge::new("A")).render().into_string()),
         ("button", Button::new("Save").render().into_string()),
         (
             "button-group",
-            ButtonGroup::new().push(&Button::new("A")).render().into_string(),
+            ButtonGroup::new().push(Button::new("A")).render().into_string(),
         ),
         (
             "dropdown-menu",
             DropdownMenu::new("More")
-                .push(&Button::new("Edit"))
+                .push(Button::new("Edit"))
                 .render()
                 .into_string(),
         ),
@@ -446,7 +446,7 @@ fn all_61_components_render_with_expected_data_component_markers() {
         (
             "field-set",
             FieldSet::new("Account")
-                .push(&TextInput::new("user", None))
+                .push(TextInput::new("user", None))
                 .render()
                 .into_string(),
         ),

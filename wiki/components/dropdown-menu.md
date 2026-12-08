@@ -56,7 +56,7 @@ cg_dropdown_menu(label, items=[], color=, size=, variant=, icon=, icon_position=
 | 方法 |
 |---|
 | `DropdownMenu::new(label: impl Into<Content>)` |
-| `.push(action: &impl Component)` |
+| `.push(action: impl Component)` |
 | `.push_html(html: Html)` |
 | `.color(color: Color)` |
 | `.size(size: Size)` |

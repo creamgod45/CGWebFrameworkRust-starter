@@ -47,11 +47,15 @@ cg_rich_text_editor(name, label=, value=, placeholder=, height=, max_length=, to
 </div>
 ```
 
+## 驗證錯誤與舊值
+
+驗證失敗導回這頁時，欄位會自己從 session 帶上第一則錯誤訊息（`.error()` 有給就用它），多數欄位也會填回送出的值。同頁多個表單用 `.error_bag("名稱")`。詳見[驗證錯誤與舊值](./form-errors)。
+
 ## 可用方法
 
 | 方法 |
 |---|
-| `RichTextEditor::new(name: impl Into<String>, label: Option<Content>)` |
+| `RichTextEditor::new(name: impl Into<String>, label: impl IntoLabel)` |
 | `.value(value: impl Into<Content>)` |
 | `.placeholder(placeholder: impl Into<String>)` |
 | `.height(height: &str)` |

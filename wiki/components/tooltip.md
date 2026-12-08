@@ -30,10 +30,10 @@ cg_tooltip(trigger, text, id=, placement=, delay=, offset=, attrs={})
 
 ```html
 <span class="cg-floating-root cg-tooltip-root" data-component="tooltip" data-floating="tooltip" data-floating-placement="top" data-floating-align="center" data-floating-offset="8" data-floating-delay="300">
-  <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button" aria-describedby="cg-tooltip-QfF3mFTDYr" data-floating-trigger="">
+  <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button" aria-describedby="cg-tooltip-0REunQx5jM" data-floating-trigger="">
     <span class="cg-action__label">?</span>
   </button>
-  <span class="cg-tooltip" id="cg-tooltip-QfF3mFTDYr" role="tooltip" data-floating-panel hidden>點我看說明</span>
+  <span class="cg-tooltip" id="cg-tooltip-0REunQx5jM" role="tooltip" data-floating-panel hidden>點我看說明</span>
 </span>
 ```
 
@@ -41,7 +41,7 @@ cg_tooltip(trigger, text, id=, placement=, delay=, offset=, attrs={})
 
 | 方法 |
 |---|
-| `Tooltip::new(trigger: &impl Component, content: impl Into<String>)` |
+| `Tooltip::new(trigger: impl Component, content: impl Into<String>)` |
 | `Tooltip::with_trigger_html(trigger: Html, content: impl Into<String>)` |
 | `.id(id: impl Into<String>)` |
 | `.placement(placement: &str)` |

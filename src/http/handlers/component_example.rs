@@ -1,5 +1,7 @@
 use crate::models::User;
-use cg_component::{Badge, Color, Component, Pagination, Table, TableColumn, TableRow};
+use cg_component::{
+    Badge, Button, ButtonType, Color, Component, Pagination, Schema, Table, TableColumn, TableRow, TextInput,
+};
 use laravel::prelude::*;
 use laravel::view::View;
 
@@ -29,7 +31,33 @@ pub async fn show() -> laravel::Result<View> {
             "/components",
         ));
 
+    // No `.error()` / `.value()` here: after a failed `store`, the fields pick up the
+    // validation errors and the submitted input themselves.
+    let contact = Schema::form()
+        .action("/components")
+        .csrf(Some(&laravel::session::csrf_token()?))
+        .novalidate(true)
+        .push((
+            TextInput::new("name", "姓名").required(true),
+            TextInput::new("email", "Email").input_type("email").required(true),
+            Button::new("送出").button_type(ButtonType::Submit),
+        ));
+
     Ok(view("component-example", ())
         .with_html("status", status)
-        .with_html("table", table.render()))
+        .with_html("table", table.render())
+        .with_html("contact", contact.render()))
+}
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct StoreContact {
+    #[validate(required, max_length(50))]
+    name: String,
+    #[validate(required, email)]
+    email: String,
+}
+
+pub async fn store(Valid(contact): Valid<StoreContact>) -> Redirect {
+    Redirect::back().with("status", format!("已收到 {} <{}>", contact.name, contact.email))
 }

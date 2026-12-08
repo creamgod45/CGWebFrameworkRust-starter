@@ -41,8 +41,8 @@ This is the actual output of the Rust example above (indented for reading; the r
 | Method |
 |---|
 | `Footer::new()` |
-| `.push(column: &impl Component)` |
-| `.push_action(action: &impl Component)` |
+| `.push(column: impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.copyright(copyright: impl Into<Content>)` |
 | `.variant(variant: &str)` |
 | `.bordered(bordered: bool)` |

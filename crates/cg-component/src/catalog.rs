@@ -1168,7 +1168,7 @@ fn discover_components(src_dir: &Path) -> Vec<String> {
                     .chars()
                     .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
                     .collect();
-                if !name.is_empty() {
+                if !name.is_empty() && contents.contains(&format!("pub struct {name}")) {
                     found.push(name);
                 }
             }

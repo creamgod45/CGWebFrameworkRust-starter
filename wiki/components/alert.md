@@ -55,7 +55,7 @@ cg_alert(message, title=, type=, icon=, dismissible=, close_label=, visibility_s
 | `.danger()` |
 | `.icon(icon: impl Into<IconInput>)` |
 | `.without_icon()` |
-| `.push_action(action: &impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.push_action_html(html: Html)` |
 | `.dismissible(dismissible: bool, close_label: Option<&str>)` |
 | `.visibility_state(key: &str)` |

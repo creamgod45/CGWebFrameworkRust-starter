@@ -1,6 +1,7 @@
 use std::fmt::Write;
 
 use crate::Component;
+use crate::IntoLabel;
 use crate::attributes::AttributeValue;
 use crate::field::{FieldBase, impl_field_methods};
 use crate::html::{Content, escape};
@@ -42,7 +43,8 @@ impl_field_methods!(SegmentedControl);
 
 impl SegmentedControl {
     #[must_use]
-    pub fn new(name: impl Into<String>, label: Option<Content>) -> Self {
+    pub fn new(name: impl Into<String>, label: impl IntoLabel) -> Self {
+        let label = label.into_label();
         Self {
             field: FieldBase::new(name, label),
             options: Vec::new(),
@@ -93,6 +95,17 @@ impl SegmentedControl {
 
 impl Component for SegmentedControl {
     fn write_html(&self, html: &mut String) {
+        // PHP `oldValue()`: after a failed validation, show what the user submitted.
+        if let Some(old) = self.field.old_text()
+            && self.selected.as_deref() != Some(old.as_str())
+        {
+            return Self {
+                selected: Some(old),
+                ..self.clone()
+            }
+            .write_html(html);
+        }
+
         let id = self.field.resolved_id();
         let described = self.field.described_by();
 
@@ -178,14 +191,14 @@ impl Component for SegmentedControl {
                 escape(helper)
             );
         }
-        if let Some(error) = self.field.error_message.as_deref().filter(|t| !t.is_empty())
+        if let Some(error) = self.field.resolved_error()
             && let Some(error_id) = self.field.error_id()
         {
             let _ = write!(
                 html,
                 "<p id=\"{}\" class=\"cg-field__error\" role=\"alert\">{}</p>",
                 escape(&error_id),
-                escape(error)
+                escape(&error)
             );
         }
         html.push_str("</fieldset>");

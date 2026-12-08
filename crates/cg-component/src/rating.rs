@@ -1,9 +1,10 @@
 use std::fmt::Write;
 
 use crate::Component;
+use crate::IntoLabel;
 use crate::attributes::AttributeValue;
 use crate::field::{FieldBase, impl_field_methods};
-use crate::html::{Content, escape};
+use crate::html::escape;
 
 #[derive(Clone, Debug)]
 pub struct Rating {
@@ -19,7 +20,8 @@ impl_field_methods!(Rating);
 
 impl Rating {
     #[must_use]
-    pub fn new(name: impl Into<String>, label: Option<Content>) -> Self {
+    pub fn new(name: impl Into<String>, label: impl IntoLabel) -> Self {
+        let label = label.into_label();
         Self {
             field: FieldBase::new(name, label),
             max: 5,
@@ -61,6 +63,17 @@ impl Rating {
 
 impl Component for Rating {
     fn write_html(&self, html: &mut String) {
+        // PHP `oldValue()`: after a failed validation, show what the user submitted.
+        if let Some(old) = self.field.old_text().and_then(|old| old.parse::<u8>().ok())
+            && self.value != Some(old)
+        {
+            return Self {
+                value: Some(old),
+                ..self.clone()
+            }
+            .write_html(html);
+        }
+
         let id = self.field.resolved_id();
         let described = self.field.described_by();
         let err_cls = if self.field.has_error() { "has-error" } else { "" };
@@ -188,14 +201,14 @@ impl Component for Rating {
                 escape(helper)
             );
         }
-        if let Some(error) = self.field.error_message.as_deref().filter(|t| !t.is_empty())
+        if let Some(error) = self.field.resolved_error()
             && let Some(error_id) = self.field.error_id()
         {
             let _ = write!(
                 html,
                 "<p id=\"{}\" class=\"cg-field__error\" role=\"alert\">{}</p>",
                 escape(&error_id),
-                escape(error)
+                escape(&error)
             );
         }
         html.push_str("</fieldset>");

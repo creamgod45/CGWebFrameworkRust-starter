@@ -52,19 +52,19 @@ impl Hero {
     }
 
     #[must_use]
-    pub fn push(mut self, component: &impl Component) -> Self {
+    pub fn push(mut self, component: impl Component) -> Self {
         self.body.push(component.render());
         self
     }
 
     #[must_use]
-    pub fn media(mut self, media: &impl Component) -> Self {
+    pub fn media(mut self, media: impl Component) -> Self {
         self.media = Some(media.render());
         self
     }
 
     #[must_use]
-    pub fn push_action(mut self, action: &impl Component) -> Self {
+    pub fn push_action(mut self, action: impl Component) -> Self {
         self.actions.push(action.render());
         self
     }

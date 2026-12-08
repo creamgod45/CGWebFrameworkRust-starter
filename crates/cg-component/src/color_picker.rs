@@ -1,9 +1,10 @@
 use std::fmt::Write;
 
 use crate::Component;
+use crate::IntoLabel;
 use crate::attributes::AttributeValue;
 use crate::field::{FieldBase, impl_field_methods};
-use crate::html::{Content, escape};
+use crate::html::escape;
 use crate::label::Label;
 
 #[derive(Clone, Debug)]
@@ -19,7 +20,8 @@ impl_field_methods!(ColorPicker);
 
 impl ColorPicker {
     #[must_use]
-    pub fn new(name: impl Into<String>, label: Option<Content>) -> Self {
+    pub fn new(name: impl Into<String>, label: impl IntoLabel) -> Self {
+        let label = label.into_label();
         Self {
             field: FieldBase::new(name, label),
             value: "#4f46e5".to_owned(),
@@ -74,6 +76,17 @@ fn is_hex_color(value: &str) -> bool {
 
 impl Component for ColorPicker {
     fn write_html(&self, html: &mut String) {
+        // PHP `oldValue()`: after a failed validation, show what the user submitted.
+        if let Some(old) = self.field.old_text().filter(|old| is_hex_color(old))
+            && old != self.value
+        {
+            return Self {
+                value: old,
+                ..self.clone()
+            }
+            .write_html(html);
+        }
+
         let id = self.field.resolved_id();
         let described = self.field.described_by();
         let formatted_value = if self.uppercase {

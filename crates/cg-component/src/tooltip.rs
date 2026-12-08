@@ -20,7 +20,7 @@ pub struct Tooltip {
 
 impl Tooltip {
     #[must_use]
-    pub fn new(trigger: &impl Component, content: impl Into<String>) -> Self {
+    pub fn new(trigger: impl Component, content: impl Into<String>) -> Self {
         Self::with_trigger_html(trigger.render(), content)
     }
 

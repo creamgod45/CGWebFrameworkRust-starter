@@ -41,8 +41,8 @@ cg_footer(copyright=, variant=, bordered=, attrs={})
 | 方法 |
 |---|
 | `Footer::new()` |
-| `.push(column: &impl Component)` |
-| `.push_action(action: &impl Component)` |
+| `.push(column: impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.copyright(copyright: impl Into<Content>)` |
 | `.variant(variant: &str)` |
 | `.bordered(bordered: bool)` |

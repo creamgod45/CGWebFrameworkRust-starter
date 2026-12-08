@@ -50,11 +50,15 @@ This is the actual output of the Rust example above (indented for reading; the r
 </fieldset>
 ```
 
+## Validation errors & old input
+
+Back on this page after a failed validation, the field shows its first error from the session on its own (an explicit `.error()` wins), and most fields refill the submitted value. With several forms on a page, use `.error_bag("name")`. See [Validation errors & old input](./form-errors).
+
 ## Methods
 
 | Method |
 |---|
-| `Rating::new(name: impl Into<String>, label: Option<Content>)` |
+| `Rating::new(name: impl Into<String>, label: impl IntoLabel)` |
 | `.max(max: u8)` |
 | `.value(value: u8)` |
 | `.show_value(show: bool)` |

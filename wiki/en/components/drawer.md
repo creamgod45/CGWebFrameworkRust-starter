@@ -61,9 +61,9 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `.label(label: impl Into<String>)` |
 | `.static_backdrop(is_static: bool)` |
 | `.close_button(show: bool)` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.body(content: impl Into<Content>)` |
-| `.push_footer(action: &impl Component)` |
+| `.push_footer(action: impl Component)` |
 | `.open_button(label: impl Into<Content>)` |
 
 The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

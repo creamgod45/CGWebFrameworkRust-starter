@@ -27,7 +27,7 @@ pub struct Popover {
 
 impl Popover {
     #[must_use]
-    pub fn new(trigger: &impl Component, content: impl Into<Content>) -> Self {
+    pub fn new(trigger: impl Component, content: impl Into<Content>) -> Self {
         Self::with_trigger_html(trigger.render(), content)
     }
 
@@ -69,7 +69,7 @@ impl Popover {
     }
 
     #[must_use]
-    pub fn push(mut self, component: &impl Component) -> Self {
+    pub fn push(mut self, component: impl Component) -> Self {
         self.content.push(component.render());
         self
     }

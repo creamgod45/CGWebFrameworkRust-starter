@@ -38,8 +38,7 @@ add("stack", "Stack", "primitive", "用 flex 排列子元件的容器。", "A fl
     '''let html = Stack::new()
     .direction("row")
     .gap("sm")
-    .push(&Badge::new("A"))
-    .push(&Badge::new("B"))
+    .push((Badge::new("A"), Badge::new("B")))
     .render();''',
     '{{ cg_stack(items=[cg_badge("A"), cg_badge("B")], direction="row", gap="sm") }}')
 
@@ -48,16 +47,15 @@ add("button-group", "ButtonGroup", "action", "把相關按鈕排成一組。", "
     "Button, ButtonGroup, Component",
     '''let html = ButtonGroup::new()
     .attached(true)
-    .push(&Button::new("上一頁"))
-    .push(&Button::new("下一頁"))
+    .push([Button::new("上一頁"), Button::new("下一頁")])
     .render();''',
     '{{ cg_button_group(items=[cg_button("上一頁"), cg_button("下一頁")], attached=true) }}')
 
 add("dropdown-menu", "DropdownMenu", "action", "以原生 `<details>` 實作的下拉選單，沒有 JavaScript 也能開合。", "A dropdown built on native `<details>`; it opens without JavaScript.",
     "Component, DropdownMenu, Link",
     '''let html = DropdownMenu::new("更多")
-    .push(&Link::new("編輯", "/orders/1/edit"))
-    .push(&Link::new("刪除", "/orders/1/delete"))
+    .push(Link::new("編輯", "/orders/1/edit"))
+    .push(Link::new("刪除", "/orders/1/delete"))
     .render();''',
     '{{ cg_dropdown_menu("更多", items=[cg_link("編輯", "/orders/1/edit"), cg_link("刪除", "/orders/1/delete")]) }}')
 
@@ -69,17 +67,17 @@ add("link", "Link", "action", "套用按鈕樣式的超連結。", "A hyperlink 
 # ------------------------------------------------------------------- field
 add("checkbox", "Checkbox", "field", "核取方塊。", "A checkbox.",
     "Checkbox, Component",
-    'let html = Checkbox::new("agree", Some("我同意服務條款".into())).checked(true).render();',
+    'let html = Checkbox::new("agree", "我同意服務條款").checked(true).render();',
     '{{ cg_checkbox("agree", label="我同意服務條款", checked=true) }}')
 
 add("color-picker", "ColorPicker", "field", "色彩選擇器，可附常用色。", "A color picker with optional presets.",
     "ColorPicker, Component",
-    'let html = ColorPicker::new("color", Some("主題色".into())).value("#3b82f6").presets(["#3b82f6", "#10b981"]).render();',
+    'let html = ColorPicker::new("color", "主題色").value("#3b82f6").presets(["#3b82f6", "#10b981"]).render();',
     '{{ cg_color_picker("color", label="主題色", value="#3b82f6", presets=["#3b82f6", "#10b981"]) }}')
 
 add("combobox", "Combobox", "field", "可輸入搜尋的下拉選單。", "A searchable dropdown.",
     "Combobox, ComboboxOption, Component",
-    '''let html = Combobox::new("city", Some("城市".into()))
+    '''let html = Combobox::new("city", "城市")
     .options([ComboboxOption::new("tpe", "台北"), ComboboxOption::new("khh", "高雄")])
     .selected("tpe")
     .placeholder("選擇城市")
@@ -88,42 +86,42 @@ add("combobox", "Combobox", "field", "可輸入搜尋的下拉選單。", "A sea
 
 add("date-input", "DateInput", "field", "原生日期與時間輸入。", "A native date and time input.",
     "Component, DateInput",
-    'let html = DateInput::new("birthday", Some("生日".into())).mode("date").max("2026-12-31").render();',
+    'let html = DateInput::new("birthday", "生日").mode("date").max("2026-12-31").render();',
     '{{ cg_date_input("birthday", label="生日", mode="date", max="2026-12-31") }}')
 
 add("date-picker", "DatePicker", "field", "附月曆彈窗的日期選擇器。", "A date picker with a calendar popup.",
     "Component, DatePicker",
-    'let html = DatePicker::new("start", Some("開始日".into())).value("2026-12-07").clearable(true).render();',
+    'let html = DatePicker::new("start", "開始日").value("2026-12-07").clearable(true).render();',
     '{{ cg_date_picker("start", label="開始日", value="2026-12-07", clearable=true) }}')
 
 add("file-upload", "FileUpload", "field", "檔案上傳欄位，可限制類型、數量與大小。", "A file upload field with type, count and size limits.",
     "Component, FileUpload",
-    'let html = FileUpload::new("avatar", Some("頭像".into())).accept("image/*").max_size_kb(2048).render();',
+    'let html = FileUpload::new("avatar", "頭像").accept("image/*").max_size_kb(2048).render();',
     '{{ cg_file_upload("avatar", label="頭像", accept="image/*", max_size_kb=2048) }}')
 
 add("radio-button", "RadioButton", "field", "單選按鈕。同一個 `name` 的按鈕互斥。", "A radio button. Buttons sharing a `name` are exclusive.",
     "Component, RadioButton",
-    'let html = RadioButton::new("plan", "pro", Some("專業版".into())).checked(true).render();',
+    'let html = RadioButton::new("plan", "pro", "專業版").checked(true).render();',
     '{{ cg_radio_button("plan", "pro", label="專業版", checked=true) }}')
 
 add("rating", "Rating", "field", "星級評分。", "A star rating.",
     "Component, Rating",
-    'let html = Rating::new("score", Some("評分".into())).max(5).value(4).render();',
+    'let html = Rating::new("score", "評分").max(5).value(4).render();',
     '{{ cg_rating("score", label="評分", max=5, value=4) }}')
 
 add("rich-text-editor", "RichTextEditor", "field", "富文字編輯器。", "A rich text editor.",
     "Component, RichTextEditor",
-    'let html = RichTextEditor::new("body", Some("內容".into())).placeholder("輸入內容").height("md").render();',
+    'let html = RichTextEditor::new("body", "內容").placeholder("輸入內容").height("md").render();',
     '{{ cg_rich_text_editor("body", label="內容", placeholder="輸入內容", height="md") }}')
 
 add("search-input", "SearchInput", "field", "搜尋輸入框，可清除、可帶送出按鈕。", "A search box that can be cleared and can carry a submit button.",
     "Component, SearchInput",
-    'let html = SearchInput::new("q", Some("搜尋".into())).placeholder("關鍵字").clearable(true).render();',
+    'let html = SearchInput::new("q", "搜尋").placeholder("關鍵字").clearable(true).render();',
     '{{ cg_search_input("q", label="搜尋", placeholder="關鍵字", clearable=true) }}')
 
 add("segmented-control", "SegmentedControl", "field", "分段式單選控制項。", "A segmented single-choice control.",
     "Component, SegmentedControl",
-    '''let html = SegmentedControl::new("view", Some("檢視".into()))
+    '''let html = SegmentedControl::new("view", "檢視")
     .options([("list", "清單"), ("grid", "格狀")])
     .selected("list")
     .render();''',
@@ -131,7 +129,7 @@ add("segmented-control", "SegmentedControl", "field", "分段式單選控制項�
 
 add("select", "Select", "field", "原生下拉選擇，支援多選。", "A native select, with multiple selection.",
     "Component, Select",
-    '''let html = Select::new("role", Some("角色".into()))
+    '''let html = Select::new("role", "角色")
     .options([("admin", "管理員"), ("user", "一般使用者")])
     .selected("user")
     .render();''',
@@ -139,22 +137,22 @@ add("select", "Select", "field", "原生下拉選擇，支援多選。", "A nati
 
 add("slider", "Slider", "field", "數值範圍滑桿。", "A numeric range slider.",
     "Component, Slider",
-    'let html = Slider::new("volume", Some("音量".into())).range(0.0, 100.0).value(40.0).show_value(true).render();',
+    'let html = Slider::new("volume", "音量").range(0.0, 100.0).value(40.0).show_value(true).render();',
     '{{ cg_slider("volume", label="音量", min=0, max=100, value=40, show_value=true) }}')
 
 add("text-area", "TextArea", "field", "多行文字輸入。", "A multi-line text input.",
     "Component, TextArea",
-    'let html = TextArea::new("note", Some("備註".into())).rows(4).max_length(200).render();',
+    'let html = TextArea::new("note", "備註").rows(4).max_length(200).render();',
     '{{ cg_text_area("note", label="備註", rows=4, max_length=200) }}')
 
 add("text-input", "TextInput", "field", "單行文字輸入，`input_type` 決定是 text、email、number 等。", "A single-line input; `input_type` picks text, email, number and so on.",
     "Component, TextInput",
-    'let html = TextInput::new("email", Some("Email".into())).input_type("email").placeholder("you@example.com").render();',
+    'let html = TextInput::new("email", "Email").input_type("email").placeholder("you@example.com").render();',
     '{{ cg_text_input("email", label="Email", type="email", placeholder="you@example.com") }}')
 
 add("toggle", "Toggle", "field", "開關切換。", "A toggle switch.",
     "Component, Toggle",
-    'let html = Toggle::new("notify", Some("接收通知".into())).checked(true).color("success").render();',
+    'let html = Toggle::new("notify", "接收通知").checked(true).color("success").render();',
     '{{ cg_toggle("notify", label="接收通知", checked=true, color="success") }}')
 
 # -------------------------------------------------------------------- data
@@ -335,36 +333,44 @@ add("modal", "Modal", "overlay", "彈出的對話視窗。", "A dialog window.",
 
 add("popover", "Popover", "overlay", "定位在觸發元件旁的浮動內容。", "Floating content positioned next to its trigger.",
     "Button, Component, Popover",
-    'let html = Popover::new(&Button::new("說明"), "這是說明內容").title("提示").placement("bottom", "start").render();',
+    'let html = Popover::new(Button::new("說明"), "這是說明內容").title("提示").placement("bottom", "start").render();',
     '{{ cg_popover(cg_button("說明"), "這是說明內容", title="提示") }}')
 
 add("tooltip", "Tooltip", "overlay", "懸停或聚焦時出現的提示。", "A hint shown on hover or focus.",
     "Button, Component, Tooltip",
-    'let html = Tooltip::new(&Button::new("?"), "點我看說明").placement("top").render();',
+    'let html = Tooltip::new(Button::new("?"), "點我看說明").placement("top").render();',
     '{{ cg_tooltip(cg_button("?"), "點我看說明", placement="top") }}')
 
 # --------------------------------------------------------------- structure
-add("schema", "Schema", "structure", "把元件分組：`entries`、`actions` 或 `form`（含 CSRF 與方法偽裝）。", "Groups components as `entries`, `actions` or a `form` (with CSRF and method spoofing).",
-    "Badge, Button, ButtonType, Component, Schema",
+add("schema", "Schema", "structure", "把元件分組：`entries`、`actions` 或 `form`（含 CSRF 與方法偽裝）。`push` 一次可以放多個元件：tuple 放不同型別，陣列或 `Vec` 放同型別。", "Groups components as `entries`, `actions` or a `form` (with CSRF and method spoofing). `push` takes several at once: a tuple for mixed types, an array or `Vec` for one type.",
+    "Button, ButtonType, Component, Schema, Select, TextInput",
     '''let html = Schema::form()
     .method("PUT")
     .action("/users/1")
     .csrf(Some("token"))
-    .push(&Button::new("儲存").button_type(ButtonType::Submit))
+    .push((
+        TextInput::new("name", "姓名"),
+        TextInput::new("email", "Email").input_type("email"),
+        Select::new("role", "角色").options([("admin", "管理員"), ("user", "一般使用者")]),
+        Button::new("儲存").button_type(ButtonType::Submit),
+    ))
     .render();''',
-    '{{ cg_schema(kind="form", method="PUT", action="/users/1", csrf="token", items=[cg_button("儲存", type="submit")]) }}')
+    '{{ cg_schema(kind="form", method="PUT", action="/users/1", csrf="token", items=[cg_text_input("name", label="姓名"), cg_button("儲存", type="submit")]) }}')
 
-add("page", "Page", "structure", "有標題的頁面，由多個 Schema 組成。", "A titled page made of schemas.",
-    "Badge, Component, Page, Schema",
+add("page", "Page", "structure", "有標題的頁面，由多個 Schema 組成；`schemas([...])` 一次放多個。", "A titled page made of schemas; `schemas([...])` adds several at once.",
+    "Badge, Button, Component, Page, Schema",
     '''let html = Page::new("使用者")
-    .schema(Schema::entries().push(&Badge::new("3 位使用者")))
+    .schemas([
+        Schema::entries().push(Badge::new("3 位使用者")),
+        Schema::actions().push((Button::new("新增"), Button::new("匯出"))),
+    ])
     .render();''',
     '{{ cg_page(title="使用者", schemas=[cg_schema(items=[cg_badge("3 位使用者")])]) }}')
 
 add("cluster", "Cluster", "structure", "多個 Page 共用一組導覽，並顯示作用中的頁面。", "Pages sharing one navigation and rendering the active page.",
     "Badge, Cluster, Component, Page, Schema",
     '''let html = Cluster::new("後台")
-    .page(Page::new("使用者").schema(Schema::entries().push(&Badge::new("3 位使用者"))))
+    .page(Page::new("使用者").schema(Schema::entries().push(Badge::new("3 位使用者"))))
     .page(Page::new("設定"))
     .active_page("使用者")
     .render();''',
@@ -373,7 +379,7 @@ add("cluster", "Cluster", "structure", "多個 Page 共用一組導覽，並顯�
 add("field-set", "FieldSet", "structure", "把相關欄位包成一組，附圖例標題。", "Wraps related fields in a group with a legend.",
     "Component, FieldSet, TextInput",
     '''let html = FieldSet::new("聯絡方式")
-    .push(&TextInput::new("email", Some("Email".into())))
+    .push(TextInput::new("email", "Email"))
     .render();''',
     '{{ cg_field_set("聯絡方式", items=[cg_text_input("email", label="Email")]) }}')
 

@@ -49,13 +49,13 @@ impl Header {
     }
 
     #[must_use]
-    pub fn push(mut self, component: &impl Component) -> Self {
+    pub fn push(mut self, component: impl Component) -> Self {
         self.content.push(component.render());
         self
     }
 
     #[must_use]
-    pub fn push_action(mut self, action: &impl Component) -> Self {
+    pub fn push_action(mut self, action: impl Component) -> Self {
         self.actions.push(action.render());
         self
     }

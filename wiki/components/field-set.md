@@ -45,7 +45,7 @@ cg_field_set(legend, items=[], description=, description_id=, disabled=, hide_le
 | 方法 |
 |---|
 | `FieldSet::new(legend: impl Into<Content>)` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.push_html(html: Html)` |
 | `.description(description: impl Into<Content>)` |
 | `.description_id(id: impl Into<String>)` |

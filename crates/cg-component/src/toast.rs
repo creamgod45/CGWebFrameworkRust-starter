@@ -108,7 +108,7 @@ impl Toast {
     }
 
     #[must_use]
-    pub fn push_action(mut self, action: &impl Component) -> Self {
+    pub fn push_action(mut self, action: impl Component) -> Self {
         self.inner = self.inner.push_action(action);
         self
     }

@@ -101,18 +101,27 @@ pub async fn show() -> View {
 不用寫 HTML 或前端，只用後端物件拼接，做法類似 Filament：`Schema`（`entries`／`actions`／`form`）放元件，`Page` 放多個 Schema，`Cluster` 放多個 `Page`，自動產生導覽並顯示作用中的頁面。
 
 ```rust
-use cg_component::{Badge, Button, Cluster, Component, Page, Schema};
+use cg_component::{Badge, Button, ButtonType, Cluster, Component, Page, Schema, TextInput};
 
 let admin = Cluster::new("後台")
-    .page(Page::new("使用者")
-        .schema(Schema::entries().push(&Badge::new("3 位使用者")))
-        .schema(Schema::form().method("POST").action("/users").csrf(Some(&token))
-            .push(&Button::new("儲存"))))
+    .page(Page::new("使用者").schemas([
+        Schema::entries().push(Badge::new("3 位使用者")),
+        Schema::form().action("/users").csrf(Some(&token)).push((
+            TextInput::new("name", "姓名"),
+            TextInput::new("email", "Email").input_type("email"),
+            Button::new("儲存").button_type(ButtonType::Submit),
+        )),
+    ]))
     .page(Page::new("設定"))
     .active_page("使用者");
 
 view("admin", ()).with_html("admin", admin.render())
 ```
+
+- 容器（`Schema`、`Stack`、`Card`、`Modal`…）的 `push` 直接收元件，不用加 `&`。
+- 一次放多個：不同型別用 tuple `(a, b, c)`，同型別用陣列或 `Vec`，也可以放 `Option`（`None` 不輸出）。
+- 欄位標籤直接給字串：`TextInput::new("name", "姓名")`；不要標籤時給 `None`。
+- 驗證失敗導回時，欄位會自己顯示錯誤並填回舊值（跟 PHP 的 `Field` 一樣），不用手動 `.error()` / `.value()`；見 wiki〈驗證錯誤與舊值〉。`/components` 範例頁有 Rust 與樣板兩種寫法的表單。
 
 樣板裡也可以用 `cg_schema(kind=, items=)`、`cg_page(title=, schemas=)`、`cg_cluster(label=, pages=, active=)`（皆為具名參數）。
 

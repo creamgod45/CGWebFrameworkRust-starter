@@ -39,7 +39,7 @@ impl CarouselSlide {
     }
 
     #[must_use]
-    pub fn from_component(key: impl Into<String>, component: &impl Component) -> Self {
+    pub fn from_component(key: impl Into<String>, component: impl Component) -> Self {
         Self::new(key, component.render())
     }
 

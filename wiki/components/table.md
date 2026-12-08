@@ -89,6 +89,6 @@ cg_table(columns=[], rows=[], caption=, label=, empty=, striped=, hoverable=, co
 |---|
 | `TableRow::new(key: impl Into<String>)` |
 | `.cell(column: impl Into<String>, value: impl Into<Content>)` |
-| `.cell_component(column: impl Into<String>, component: &impl Component)` |
+| `.cell_component(column: impl Into<String>, component: impl Component)` |
 
 共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

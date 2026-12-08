@@ -2,7 +2,8 @@
 //!
 //! Registering [`CgServiceProvider`] in `src/app.rs` wires:
 //! - MiniJinja template functions (`cg_badge`, `cg_button`, `cg_icon`, `cg_head`, `cg_html_attrs`)
-//! - Web middleware (`cg_component::runtime::share_head`)
+//! - Web middleware (`cg_component::runtime::share_head`, `cg_component::share_form_state`, which
+//!   lets form fields show the previous request's validation errors and old input)
 //! - Package CLI commands (`linker:list`, `make:linker`, `make:linker-action`, `component:list`,
 //!   `component:lint`, `make:component`)
 
@@ -17,6 +18,7 @@ impl ServiceProvider for CgServiceProvider {
         app.views().minijinja(crate::jinja::add_functions);
         app.middleware().web(|web| {
             web.append(crate::runtime::share_head);
+            web.append(crate::form_state::share_form_state);
         });
         app.discover(env!("CARGO_CRATE_NAME"));
     }

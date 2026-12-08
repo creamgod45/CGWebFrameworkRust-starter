@@ -160,6 +160,8 @@ T = {
         out_title="# 元件總覽", overview="元件總覽", intro_tables="## 元件列表",
         desc_col="說明", comp="元件", template_col="樣板函式",
         guide="關於樣板的跳脫、`attrs` 與嚴格參數，見[樣板函式與屬性](./templates)。",
+        errors_title="驗證錯誤與舊值",
+        errors="驗證失敗導回這頁時，欄位會自己從 session 帶上第一則錯誤訊息（`.error()` 有給就用它），多數欄位也會填回送出的值。同頁多個表單用 `.error_bag(\"名稱\")`。詳見[驗證錯誤與舊值](./form-errors)。",
     ),
     "en": dict(
         category="Category", template="Template function", rust="Rust usage", tmpl="Template usage", sig="Signature", output="Output",
@@ -168,6 +170,8 @@ T = {
         out_title="# Components", overview="Components", intro_tables="## Component list",
         desc_col="Description", comp="Component", template_col="Template function",
         guide="For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).",
+        errors_title="Validation errors & old input",
+        errors="Back on this page after a failed validation, the field shows its first error from the session on its own (an explicit `.error()` wins), and most fields refill the submitted value. With several forms on a page, use `.error_bag(\"name\")`. See [Validation errors & old input](./form-errors).",
     ),
 }
 
@@ -183,6 +187,8 @@ def page(lang, c, cat, module_info):
     out.append(f"## {t['tmpl']}\n\n```jinja\n{c['jinja']}\n```\n\n{t['sig']}：\n\n" if lang == "zh" else f"## {t['tmpl']}\n\n```jinja\n{c['jinja']}\n```\n\n{t['sig']}:\n\n")
     out.append(f"```text\n{template_signature(module_info['template'])}\n```\n\n{t['guide']}\n\n")
     out.append(f"## {t['output']}\n\n{t['output_note']}\n\n```html\n{html}\n```\n\n")
+    if c["category"] == "field":
+        out.append(f"## {t['errors_title']}\n\n{t['errors']}\n\n")
     out.append(f"## {t['methods']}\n\n")
     for name, rows in methods(module_info["module"], c["struct"]):
         if name != c["struct"]:

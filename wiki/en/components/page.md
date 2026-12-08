@@ -1,6 +1,6 @@
 # Page
 
-A titled page made of schemas.
+A titled page made of schemas; `schemas([...])` adds several at once.
 
 | Category | Template function | Rust |
 |---|---|---|
@@ -39,6 +39,14 @@ This is the actual output of the Rust example above (indented for reading; the r
         <span class="cg-badge__label">3 位使用者</span>
       </span>
     </div>
+    <div class="cg-schema cg-schema--actions" role="group" data-schema="actions">
+      <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button">
+        <span class="cg-action__label">新增</span>
+      </button>
+      <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button">
+        <span class="cg-action__label">匯出</span>
+      </button>
+    </div>
   </div>
 </main>
 ```
@@ -49,6 +57,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 |---|
 | `Page::new(title: impl Into<String>)` |
 | `.schema(schema: Schema)` |
+| `.schemas(schemas: impl IntoIterator<Item = Schema>)` |
 | `.schema_html(html: Html)` |
 | `.slug(slug: impl Into<String>)` |
 | `.url(url: impl Into<String>)` |
@@ -62,7 +71,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `Schema::entries()` |
 | `Schema::actions()` |
 | `Schema::form()` |
-| `.push(component: &impl Component)` |
+| `.push(component: impl Component)` |
 | `.push_html(html: Html)` |
 | `.method(method: &str)` |
 | `.action(action: &str)` |

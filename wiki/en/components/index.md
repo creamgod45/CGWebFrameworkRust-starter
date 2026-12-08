@@ -115,8 +115,8 @@ Each component has a page with Rust usage, template usage, real output and its m
 | [Footer](./footer) | `cg_footer` | A page footer. |
 | [Header](./header) | `cg_header` | A page header with brand and navigation. |
 | [Hero](./hero) | `cg_hero` | A landing-page hero. |
-| [Page](./page) | `cg_page` | A titled page made of schemas. |
-| [Schema](./schema) | `cg_schema` | Groups components as `entries`, `actions` or a `form` (with CSRF and method spoofing). |
+| [Page](./page) | `cg_page` | A titled page made of schemas; `schemas([...])` adds several at once. |
+| [Schema](./schema) | `cg_schema` | Groups components as `entries`, `actions` or a `form` (with CSRF and method spoofing). `push` takes several at once: a tuple for mixed types, an array or `Vec` for one type. |
 
 ### Accessibility
 

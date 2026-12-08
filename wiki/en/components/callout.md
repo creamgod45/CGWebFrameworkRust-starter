@@ -57,7 +57,7 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `.danger()` |
 | `.icon(icon: impl Into<IconInput>)` |
 | `.without_icon()` |
-| `.push_action(action: &impl Component)` |
+| `.push_action(action: impl Component)` |
 | `.push_action_html(html: Html)` |
 | `.dismissible(dismissible: bool, close_label: Option<&str>)` |
 | `.visibility_state(key: &str)` |

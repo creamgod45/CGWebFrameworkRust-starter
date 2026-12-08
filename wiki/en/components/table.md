@@ -89,6 +89,6 @@ This is the actual output of the Rust example above (indented for reading; the r
 |---|
 | `TableRow::new(key: impl Into<String>)` |
 | `.cell(column: impl Into<String>, value: impl Into<Content>)` |
-| `.cell_component(column: impl Into<String>, component: &impl Component)` |
+| `.cell_component(column: impl Into<String>, component: impl Component)` |
 
 The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

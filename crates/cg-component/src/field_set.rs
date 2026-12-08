@@ -34,7 +34,7 @@ impl FieldSet {
     }
 
     #[must_use]
-    pub fn push(mut self, component: &impl Component) -> Self {
+    pub fn push(mut self, component: impl Component) -> Self {
         self.components.push(component.render());
         self
     }

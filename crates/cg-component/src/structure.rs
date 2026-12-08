@@ -107,7 +107,7 @@ impl Schema {
     }
 
     #[must_use]
-    pub fn push(mut self, component: &impl Component) -> Self {
+    pub fn push(mut self, component: impl Component) -> Self {
         component.write_html(&mut self.children);
         self
     }
@@ -248,6 +248,14 @@ impl Page {
     #[must_use]
     pub fn schema(mut self, schema: Schema) -> Self {
         schema.write_html(&mut self.schemas);
+        self
+    }
+
+    #[must_use]
+    pub fn schemas(mut self, schemas: impl IntoIterator<Item = Schema>) -> Self {
+        for schema in schemas {
+            schema.write_html(&mut self.schemas);
+        }
         self
     }
 
@@ -430,7 +438,7 @@ mod tests {
             .method("PUT")
             .action("/users/1")
             .csrf(Some("tok"))
-            .push(&Badge::new("x"))
+            .push(Badge::new("x"))
             .render();
         let html = html.as_str();
         assert!(html.starts_with("<form class=\"cg-schema cg-schema--form\" method=\"POST\" action=\"/users/1\">"));

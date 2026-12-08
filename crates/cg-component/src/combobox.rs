@@ -1,9 +1,10 @@
 use std::fmt::Write;
 
 use crate::Component;
+use crate::IntoLabel;
 use crate::attributes::{AttributeValue, Attributes};
 use crate::field::{FieldBase, impl_field_methods};
-use crate::html::{Content, escape};
+use crate::html::escape;
 
 #[derive(Clone, Debug)]
 pub struct ComboboxOption {
@@ -63,7 +64,8 @@ impl_field_methods!(Combobox);
 
 impl Combobox {
     #[must_use]
-    pub fn new(name: impl Into<String>, label: Option<Content>) -> Self {
+    pub fn new(name: impl Into<String>, label: impl IntoLabel) -> Self {
+        let label = label.into_label();
         Self {
             field: FieldBase::new(name, label),
             options: Vec::new(),
@@ -115,6 +117,17 @@ impl Combobox {
 
 impl Component for Combobox {
     fn write_html(&self, html: &mut String) {
+        // PHP `oldValue()`: after a failed validation, show what the user submitted.
+        if let Some(old) = self.field.old_text()
+            && old != self.selected
+        {
+            return Self {
+                selected: old,
+                ..self.clone()
+            }
+            .write_html(html);
+        }
+
         self.field.write_wrapper_start(html, "", true);
 
         let id = self.field.resolved_id();
