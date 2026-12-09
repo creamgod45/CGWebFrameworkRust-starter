@@ -1,6 +1,7 @@
 /* 伺服器端渲染頁面（resources/views）的樣式入口 */
 @import 'tailwindcss';
 @import './cg-component.css';
+@import './filedrop.css';
 
 @source '../views';
 @source '../../src';

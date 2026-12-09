@@ -48,6 +48,11 @@
                 <p data-state-text="greeting"></p>
                 <div id="greeter-clock"></div>
             </div>
+
+            <div class="grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                <h3 class="font-semibold">FileDrop：分塊上傳</h3>
+                {{ cg_file_drop("attachments", id="demo-filedrop", multiple=3, layout="grid", accept=["image/*", ".pdf", ".txt"], max_size="20MB", chunk="256KB") }}
+            </div>
         {% else %}
             <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
                 Linker 端點需要登入。
