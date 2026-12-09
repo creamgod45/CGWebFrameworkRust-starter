@@ -24,9 +24,11 @@ use laravel::prelude::*;
 
 use crate::Attributes;
 
-/// Registers the render and Linker endpoints under the `APP_KEY`-derived prefix. `U` is the
-/// application's user model: Linker calls need a logged-in user.
+/// Registers the render and Linker endpoints under the `APP_KEY`-derived prefix, and FileDrop's
+/// `/file-drop/*` upload endpoints. `U` is the application's user model: Linker calls and uploads
+/// need a logged-in user.
 pub fn routes<U: Authenticatable>(route: &mut Router) {
+    crate::file_drop::routes::<U>(route);
     route.post("/{prefix}/render", render::render::<U>);
     route
         .post("/{prefix}/render/token", render::token)

@@ -36,6 +36,7 @@ Each component has a page with Rust usage, template usage, real output and its m
 | [Combobox](./combobox) | `cg_combobox` | A searchable dropdown. |
 | [DateInput](./date-input) | `cg_date_input` | A native date and time input. |
 | [DatePicker](./date-picker) | `cg_date_picker` | A date picker with a calendar popup. |
+| [FileDrop](./file-drop) | `cg_file_drop` | A drag-and-drop upload area that sends files in resumable chunks. Files upload as soon as they are picked, and each finished file's id goes into a hidden field submitted with the form. |
 | [FileUpload](./file-upload) | `cg_file_upload` | A file upload field with type, count and size limits. |
 | [RadioButton](./radio-button) | `cg_radio_button` | A radio button. Buttons sharing a `name` are exclusive. |
 | [Rating](./rating) | `cg_rating` | A star rating. |

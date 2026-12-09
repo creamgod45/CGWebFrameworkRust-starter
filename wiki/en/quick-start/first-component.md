@@ -4,6 +4,10 @@ Goal: a two-step ticket form. In step one the user enters a subject; the server 
 
 ## Step 1: write the component
 
+::: tip Generate it
+`laravel make:linker Ticket --methods=next` creates the `src/cg/ticket.rs` skeleton and adds it to `register()` in `src/cg/mod.rs` (step 2, done for you). Below it's written by hand once to see every part.
+:::
+
 `src/cg/ticket.rs`:
 
 ```rust

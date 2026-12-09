@@ -156,7 +156,10 @@ pub async fn make_linker(
     }
 
     if !missing {
-        console.note("下一步", "執行 `laravel linker:list --methods` 確認註冊與公開方法。");
+        console.note(
+            "下一步",
+            format!("執行 `{} linker:list --methods` 確認註冊與公開方法。", super::cli()),
+        );
     }
 
     Ok(0)

@@ -10,9 +10,11 @@ use laravel::http::{Next, Request, Response, middleware};
 use serde_json::{Map, Value};
 
 const KEY: &str = "cg_component.form_state";
+const LOCALE_KEY: &str = "cg_component.locale";
 const DEFAULT_BAG: &str = "default";
 
-/// Web middleware: shares the session's flashed `errors` and `_old_input` with the fields.
+/// Web middleware: shares the session's flashed `errors` and `_old_input` with the fields, and its
+/// `locale` with the components that have labels of their own (FileDrop).
 #[middleware]
 pub async fn share_form_state(request: Request, next: Next) -> Response {
     if let Ok(session) = request.session() {
@@ -21,8 +23,17 @@ pub async fn share_form_state(request: Request, next: Next) -> Response {
         if !errors.is_empty() || !old.is_empty() {
             context::add_hidden(KEY, serde_json::json!({ "errors": errors, "old": old }));
         }
+        if let Some(locale) = session.get::<String>("locale") {
+            context::add_hidden(LOCALE_KEY, locale);
+        }
     }
     next.run(request).await
+}
+
+/// The session's `locale`, which the application's language switch writes.
+pub(crate) fn session_locale() -> Option<String> {
+    Context::current()?;
+    context::get_hidden::<String>(LOCALE_KEY)
 }
 
 fn shared() -> Option<Value> {

@@ -16,6 +16,10 @@ The PHP repository is the source of truth for markup and styles:
   cut at the `// make:linker-action` marker (only the built-in actions). Unchanged otherwise.
 - resources/js/cg-lang.json receives the translations those modules read through window.__()
   (PHP lang/<locale>/linker.php, and view.php's notify and validation keys). It needs `php`.
+- FileDrop, the chunked upload control: resources/js/filedrop/ receives PHP resources/js/FileDrop/
+  unchanged, resources/css/filedrop.css its app.css section plus the `.form-input-button.fit` rule
+  its buttons use, and crates/cg-component/resources/filedrop-lang.json the PHP
+  lang/<locale>/filedrop.php groups (it needs `php`).
 
 The path defaults to $CG_PHP_PATH, then ../CGWebFramework.
 """
@@ -36,6 +40,7 @@ ACTIONS_MARKER = "// make:linker-action"
 NPM_PEERS = {"@amcharts/amcharts5", "@amcharts/amcharts5-fonts", "@amcharts/amcharts5-geodata", "chart.js", "chartjs-adapter-date-fns", "chartjs-plugin-zoom", "date-fns"}
 IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]""", re.M)
 SHARED_SECTIONS = ["notify：toast / callout", "彈出視窗：中心彈出"]
+FILEDROP_RULES = [".form-input-button.fit"]
 BANNER = re.compile(r"^/\* -{20,} \*/\s*$")
 
 
@@ -84,10 +89,44 @@ def main() -> None:
     lang_target.write_text(json.dumps(translations, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Wrote {lang_target.relative_to(ROOT)} ({', '.join(sorted(translations))})")
 
+    sync_file_drop(php, css)
+
     manifest = (snapshots / "manifest.json").read_text(encoding="utf-8")
     status = "matches" if digest in manifest else "DOES NOT MATCH (regenerate the PHP snapshots)"
     print(f"Wrote {target.relative_to(ROOT)} (component CSS sha256 {digest[:12]}…, {status} the snapshot manifest)")
     print(f"Copied snapshots to {fixtures.relative_to(ROOT)}")
+
+
+def sync_file_drop(php: Path, css: str) -> None:
+    """FileDrop's JavaScript, styles and translations."""
+    js_target = ROOT / "resources/js/filedrop"
+    if js_target.exists():
+        shutil.rmtree(js_target)
+    js_target.mkdir(parents=True)
+    modules = sorted((php / "resources/js/FileDrop").glob("*.js"))
+    for module in modules:
+        shutil.copyfile(module, js_target / module.name)
+    print(f"Copied {len(modules)} FileDrop modules to {js_target.relative_to(ROOT)}")
+
+    rules = "".join(css_rule(css, selector) + "\n" for selector in FILEDROP_RULES)
+    css_target = ROOT / "resources/css/filedrop.css"
+    css_target.write_text(header(hashlib.sha256(css.encode("utf-8")).hexdigest()) + rules + "\n" + section(css, "FileDrop"), encoding="utf-8")
+    print(f"Wrote {css_target.relative_to(ROOT)}")
+
+    locales = sorted(path.parent.name for path in (php / "lang").glob("*/filedrop.php"))
+    script = "$out = []; foreach (array_slice($argv, 2) as $l) { $out[$l] = require $argv[1] . \"/$l/filedrop.php\"; } echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);"
+    exported = subprocess.run(["php", "-r", script, str(php / "lang"), *locales], check=True, capture_output=True, text=True).stdout
+    lang_target = ROOT / "crates/cg-component/resources/filedrop-lang.json"
+    lang_target.write_text(json.dumps(json.loads(exported), ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
+    print(f"Wrote {lang_target.relative_to(ROOT)} ({', '.join(locales)})")
+
+
+def css_rule(css: str, selector: str) -> str:
+    """The top-level rule whose selector is exactly `selector`."""
+    match = re.search(r"^" + re.escape(selector) + r"\s*\{.*?^\}", css, flags=re.M | re.S)
+    if not match:
+        sys.exit(f"app.css rule not found: {selector}")
+    return match.group(0) + "\n"
 
 
 def section(css: str, title: str) -> str:

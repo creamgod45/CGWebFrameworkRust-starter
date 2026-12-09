@@ -193,7 +193,10 @@ pub async fn linker_list(
         }
         console.note(
             "修法",
-            "執行 `laravel make:linker-action <name> <key:type…>` 一次補齊兩邊。",
+            format!(
+                "執行 `{} make:linker-action <name> <key:type…>` 一次補齊兩邊。",
+                super::cli()
+            ),
         );
     }
 

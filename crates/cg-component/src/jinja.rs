@@ -16,7 +16,7 @@ use crate::{
     TextArea, TextInput, Toast, Toggle, Tooltip, TreeNode, TreeView, Video, VisuallyHidden,
 };
 
-/// Registers all 64 CG component template functions plus `cg_head` and `cg_html_attrs`.
+/// Registers all 65 CG component template functions plus `cg_head` and `cg_html_attrs`.
 ///
 /// Call it from `with_views` in `src/app.rs` (or a package's service provider):
 ///
@@ -57,6 +57,7 @@ pub fn add_functions(environment: &mut Environment<'static>) {
     environment.add_function("cg_date_input", date_input);
     environment.add_function("cg_date_picker", date_picker);
     environment.add_function("cg_file_upload", file_upload);
+    environment.add_function("cg_file_drop", file_drop);
     environment.add_function("cg_radio_button", radio_button);
     environment.add_function("cg_rating", rating);
     environment.add_function("cg_rich_text_editor", rich_text_editor);
@@ -748,6 +749,107 @@ fn file_upload(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     apply_field_kwargs!(field, kwargs);
     kwargs.assert_all_used()?;
     Ok(safe(&field))
+}
+
+/// `cg_file_drop(name, id=, multiple=, layout=, behavior=, accept=[], max_size=, chunk=, concurrency=,
+/// preview=[image, video, audio], thumbnail=[w, h, fit], animate=, dropzone=, rename=, probe=, guard=,
+/// retry=[times, backoff], removed_field=, locale=, on={event: expression})`
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "MiniJinja passes keyword arguments by value"
+)]
+fn file_drop(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
+    let invalid = |message: String| Error::new(ErrorKind::InvalidOperation, message);
+    let mut drop = crate::FileDrop::new(name);
+    if let Some(id) = kwargs.get::<Option<&str>>("id")? {
+        if !crate::html::is_valid_html_id(id) {
+            return Err(invalid(format!("cg_file_drop id 不合法 [{id}]")));
+        }
+        drop = drop.id(id);
+    }
+    if let Some(max) = kwargs.get::<Option<u64>>("multiple")? {
+        drop = drop.multiple(max);
+    }
+    if let Some(layout) = kwargs.get::<Option<&str>>("layout")? {
+        drop = drop.layout(layout);
+    }
+    if let Some(behavior) = kwargs.get::<Option<&str>>("behavior")? {
+        drop = if behavior == "manual" {
+            drop.manual()
+        } else {
+            drop.auto()
+        };
+    }
+    if let Some(accept) = kwargs.get::<Option<Vec<String>>>("accept")? {
+        drop = drop.accept(accept);
+    }
+    if let Some(size) = kwargs.get::<Option<&str>>("max_size")? {
+        drop = drop.max_size(size);
+    }
+    if let Some(size) = kwargs.get::<Option<&str>>("chunk")? {
+        drop = drop.chunk(size);
+    }
+    if let Some(count) = kwargs.get::<Option<u64>>("concurrency")? {
+        drop = drop.concurrency(count);
+    }
+    if let Some(kinds) = kwargs.get::<Option<Vec<bool>>>("preview")? {
+        let kind = |index: usize| kinds.get(index).copied().unwrap_or(true);
+        drop = drop.preview(kind(0), kind(1), kind(2));
+    }
+    if let Some(thumbnail) = kwargs.get::<Option<Value>>("thumbnail")? {
+        let item = |index: usize| {
+            thumbnail
+                .get_item(&Value::from(index))
+                .ok()
+                .filter(|v| !v.is_undefined())
+        };
+        let size = |index: usize| item(index).and_then(|v| u64::try_from(v).ok()).unwrap_or(160);
+        let fit = item(2).and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default();
+        drop = drop.thumbnail(size(0), size(1), &fit);
+    }
+    if let Some(animate) = kwargs.get::<Option<bool>>("animate")? {
+        drop = drop.animate(animate);
+    }
+    if let Some(dropzone) = kwargs.get::<Option<Value>>("dropzone")? {
+        drop = if dropzone.as_str() == Some("auto") {
+            drop.dropzone_auto()
+        } else {
+            drop.dropzone(dropzone.is_true())
+        };
+    }
+    if let Some(rename) = kwargs.get::<Option<bool>>("rename")? {
+        drop = drop.rename(rename);
+    }
+    if let Some(probe) = kwargs.get::<Option<bool>>("probe")? {
+        drop = drop.probe(probe);
+    }
+    if let Some(guard) = kwargs.get::<Option<Value>>("guard")? {
+        drop = match guard.as_str() {
+            Some(mode) => drop.guard(mode),
+            None if guard.is_true() => drop.guard("strict"),
+            None => drop.unguarded(),
+        };
+    }
+    if let Some(retry) = kwargs.get::<Option<Vec<u64>>>("retry")? {
+        drop = drop.retry(
+            retry.first().copied().unwrap_or(3),
+            retry.get(1).copied().unwrap_or(600),
+        );
+    }
+    if let Some(field) = kwargs.get::<Option<&str>>("removed_field")? {
+        drop = drop.removed_field(field);
+    }
+    if let Some(locale) = kwargs.get::<Option<&str>>("locale")? {
+        drop = drop.locale(locale);
+    }
+    if let Some(hooks) = kwargs.get::<Option<Value>>("on")? {
+        for event in hooks.try_iter()? {
+            let expression = hooks.get_item(&event)?;
+            drop = drop.on(&event.to_string(), &expression.to_string());
+        }
+    }
+    kwargs.assert_all_used()?;
+    Ok(Value::from_safe_string(drop.render().as_str().to_owned()))
 }
 
 /// `cg_radio_button(name, value, label=, checked=, ...)`

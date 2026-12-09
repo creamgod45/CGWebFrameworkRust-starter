@@ -392,6 +392,17 @@ const BUILTIN_COMPONENTS: &[BuiltinSpec] = &[
         &["upload"]
     ),
     builtin!(
+        "file-drop",
+        "FileDrop",
+        "file_drop",
+        "cg_file_drop",
+        "FileDrop",
+        Field,
+        Component,
+        "分塊上傳、可續傳的拖放上傳區，完成的檔案 id 隨表單送出。",
+        &["upload", "dropzone", "chunked"]
+    ),
+    builtin!(
         "radio-button",
         "RadioButton",
         "radio_button",

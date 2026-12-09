@@ -44,6 +44,12 @@ Pull request 碰到 Linker、片段渲染或樣板屬性時，逐項打勾。
 - [ ] 存檔成功路徑有 `Action::state_clear`
 - [ ] 手寫 `subscribe()` 有收 `off()`
 
+## 表單與上傳
+
+- [ ] 收 FileDrop 送出的檔案 id 時，用 `StoredFile` 載入並確認 `user_id` 是目前使用者，不直接相信前端給的 id
+- [ ] `FileDrop::on(..)` 的 JS 運算式是自己寫的字串，沒有拼進使用者資料
+- [ ] `accept` 與 `max_size` 只是給瀏覽器的提示：收到檔案 id 後，依 `StoredFile` 的 `mime_type` 與 `size` 在伺服器端再檢查一次
+
 ## 測試
 
 - [ ] 新的 Linker 方法有測試涵蓋：成功、驗證失敗、沒權限

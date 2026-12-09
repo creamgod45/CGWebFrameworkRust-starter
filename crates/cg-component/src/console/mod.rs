@@ -14,6 +14,27 @@ pub(crate) fn base_path() -> std::path::PathBuf {
     laravel::config().app.base_path.clone()
 }
 
+/// How the user ran this command, for the commands that hints tell them to run next: the
+/// Laravel CLI under whatever name it was installed as (`laravel`, `laravel-rust`), or
+/// `cargo run --`. Shells put the invoked program's path in `_`, and the CLI passes it on.
+pub(crate) fn cli() -> String {
+    cli_from(std::env::var("_").ok().as_deref())
+}
+
+fn cli_from(invoked: Option<&str>) -> String {
+    let program = invoked
+        .and_then(|path| Path::new(path).file_stem())
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+    if program.starts_with("laravel") {
+        program.to_owned()
+    } else if program == "cargo" {
+        "cargo run --".to_owned()
+    } else {
+        "laravel".to_owned()
+    }
+}
+
 pub(crate) fn relative_display(base: &Path, path: &Path) -> String {
     path.strip_prefix(base).unwrap_or(path).display().to_string()
 }
@@ -85,6 +106,15 @@ pub(crate) fn to_kebab_case(input: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hints_name_the_cli_the_user_ran() {
+        assert_eq!(cli_from(Some("/Users/me/.laravel/bin/laravel-rust")), "laravel-rust");
+        assert_eq!(cli_from(Some("/Users/me/.laravel/bin/laravel")), "laravel");
+        assert_eq!(cli_from(Some("/Users/me/.cargo/bin/cargo")), "cargo run --");
+        assert_eq!(cli_from(Some("/bin/zsh")), "laravel");
+        assert_eq!(cli_from(None), "laravel");
+    }
 
     #[test]
     fn converts_identifier_cases() {

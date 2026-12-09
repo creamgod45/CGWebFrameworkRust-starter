@@ -129,8 +129,9 @@ pub async fn make_component(
     console.note(
         "下一步",
         format!(
-            "1. 在 crates/cg-component/src/jinja.rs 註冊樣板函式 `{}`\n2. 在 crates/cg-component/tests/php_parity.rs 補上 PHP snapshot 比對測試\n3. 執行 `laravel component:lint`",
-            spec.template_fn
+            "1. 在 crates/cg-component/src/jinja.rs 註冊樣板函式 `{}`\n2. 在 crates/cg-component/tests/php_parity.rs 補上 PHP snapshot 比對測試\n3. 執行 `{} component:lint`",
+            spec.template_fn,
+            super::cli()
         ),
     );
 

@@ -125,6 +125,23 @@ view("admin", ()).with_html("admin", admin.render())
 
 樣板裡也可以用 `cg_schema(kind=, items=)`、`cg_page(title=, schemas=)`、`cg_cluster(label=, pages=, active=)`（皆為具名參數）。
 
+### 檔案上傳（FileDrop）
+
+`FileDrop` 是分塊、可續傳的拖放上傳區，跟 PHP 版的前端與端點規格相同。檔案一選好就分塊上傳，完成後 id 寫進隱藏欄位隨表單送出：
+
+```rust
+Schema::form().action("/posts").csrf(Some(&token)).push((
+    TextInput::new("title", "標題"),
+    FileDrop::new("attachments").multiple(5).grid().accept(["image/*", ".pdf"]).max_size("20MB"),
+))
+```
+
+樣板寫法是 `{{ cg_file_drop("attachments", multiple=5, layout="grid") }}`。
+
+- 上傳端點 `/file-drop/*` 由 `cg_component::runtime::routes::<User>` 一起註冊，需要登入。
+- 完成的檔案存進 `FILEDROP_DISK`（預設 `public`），並記在 `file` 資料表（`StoredFile`）。第一次使用前要先跑 `laravel migrate`。
+- `filedrop:prune` 會每小時清掉中斷上傳留下的暫存檔。
+
 ## 片段渲染與 Linker
 
 PHP 版的 JavaScript runtime 照搬到 `resources/js/cg/`，伺服器端由 `cg_component::runtime` 實作同樣的協定：

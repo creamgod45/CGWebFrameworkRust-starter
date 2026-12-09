@@ -10,17 +10,21 @@ cargo doc -p cg-component --no-deps --open
 
 ### 元件
 
+65 個元件的建構子與方法各自列在[元件頁](/components/)，以下是它們共用的規則：
+
+- 全部實作 `Component`：`write_html(&self, &mut String)`（必須實作）、`render(&self) -> Html`（預設實作）。
+- builder 方法都是 `#[must_use]`、吃掉 `self` 回傳 `Self`。共用的 `class(&str)`、`attribute(&str, impl Into<AttributeValue>)`、`attributes(Attributes)` 見[樣板函式與屬性](/components/templates#attributes)。
+- 容器的 `push` 直接收元件（不用 `&`）。`&T`、`Box<T>`、`Html`、`Option<T>`（`None` 不輸出）、`Vec<T>`、陣列與最多 12 個元素的 tuple 也都實作 `Component`，所以一次可以放多個：`push((a, b, c))`。
+- 欄位的標籤參數是 `impl IntoLabel`：直接給 `"姓名"`、`String`、`Html`，或 `None` 表示不要標籤。
+
+### 組合
+
 | 型別 | 建構 | 方法 |
 |---|---|---|
-| `Badge` | `Badge::new(impl Into<Content>)` | `color(Color)` `size(Size)` `icon(impl Into<IconInput>)` `rounded(bool)` `class(&str)` `attribute(&str, impl Into<AttributeValue>)` `attributes(Attributes)` |
-| `Button` | `Button::new(impl Into<Content>)` | `color` `size` `variant(Variant)` `icon` `icon_position(IconPosition)` `icon_only(Option<&str>)` `disabled(bool)` `button_type(ButtonType)` `name(impl Into<String>)` `value(impl Into<ButtonValue>)` `state_set(&str, impl Into<Value>)` `state_toggle(&str)` `opens_modal(&str)` `closes_modal(&str)` `class` `attribute` `attributes` `validate() -> Result<(), String>` |
-| `Icon` | `Icon::new(impl Into<String>)` | `size(IconSize)` `label(impl Into<String>)` `class` `attribute` `attributes` `name() -> &str` |
-
-全部實作 `Component`。builder 方法都是 `#[must_use]`、吃掉 `self` 回傳 `Self`。
-
-| trait | 方法 |
-|---|---|
-| `Component` | `write_html(&self, &mut String)`（必須實作）；`render(&self) -> Html`（預設實作） |
+| `Schema` | `Schema::entries()` / `actions()` / `form()` | `push(impl Component)` `push_html(Html)` `method(&str)` `action(&str)` `csrf(Option<&str>)` `multipart(bool)` `novalidate(bool)` |
+| `Page` | `Page::new(title)` | `schema(Schema)` `schemas(impl IntoIterator<Item = Schema>)` `schema_html(Html)` `slug(..)` `url(..)` `get_slug()` |
+| `Cluster` | `Cluster::new(label)` | `page(Page)` `pages(..)` `slug(..)` `active_page(slug)`（找不到會 panic，先用 `find_page(&str)` 確認） |
+| `FileDrop` | `FileDrop::new(name)` | 見下方 `cg_component::file_drop` 與 [FileDrop 元件頁](/components/file-drop) |
 
 ### 選項 enum
 
@@ -54,20 +58,39 @@ cargo doc -p cg-component --no-deps --open
 | `IconDefinition::find(name) -> Result<IconDefinition, String>` | 查詢 |
 | `IconDefinition::names() -> Vec<String>` | 全部名稱 |
 
-### 樣板
+### 註冊
 
-| 函式 | 說明 |
+| 項目 | 說明 |
 |---|---|
-| `cg_component::register(&mut ViewConfig)` | 在 `.with_views` 裡呼叫，加入全部樣板函式 |
+| `CgServiceProvider` | 在 `with_providers` 加入：樣板函式、`share_head` 與 `share_form_state` 中介層、套件指令（`linker:list` 等）、`file` 資料表 migration、`FILEDROP_*` 設定、`filedrop:prune` 排程 |
+| `cg_component::register(&mut ViewConfig)` | 只要樣板函式、不用 provider 時，在 `.with_views` 裡呼叫 |
 | `cg_component::jinja::add_functions(&mut Environment)` | 對裸的 MiniJinja `Environment` 加入（測試用） |
 
-樣板函式：`cg_badge` `cg_button` `cg_icon` `cg_head` `cg_html_attrs`。見[樣板函式與屬性](/components/templates)。
+每個元件都有對應的樣板函式（`cg_badge`、`cg_text_input`、`cg_schema`、`cg_file_drop`…），另外有 `cg_head`、`cg_html_attrs`。見[樣板函式與屬性](/components/templates)。
+
+### 表單狀態
+
+| 項目 | 說明 |
+|---|---|
+| `share_form_state` | web 中介層（provider 已加上）：把上一個請求驗證失敗時存進 session 的錯誤與舊值交給欄位，欄位會自己顯示。見[驗證錯誤與舊值](/components/form-errors) |
+| 欄位的 `error(..)` / `error_bag(..)` | 明確指定錯誤訊息；或改讀具名表單的錯誤 |
+
+### cg_component::file_drop
+
+| 項目 | 說明 |
+|---|---|
+| `FileDrop` | 上傳區 builder（也從 crate 根匯出） |
+| `StoredFile` | `file` 資料表的 model：`name()`、`url()`、`to_file_drop()` |
+| `FileDropConfig` | `FILEDROP_DISK`、`FILEDROP_TEMP_PATH`、`FILEDROP_CAPACITY`、`FILEDROP_PRUNE_AFTER`、`APP_LOCALE` |
+| `routes::<U>(&mut Router)` | 六條 `/file-drop/*` 端點（`runtime::routes` 已呼叫） |
+| `bytes(&str) -> u64` | `"20MB"` → 位元組 |
+| `prune_stale_uploads(&Path, minutes, SystemTime)` | `filedrop:prune` 用的清理函式 |
 
 ## cg_component::runtime
 
 | 項目 | 說明 |
 |---|---|
-| `routes::<U>(&mut Router)` | 註冊四條端點：`POST /{prefix}/render`、`/render/token`（60/分）、`/linker`（120/分）、`/linker/stateless/{alias}/call`（120/分）。`U` 是使用者 model |
+| `routes::<U>(&mut Router)` | 註冊片段渲染與 Linker 的四條端點：`POST /{prefix}/render`、`/render/token`（60/分）、`/linker`（120/分）、`/linker/stateless/{alias}/call`（120/分），以及 FileDrop 的六條 `/file-drop/*`。`U` 是使用者 model |
 | `share_head` | web middleware：為頁面請求發 render token、把 head 標籤分享給樣板 |
 | `HEAD_VARIABLE` / `HTML_ATTRIBUTE_VARIABLE` | `share_head` 分享的樣板變數名稱（`cg_head_tags`、`cg_html_attribute`） |
 | `Allow` | `Render` / `StateRead` / `StateWrite` |

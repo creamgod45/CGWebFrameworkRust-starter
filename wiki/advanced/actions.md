@@ -29,8 +29,8 @@ register('dom.scrollTo', (args, context) => {
 
 完整的內建清單與 Rust 捷徑見[回應與動作](/linker/actions#內建動作)。
 
-::: warning ui.test
-`BUILTIN_ACTIONS` 裡有 `ui.test`（照抄 PHP 的 `LinkerServiceProvider`），但它在 PHP 的 `actions.js` 裡寫在 `// make:linker-action` 標記之後，是 PHP 專案自己的示範動作，同步腳本只搬標記之前的內建動作 —— 所以**瀏覽器端沒有 `ui.test`**。不要用它；用到會在瀏覽器警告並跳到 `catch`。
+::: tip PHP 的 ui.test
+PHP 的 `actions.js` 在 `// make:linker-action` 標記之後有一個 `ui.test`，是 PHP 專案自己的示範動作。同步腳本只搬標記之前的內建動作，Rust 的 `BUILTIN_ACTIONS` 也沒有它，所以兩邊一對一（`linker:list` 會確認）。需要類似的動作時用 `make:linker-action` 自己加。
 :::
 
 ## 三道檢查

@@ -80,6 +80,10 @@
         "DatePicker"
       ],
       [
+        "components/file-drop",
+        "FileDrop"
+      ],
+      [
         "components/file-upload",
         "FileUpload"
       ],

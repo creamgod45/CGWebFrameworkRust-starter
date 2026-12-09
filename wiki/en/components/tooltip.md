@@ -30,10 +30,10 @@ This is the actual output of the Rust example above (indented for reading; the r
 
 ```html
 <span class="cg-floating-root cg-tooltip-root" data-component="tooltip" data-floating="tooltip" data-floating-placement="top" data-floating-align="center" data-floating-offset="8" data-floating-delay="300">
-  <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button" aria-describedby="cg-tooltip-0REunQx5jM" data-floating-trigger="">
+  <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button" aria-describedby="cg-tooltip-wCOA4KcpG9" data-floating-trigger="">
     <span class="cg-action__label">?</span>
   </button>
-  <span class="cg-tooltip" id="cg-tooltip-0REunQx5jM" role="tooltip" data-floating-panel hidden>點我看說明</span>
+  <span class="cg-tooltip" id="cg-tooltip-wCOA4KcpG9" role="tooltip" data-floating-panel hidden>點我看說明</span>
 </span>
 ```
 

@@ -29,7 +29,7 @@ cg_toast(message, id=, title=, type=, icon=, timeout=, delay=, stay=, dismissibl
 以下是上面 Rust 範例的實際輸出（為了好讀加了縮排，實際輸出沒有換行）。
 
 ```html
-<div class="cg-note cg-note--toast cg-note--success" data-component="toast" data-notify-static data-notify-id="toast-dGEbbi4aEB" data-notify-kind="toast" data-notify-timeout="3000" data-notify-delay="0" role="status" aria-live="polite" aria-atomic="true">
+<div class="cg-note cg-note--toast cg-note--success" data-component="toast" data-notify-static data-notify-id="toast-IAtV1v2CHG" data-notify-kind="toast" data-notify-timeout="3000" data-notify-delay="0" role="status" aria-live="polite" aria-atomic="true">
   <span class="cg-note-icon">
     <svg class="cg-icon cg-icon--md" data-component="icon" data-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
       <path d="M5 12.5l4 4L19 6.5" />

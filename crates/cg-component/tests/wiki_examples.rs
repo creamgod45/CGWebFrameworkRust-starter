@@ -237,6 +237,27 @@ fn file_upload() {
 }
 
 #[test]
+fn file_drop() {
+    // #region file-drop
+    use cg_component::{Component, FileDrop};
+
+    let html = FileDrop::new("attachments")
+        .id("attachments-drop")
+        .multiple(3)
+        .grid()
+        .accept(["image/*", ".pdf"])
+        .max_size("20MB")
+        .locale("zh_TW")
+        .render();
+    // #endregion file-drop
+    check(
+        "file-drop",
+        &html,
+        r####"{{ cg_file_drop("attachments", id="attachments-drop", multiple=3, layout="grid", accept=["image/*", ".pdf"], max_size="20MB", locale="zh_TW") }}"####,
+    );
+}
+
+#[test]
 fn radio_button() {
     // #region radio-button
     use cg_component::{Component, RadioButton};

@@ -79,7 +79,6 @@ LinkerResponse::validation([("body", "內容必填。")])
 注意：
 
 - `dom.*` 與 `form.*` 的 `target` 選擇器**只在掛載點裡找**（`within(context, selector)`）。伺服器不能操作掛載點外面的節點。
-- Rust 的 `BUILTIN_ACTIONS` 裡還有一個 `ui.test`，同步過來的 `actions.js` 沒有實作它；不要用。
 
 **這份清單就是「伺服器最多能叫瀏覽器做什麼」的完整答案。** JS 實作在 `resources/js/cg/linker/actions.js`，參數規格在 `crates/cg-component/src/runtime/linker/response.rs` 的 `BUILTIN_ACTIONS`。
 
