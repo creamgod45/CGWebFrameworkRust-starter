@@ -80,7 +80,8 @@ Every component has a template function (`cg_badge`, `cg_text_input`, `cg_schema
 | Item | Description |
 |---|---|
 | `FileDrop` | The upload area builder (also exported from the crate root) |
-| `StoredFile` | The `file` table's model: `name()`, `url()`, `to_file_drop()` |
+| `FileLibrary` | The "my files" component: `FileLibrary::for_user(&user).await?` or `FileLibrary::new(&files)`; `grid()` `card()` `accept(..)` `max_size(..)` `max_files(n)` `locale(..)` `id(..)` `configure(\|drop\| ..)` |
+| `StoredFile` | The `file` table's model: `owned_by(&user)` (the user's files), `owned(&ids, &user)` (only the user's own), `name()`, `url()`, `to_file_drop()` |
 | `FileDropConfig` | `FILEDROP_DISK`, `FILEDROP_TEMP_PATH`, `FILEDROP_CAPACITY`, `FILEDROP_PRUNE_AFTER`, `APP_LOCALE` |
 | `routes::<U>(&mut Router)` | The six `/file-drop/*` endpoints (`runtime::routes` calls it) |
 | `bytes(&str) -> u64` | `"20MB"` → bytes |

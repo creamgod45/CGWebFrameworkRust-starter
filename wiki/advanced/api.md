@@ -80,7 +80,8 @@ cargo doc -p cg-component --no-deps --open
 | 項目 | 說明 |
 |---|---|
 | `FileDrop` | 上傳區 builder（也從 crate 根匯出） |
-| `StoredFile` | `file` 資料表的 model：`name()`、`url()`、`to_file_drop()` |
+| `FileLibrary` | 「我的檔案」元件：`FileLibrary::for_user(&user).await?`，或 `FileLibrary::new(&files)`；`grid()` `card()` `accept(..)` `max_size(..)` `max_files(n)` `locale(..)` `id(..)` `configure(\|drop\| ..)` |
+| `StoredFile` | `file` 資料表的 model：`owned_by(&user)`（使用者的檔案）、`owned(&ids, &user)`（只留下使用者自己的）、`name()`、`url()`、`to_file_drop()` |
 | `FileDropConfig` | `FILEDROP_DISK`、`FILEDROP_TEMP_PATH`、`FILEDROP_CAPACITY`、`FILEDROP_PRUNE_AFTER`、`APP_LOCALE` |
 | `routes::<U>(&mut Router)` | 六條 `/file-drop/*` 端點（`runtime::routes` 已呼叫） |
 | `bytes(&str) -> u64` | `"20MB"` → 位元組 |

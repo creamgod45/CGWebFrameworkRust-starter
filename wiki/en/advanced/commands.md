@@ -40,6 +40,7 @@ The package commands `CgServiceProvider` registers:
 | `component:list` | Lists the component catalog. `--category field`, `--search upload`, `--json` |
 | `component:lint` | Checks that every component is registered, has a template function and an `impl Component` |
 | `make:component MetricCard` | Creates a component skeleton and adds it to the catalog. `--type=component\|field\|action` |
+| `make:file-drop Files` | Creates a "my files" page: a handler and a template, registered in `src/http/handlers/mod.rs`. `--title`, `--dry-run` |
 | `filedrop:prune` | Removes the temp files of interrupted FileDrop uploads (scheduled hourly). `--minutes=60` |
 
 ## Tests and checks

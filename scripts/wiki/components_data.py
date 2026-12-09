@@ -105,16 +105,31 @@ add("file-drop", "FileDrop", "field", "分塊上傳、可續傳的拖放上傳�
     'let html = FileDrop::new("attachments").id("attachments-drop").multiple(3).grid().accept(["image/*", ".pdf"]).max_size("20MB").locale("zh_TW").render();',
     '{{ cg_file_drop("attachments", id="attachments-drop", multiple=3, layout="grid", accept=["image/*", ".pdf"], max_size="20MB", locale="zh_TW") }}',
     notes_zh="""
-## 運作與設定
+## 「我的檔案」頁
 
-不需要另外接線，`CgServiceProvider` 與 `cg_component::runtime::routes::<User>(route)` 已經帶上：
+使用者上傳、檢視、移除自己檔案的頁面，有兩種現成做法。上傳在完成時就寫進資料表，移除也立刻生效，所以這種頁面不需要表單。
 
-- **端點**：`/file-drop/init`、`chunk`、`complete`、`abort`、`remove`、`status`，規格與 PHP 版相同。上傳要登入；`remove` 只能刪自己的檔案。
-- **資料表**：完成的檔案寫進 `file` 資料表（`cg_component::file_drop::StoredFile`），執行 `laravel migrate` 建立。
-- **前端**：`resources/js/filedrop/` 與 `resources/css/filedrop.css` 由 `scripts/sync-php-assets.py` 從 PHP 專案同步，`site.js` / `site.css` 已引入。
-- **清理**：中斷的分塊暫存檔由 `filedrop:prune` 每小時清掉。
+**一行產生**：在 app 裡產生 handler 與樣板，程式碼放在你的專案，可以自己改：
 
-表單送出後讀取檔案 id（多檔時欄位名是 `attachments[]`）：
+```bash
+laravel make:file-drop Files
+```
+
+會建立 `src/http/handlers/files.rs`、`resources/views/files.html`，並在 `src/http/handlers/mod.rs` 加上 `pub mod files;`。照指令印出的提示把 `route.get("/files", files::index)` 加進需要登入的路由群組。`--title` 改頁面標題，`--dry-run` 只看計畫。
+
+**直接用元件**：`FileLibrary` 載入使用者的檔案、顯示在上傳區，放進任何 `Schema`：
+
+```rust
+let user = auth.user().await?.or_abort(401)?;
+let library = FileLibrary::for_user(&user).await?.grid().accept(["image/*", ".pdf"]);
+Page::new("檔案").schema(Schema::entries().push(library))
+```
+
+`FileLibrary` 預設是表格版型，最多 100 個檔案（`.max_files(n)`）；其他設定用 `.configure(|drop| drop.chunk("2MB"))`。
+
+## 放在表單裡
+
+FileDrop 放進 `Schema::form()`，送出時欄位帶的是檔案 id（多檔時欄位名是 `attachments[]`）。用 `StoredFile::owned` 載入：它只回傳屬於這個使用者的檔案，別人的 id 或不存在的 id 會被略過：
 
 ```rust
 #[laravel::input]
@@ -123,9 +138,25 @@ pub struct StorePost {
     #[serde(default)]
     attachments: Vec<i64>,
 }
+
+pub async fn store(auth: Auth<User>, Valid(form): Valid<StorePost>) -> laravel::Result<Redirect> {
+    let user = auth.user().await?.or_abort(401)?;
+    let files = StoredFile::owned(&form.attachments, &user).await?;
+    // 依 files 的 mime_type、size 再檢查一次，再存關聯
+    Ok(Redirect::back())
+}
 ```
 
-把已上傳的檔案顯示回去：`FileDrop::new("attachments").existing(&files)`，`files` 是 `StoredFile` 的清單。
+編輯時把已附加的檔案顯示回去：`FileDrop::new("attachments").existing(&files)`。
+
+## 運作與設定
+
+不需要另外接線，`CgServiceProvider` 與 `cg_component::runtime::routes::<User>(route)` 已經帶上：
+
+- **端點**：`/file-drop/init`、`chunk`、`complete`、`abort`、`remove`、`status`，規格與 PHP 版相同。上傳要登入；`remove` 只能刪自己的檔案。
+- **資料表**：完成的檔案寫進 `file` 資料表（`cg_component::file_drop::StoredFile`），執行 `laravel migrate` 建立。
+- **前端**：`resources/js/filedrop/` 與 `resources/css/filedrop.css` 由 `scripts/sync-php-assets.py` 從 PHP 專案同步，`site.js` / `site.css` 已引入。
+- **清理**：中斷的分塊暫存檔由 `filedrop:prune` 每小時清掉。
 
 | 環境變數 | 預設 | 說明 |
 |---|---|---|
@@ -138,16 +169,31 @@ pub struct StorePost {
 反向代理與伺服器的請求大小上限只要容得下一個分塊（預設 1MB），不必開到整個檔案的大小。
 """,
     notes_en="""
-## How it works and settings
+## A "my files" page
 
-There is nothing to wire: `CgServiceProvider` and `cg_component::runtime::routes::<User>(route)` bring everything:
+A page where users upload, see and remove their own files has two ready-made forms. Uploads are recorded as they finish and removals take effect at once, so such a page needs no form.
 
-- **Endpoints**: `/file-drop/init`, `chunk`, `complete`, `abort`, `remove` and `status`, with the PHP contract. Uploading needs a logged-in user; `remove` only deletes the user's own files.
-- **Table**: finished files are recorded in the `file` table (`cg_component::file_drop::StoredFile`); run `laravel migrate` to create it.
-- **Frontend**: `resources/js/filedrop/` and `resources/css/filedrop.css` are synced from the PHP repository by `scripts/sync-php-assets.py` and imported by `site.js` / `site.css`.
-- **Cleanup**: `filedrop:prune` removes interrupted chunk files every hour.
+**Generate it**: creates a handler and a template in your app, as code you own and can change:
 
-Read the file ids when the form is submitted (with several files the field is `attachments[]`):
+```bash
+laravel make:file-drop Files
+```
+
+It creates `src/http/handlers/files.rs` and `resources/views/files.html`, and adds `pub mod files;` to `src/http/handlers/mod.rs`. Following the hint it prints, add `route.get("/files", files::index)` to a route group that requires login. `--title` sets the page title, `--dry-run` only shows the plan.
+
+**Use the component**: `FileLibrary` loads the user's files into an upload area that goes into any `Schema`:
+
+```rust
+let user = auth.user().await?.or_abort(401)?;
+let library = FileLibrary::for_user(&user).await?.grid().accept(["image/*", ".pdf"]);
+Page::new("Files").schema(Schema::entries().push(library))
+```
+
+`FileLibrary` uses the table layout and holds up to 100 files by default (`.max_files(n)`); reach any other setting with `.configure(|drop| drop.chunk("2MB"))`.
+
+## In a form
+
+Put FileDrop in a `Schema::form()`; the field submits file ids (`attachments[]` with several files). Load them with `StoredFile::owned`, which returns only the user's own files and skips other users' ids or ids that don't exist:
 
 ```rust
 #[laravel::input]
@@ -156,9 +202,25 @@ pub struct StorePost {
     #[serde(default)]
     attachments: Vec<i64>,
 }
+
+pub async fn store(auth: Auth<User>, Valid(form): Valid<StorePost>) -> laravel::Result<Redirect> {
+    let user = auth.user().await?.or_abort(401)?;
+    let files = StoredFile::owned(&form.attachments, &user).await?;
+    // Check each file's mime_type and size again, then store the association
+    Ok(Redirect::back())
+}
 ```
 
-Show uploaded files again with `FileDrop::new("attachments").existing(&files)`, where `files` is a list of `StoredFile`.
+When editing, show attached files again with `FileDrop::new("attachments").existing(&files)`.
+
+## How it works and settings
+
+There is nothing to wire: `CgServiceProvider` and `cg_component::runtime::routes::<User>(route)` bring everything:
+
+- **Endpoints**: `/file-drop/init`, `chunk`, `complete`, `abort`, `remove` and `status`, with the PHP contract. Uploading needs a logged-in user; `remove` only deletes the user's own files.
+- **Table**: finished files are recorded in the `file` table (`cg_component::file_drop::StoredFile`); run `laravel migrate` to create it.
+- **Frontend**: `resources/js/filedrop/` and `resources/css/filedrop.css` are synced from the PHP repository by `scripts/sync-php-assets.py` and imported by `site.js` / `site.css`.
+- **Cleanup**: `filedrop:prune` removes interrupted chunk files every hour.
 
 | Variable | Default | Meaning |
 |---|---|---|

@@ -46,7 +46,7 @@ When a pull request touches Linker, render fragments or template attributes, go 
 
 ## Forms and uploads
 
-- [ ] When reading file ids FileDrop submitted, load them as `StoredFile` and check `user_id` is the current user; don't trust the ids the browser sends
+- [ ] When reading file ids FileDrop submitted, load them with `StoredFile::owned(&ids, &user)`; don't trust the ids the browser sends
 - [ ] The JS expressions passed to `FileDrop::on(..)` are your own strings, with no user data concatenated in
 - [ ] `accept` and `max_size` are only hints for the browser: after receiving file ids, check the `StoredFile`'s `mime_type` and `size` on the server again
 

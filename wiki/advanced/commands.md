@@ -40,6 +40,7 @@ laravel dev
 | `component:list` | 列出元件目錄。`--category field`、`--search upload`、`--json` |
 | `component:lint` | 檢查每個元件都有註冊、有樣板函式、有 `impl Component` |
 | `make:component MetricCard` | 產生元件骨架並登記到目錄。`--type=component\|field\|action` |
+| `make:file-drop Files` | 產生「我的檔案」頁：handler、樣板，並在 `src/http/handlers/mod.rs` 註冊。`--title`、`--dry-run` |
 | `filedrop:prune` | 清掉 FileDrop 中斷上傳留下的暫存檔（每小時自動排程）。`--minutes=60` |
 
 ## 測試與檢查
