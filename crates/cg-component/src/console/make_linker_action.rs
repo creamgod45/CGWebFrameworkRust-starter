@@ -115,13 +115,19 @@ pub async fn make_linker_action(
     }
 
     if failed {
-        console.warn("兩邊要一對一。補上標記或手動貼上後，用 `laravel linker:list` 確認。");
+        console.warn(format!(
+            "兩邊要一對一。補上標記或手動貼上後，用 `{} linker:list` 確認。",
+            super::cli()
+        ));
         return Ok(1);
     }
 
     console.note(
         "下一步",
-        "把 TODO 補完，然後執行 `laravel linker:list` 驗證 Rust 與 JS 一對一。",
+        format!(
+            "把 TODO 補完，然後執行 `{} linker:list` 驗證 Rust 與 JS 一對一。",
+            super::cli()
+        ),
     );
     Ok(0)
 }
