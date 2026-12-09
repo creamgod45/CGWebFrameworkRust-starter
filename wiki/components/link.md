@@ -19,7 +19,7 @@
 函式簽名：
 
 ```text
-cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=, /// disabled=, target=, new_tab=, rel=, download=, attrs={})
+cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=, /// disabled=, target=, new_tab=, rel=, download=, opens=, closes=, toggles=, state_set=, linker_call=, attrs={})
 ```
 
 關於樣板的跳脫、`attrs` 與嚴格參數，見[樣板函式與屬性](./templates)。
@@ -33,6 +33,26 @@ cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=, 
   <span class="cg-action__label">說明文件</span>
 </a>
 ```
+
+## 打開視窗與呼叫 Linker
+
+Link 和 [Button](./button#控制其他互動元件) 有同一組互動方法（PHP `HasActionInteraction`）：
+
+| Rust | 樣板參數 | 輸出 |
+|---|---|---|
+| `.state_set(key, value)` | `state_set={key: value}` | `data-state-set="key=<JSON>"` |
+| `.state_toggle(key)` | `toggles=key` | `data-state-toggle="key"` |
+| `.opens_modal(key)` / `.closes_modal(key)` | `opens=key` / `closes=key` | `data-state-set="key=true/false"` |
+| `.linker_call(LinkerCall 或方法名)` | `linker_call=...` | `data-linker-bind` |
+
+```jinja
+{{ cg_link("看明細", "#order-tabs", state_set={"activeTab": "detail"}) }}
+{{ cg_link("編輯", "#", opens="editOrder") }}
+```
+
+寫入狀態不會擋掉連結的預設行為（與 PHP 相同）：點下去狀態改了，瀏覽器也照樣跟著 `href` 走。所以 `href` 只放頁內錨點（`#order-tabs` 會捲到分頁那裡）或 `#`；要換頁就不要同時寫狀態。純粹的開關用 Button。`linker_call` 預設 `prevent: true`，不會跟著 `href` 走。
+
+停用（`disabled=true`）的 Link 會輸出 `<span>`，這些互動屬性一併拿掉。
 
 ## 可用方法
 
@@ -51,5 +71,9 @@ cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=, 
 | `.rel(relations: &str)` |
 | `.download(filename: Option<&str>)` |
 | `.state_set(key: &str, value: impl Into<serde_json::Value>)` |
+| `.state_toggle(key: &str)` |
+| `.opens_modal(key: &str)` |
+| `.closes_modal(key: &str)` |
+| `.linker_call(call: impl Into<LinkerCall>)` |
 
 共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

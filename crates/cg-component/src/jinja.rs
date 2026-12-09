@@ -421,7 +421,9 @@ fn cluster(kwargs: Kwargs) -> Result<Value, Error> {
 // ============================================================================
 
 /// `cg_button(label, color=, size=, variant=, icon=, icon_position=, icon_only=, disabled=,
-/// type=, name=, value=, attrs={})`. `icon_only` is `true` or the accessible label.
+/// type=, name=, value=, opens=, closes=, toggles=, state_set={key: value}, linker_call=, attrs={})`.
+/// `icon_only` is `true` or the accessible label; `linker_call` is a method name or
+/// `{call, args, extra, confirm, on, debounce, prevent}`.
 fn button(label: Value, kwargs: Kwargs) -> Result<Value, Error> {
     let mut button = Button::new(content(&label));
 
@@ -459,10 +461,11 @@ fn button(label: Value, kwargs: Kwargs) -> Result<Value, Error> {
     if let Some(value) = kwargs.get::<Option<Value>>("value")? {
         button = button.value(button_value(&value));
     }
+    let interactions = interactions(&kwargs)?;
     let attributes = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
 
-    let button = button.attributes(attributes);
+    let button = button.attributes(interactions).attributes(attributes);
     button.validate().map_err(invalid)?;
 
     Ok(safe(&button))
@@ -540,7 +543,8 @@ fn dropdown_menu(label: Value, kwargs: Kwargs) -> Result<Value, Error> {
 }
 
 /// `cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=,
-/// disabled=, target=, new_tab=, rel=, download=, attrs={})`
+/// disabled=, target=, new_tab=, rel=, download=, opens=, closes=, toggles=, state_set=, linker_call=, attrs={})`,
+/// with the same interaction keywords as `cg_button`.
 fn link(label: Value, url: &str, kwargs: Kwargs) -> Result<Value, Error> {
     let mut link = Link::new(content(&label), url);
     if let Some(color) = kwargs.get::<Option<&str>>("color")? {
@@ -584,9 +588,10 @@ fn link(label: Value, url: &str, kwargs: Kwargs) -> Result<Value, Error> {
             None => {}
         }
     }
+    let interactions = interactions(&kwargs)?;
     let attrs = attributes(kwargs.get::<Option<Value>>("attrs")?)?;
     kwargs.assert_all_used()?;
-    Ok(safe(link.attributes(attrs)))
+    Ok(safe(link.attributes(interactions).attributes(attrs)))
 }
 
 // ============================================================================
@@ -2485,6 +2490,101 @@ fn attributes(map: Option<Value>) -> Result<Attributes, Error> {
 
 fn parse<T: FromStr<Err = String>>(value: &str) -> Result<T, Error> {
     value.parse().map_err(invalid)
+}
+
+/// The interaction keywords shared by `cg_button` and `cg_link` (PHP `HasActionInteraction`).
+fn interactions(kwargs: &Kwargs) -> Result<Attributes, Error> {
+    let to_json = |value: &Value| serde_json::to_value(value).map_err(|error| invalid(error.to_string()));
+    let state_key = |key: &str| crate::button::validate_state_key(key).map_err(invalid);
+    let mut attributes = Attributes::default();
+    let mut writes = Vec::new();
+
+    if let Some(key) = kwargs.get::<Option<&str>>("opens")? {
+        state_key(key)?;
+        writes.push(format!("{key}=true"));
+    }
+    if let Some(key) = kwargs.get::<Option<&str>>("closes")? {
+        state_key(key)?;
+        writes.push(format!("{key}=false"));
+    }
+    if let Some(map) = kwargs.get::<Option<Value>>("state_set")? {
+        let entries = to_json(&map)?;
+        let entries = entries
+            .as_object()
+            .filter(|entries| entries.len() == 1)
+            .ok_or_else(|| invalid("state_set 要是只有一個 key 的物件，例如 {\"tab\": \"detail\"}".to_owned()))?;
+        for (key, value) in entries {
+            state_key(key)?;
+            writes.push(format!("{key}={value}"));
+        }
+    }
+    match writes.len() {
+        0 => {}
+        1 => attributes.set("data-state-set", writes.remove(0)),
+        _ => return Err(invalid("opens、closes、state_set 只能擇一".to_owned())),
+    }
+    if let Some(key) = kwargs.get::<Option<&str>>("toggles")? {
+        state_key(key)?;
+        attributes.set("data-state-toggle", key);
+    }
+    if let Some(call) = kwargs.get::<Option<Value>>("linker_call")? {
+        let value = linker_call(&to_json(&call)?)?.attribute_value().map_err(invalid)?;
+        attributes.set("data-linker-bind", value);
+    }
+    Ok(attributes)
+}
+
+fn linker_call(value: &serde_json::Value) -> Result<crate::LinkerCall, Error> {
+    const KEYS: &[&str] = &["call", "args", "extra", "confirm", "on", "debounce", "prevent"];
+    if let Some(method) = value.as_str() {
+        return Ok(crate::LinkerCall::new(method));
+    }
+    let object = value
+        .as_object()
+        .ok_or_else(|| invalid("linker_call 要是方法名稱或物件".to_owned()))?;
+    if let Some(bad) = object.keys().find(|key| !KEYS.contains(&key.as_str())) {
+        return Err(invalid(format!(
+            "linker_call 不認得 {bad}（可用：{}）",
+            KEYS.join(", ")
+        )));
+    }
+    let method = object
+        .get("call")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| invalid("linker_call 需要 call".to_owned()))?;
+    let mut call = crate::LinkerCall::new(method);
+    if let Some(args) = object.get("args") {
+        call = call.args(args.clone());
+    }
+    if let Some(extra) = object.get("extra") {
+        let extra = extra
+            .as_object()
+            .ok_or_else(|| invalid("linker_call 的 extra 要是物件".to_owned()))?;
+        for (key, value) in extra {
+            call = call.extra(key.clone(), value.clone());
+        }
+    }
+    if let Some(confirm) = object.get("confirm") {
+        call = call.confirm(confirm.clone());
+    }
+    if let Some(on) = object.get("on") {
+        call = call.on(on
+            .as_str()
+            .ok_or_else(|| invalid("linker_call 的 on 要是字串".to_owned()))?);
+    }
+    if let Some(debounce) = object.get("debounce") {
+        let debounce = debounce
+            .as_u64()
+            .ok_or_else(|| invalid("linker_call 的 debounce 要是非負整數".to_owned()))?;
+        call = call.debounce(debounce);
+    }
+    if let Some(prevent) = object.get("prevent") {
+        let prevent = prevent
+            .as_bool()
+            .ok_or_else(|| invalid("linker_call 的 prevent 要是布林".to_owned()))?;
+        call = call.prevent(prevent);
+    }
+    Ok(call)
 }
 
 fn invalid(message: String) -> Error {

@@ -257,3 +257,51 @@ fn render_object_rejects_unknown_permissions() {
         .unwrap_err();
     assert!(error.to_string().contains("只能給一次"), "{error}");
 }
+
+#[test]
+fn buttons_and_links_take_interaction_keywords() {
+    use cg_component::{Link, LinkerCall};
+
+    assert_eq!(
+        render(r##"{{ cg_button("開新工單", opens="newTicket") }}"##),
+        Button::new("開新工單").opens_modal("newTicket").render().into_string()
+    );
+    assert_eq!(
+        render(r##"{{ cg_link("取消", "#", closes="newTicket", toggles="hint") }}"##),
+        Link::new("取消", "#")
+            .closes_modal("newTicket")
+            .state_toggle("hint")
+            .render()
+            .into_string()
+    );
+    assert_eq!(
+        render(r##"{{ cg_button("明細", state_set={"tab": "detail"}) }}"##),
+        Button::new("明細").state_set("tab", "detail").render().into_string()
+    );
+    assert_eq!(
+        render(r##"{{ cg_button("刪除", linker_call={"call": "destroy", "args": "id", "confirm": "確定？"}) }}"##),
+        Button::new("刪除")
+            .linker_call(LinkerCall::new("destroy").args("id").confirm("確定？"))
+            .render()
+            .into_string()
+    );
+    assert_eq!(
+        render(r##"{{ cg_link("重新整理", "/r", linker_call="refresh") }}"##),
+        Link::new("重新整理", "/r")
+            .linker_call("refresh")
+            .render()
+            .into_string()
+    );
+}
+
+#[test]
+fn interaction_keywords_reject_conflicts_and_bad_calls() {
+    let mut environment = Environment::new();
+    cg_component::jinja::add_functions(&mut environment);
+    let error = |template: &str| environment.render_str(template, ()).unwrap_err().to_string();
+
+    assert!(error(r##"{{ cg_button("x", opens="a", closes="a") }}"##).contains("只能擇一"));
+    assert!(error(r##"{{ cg_button("x", opens="1bad") }}"##).contains("不合法的 state key"));
+    assert!(error(r##"{{ cg_button("x", linker_call="bad-name") }}"##).contains("call 不合法"));
+    assert!(error(r##"{{ cg_link("x", "#", linker_call={"call": "a", "when": 1}) }}"##).contains("when"));
+}

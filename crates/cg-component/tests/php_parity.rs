@@ -10,10 +10,11 @@ use cg_component::{
     Accordion, AccordionItem, Alert, Avatar, Badge, BreadcrumbItem, Breadcrumbs, Button, ButtonGroup, Callout, Card,
     Carousel, CarouselSlide, Chart, ChartSeries, Checkbox, Color, ColorPicker, Combobox, ComboboxOption, Component,
     Content, DateInput, DatePicker, Drawer, DropdownMenu, FieldSet, File, FileUpload, Footer, Header, Heading, Hero,
-    Icon, Image, ItemList, Label, Link, ListItem, Modal, Navigation, NavigationItem, Pagination, Popover, ProgressBar,
-    ProgressIndicator, Quote, RadioButton, Rating, RichTextEditor, SearchInput, SegmentedControl, SegmentedOption,
-    Select, Separator, Size, Skeleton, SkipLink, Slider, Sound, Spinner, Stack, Step, Stepper, Tab, Table, TableColumn,
-    TableRow, Tabs, TextArea, TextInput, Toast, Toggle, Tooltip, TreeNode, TreeView, Variant, Video, VisuallyHidden,
+    Icon, Image, ItemList, Label, Link, LinkerCall, ListItem, Modal, Navigation, NavigationItem, Pagination, Popover,
+    ProgressBar, ProgressIndicator, Quote, RadioButton, Rating, RichTextEditor, SearchInput, SegmentedControl,
+    SegmentedOption, Select, Separator, Size, Skeleton, SkipLink, Slider, Sound, Spinner, Stack, Step, Stepper, Tab,
+    Table, TableColumn, TableRow, Tabs, TextArea, TextInput, Toast, Toggle, Tooltip, TreeNode, TreeView, Variant,
+    Video, VisuallyHidden,
 };
 use scraper::{ElementRef, Html, Node, Selector};
 
@@ -595,4 +596,54 @@ fn write_element(element: ElementRef<'_>, depth: usize, lines: &mut Vec<String>)
 
 fn fixture_path(name: &str) -> String {
     format!("{}/tests/fixtures/php/{name}", env!("CARGO_MANIFEST_DIR"))
+}
+
+/// Rendered by the PHP package (`Button::make(..)->linkerCall(..)`, `Link::make(..)->opensModal(..)`).
+#[test]
+fn button_and_link_interactions_match_php() {
+    let cases = [
+        (
+            r#"<button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-linker-bind="[{&quot;call&quot;:&quot;destroy&quot;,&quot;on&quot;:&quot;click&quot;,&quot;args&quot;:&quot;id&quot;,&quot;prevent&quot;:true,&quot;confirm&quot;:{&quot;message&quot;:&quot;確定要刪除？&quot;}}]" data-component="button" type="button"><span class="cg-action__label ">刪除</span></button>"#,
+            Button::new("刪除")
+                .linker_call(LinkerCall::new("destroy").args("id").confirm("確定要刪除？"))
+                .render()
+                .into_string(),
+        ),
+        (
+            r#"<button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-linker-bind="[{&quot;call&quot;:&quot;save&quot;,&quot;on&quot;:&quot;dblclick&quot;,&quot;args&quot;:{&quot;a&quot;:1},&quot;extra&quot;:{&quot;x&quot;:&quot;y&quot;},&quot;debounce&quot;:300,&quot;prevent&quot;:false}]" data-component="button" type="button"><span class="cg-action__label ">存</span></button>"#,
+            Button::new("存")
+                .linker_call(
+                    LinkerCall::new("save")
+                        .args(serde_json::json!({ "a": 1 }))
+                        .extra("x", "y")
+                        .on("dblclick")
+                        .debounce(300)
+                        .prevent(false),
+                )
+                .render()
+                .into_string(),
+        ),
+        (
+            r##"<a class="cg-action cg-link cg-action--solid cg-action--primary cg-action--md" data-state-set="newTicket=true" data-component="link" href="#" target="_self"><span class="cg-action__label ">開</span></a>"##,
+            Link::new("開", "#").opens_modal("newTicket").render().into_string(),
+        ),
+        (
+            r#"<a class="cg-action cg-link cg-action--solid cg-action--primary cg-action--md" data-state-toggle="hint" data-linker-bind="[{&quot;call&quot;:&quot;ping&quot;,&quot;on&quot;:&quot;click&quot;,&quot;prevent&quot;:true}]" data-component="link" href="/x" target="_self"><span class="cg-action__label ">切</span></a>"#,
+            Link::new("切", "/x")
+                .state_toggle("hint")
+                .linker_call("ping")
+                .render()
+                .into_string(),
+        ),
+    ];
+
+    for (php, rust) in cases {
+        assert_same_structure(php, &rust);
+    }
+}
+
+#[test]
+#[should_panic(expected = "@linkerBind 第 0 組的 call 不合法：bad-name")]
+fn linker_call_rejects_what_php_rejects() {
+    let _ = Button::new("x").linker_call("bad-name");
 }

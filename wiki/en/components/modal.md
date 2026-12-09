@@ -58,12 +58,12 @@ The modal must sit inside a render object with `state:read`, or it won't open. C
 
 ```html
 <section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>
-    {{ cg_button("New ticket", attrs={"data-state-set": "newTicket=true"}) }}
+    {{ cg_button("New ticket", opens="newTicket") }}
     {{ cg_modal("newTicket", title="New ticket", body=form) }}
 </section>
 ```
 
-On the Rust side the button helpers write the same attributes:
+Buttons and Links can both open and close it (`opens` / `closes` in templates). On the Rust side use the matching helpers:
 
 ```rust
 let modal = Modal::new("newTicket")
@@ -74,12 +74,14 @@ let open = modal.open_button("New ticket");   // = Button::new(..).opens_modal("
 
 | To | Attribute | Rust |
 |---|---|---|
-| Open | `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
-| Close | `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
-| Flip any boolean | `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
+| Open | `opens="newTicket"` → `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
+| Close | `closes="newTicket"` → `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
+| Flip any boolean | `toggles="advanced"` → `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
 | Show when truthy | `data-state-show="advanced"` | `.attribute("data-state-show", "advanced")` |
 | Show when equal | `data-state-is="step=2"` | `.attribute("data-state-is", "step=2")` |
 | Ignore Esc and backdrop | `data-modal-static` | `.static_backdrop(true)` |
+
+Popover, Tabs and Carousel can be driven from outside the same way; see [Button](./button#controlling-other-interactive-components).
 
 When the server decides (for example closing after a successful submit), return `Action::state_set("tickets", "newTicket", false)` from the Linker method. The first argument is the render object's name.
 

@@ -102,7 +102,7 @@ pub use attributes::{AttributeValue, Attributes};
 pub use avatar::Avatar;
 pub use badge::Badge;
 pub use breadcrumbs::{BreadcrumbItem, Breadcrumbs};
-pub use button::{Button, ButtonValue};
+pub use button::{Button, ButtonValue, LinkerCall};
 pub use button_group::ButtonGroup;
 pub use callout::Callout;
 pub use card::Card;

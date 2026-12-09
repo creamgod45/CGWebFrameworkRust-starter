@@ -18,7 +18,7 @@ With a bare MiniJinja `Environment` (in tests, say), use `cg_component::jinja::a
 | Function | Parameters | Output |
 | --- | --- | --- |
 | `cg_badge(label, …)` | `color`, `size`, `icon`, `rounded`, `attrs` | [Badge](./badge) |
-| `cg_button(label, …)` | `color`, `size`, `variant`, `icon`, `icon_position`, `icon_only`, `disabled`, `type`, `name`, `value`, `attrs` | [Button](./button) |
+| `cg_button(label, …)` | `color`, `size`, `variant`, `icon`, `icon_position`, `icon_only`, `disabled`, `type`, `name`, `value`, `opens`, `closes`, `toggles`, `state_set`, `linker_call`, `attrs` | [Button](./button) |
 | `cg_icon(name, …)` | `size`, `label`, `attrs` | [Icon](./icon) |
 | `cg_head()` | — | For the layout's `<head>`: CSRF, render token and endpoint meta tags |
 | `cg_html_attrs()` | — | For the layout's `<html>`: ` data-cg-endpoints="m-…"` |

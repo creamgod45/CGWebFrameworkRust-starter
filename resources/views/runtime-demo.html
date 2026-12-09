@@ -24,9 +24,9 @@
     <section class="grid gap-3"{{ cg_render_object("overlayDemo", ["state:read", "state:write"]) }}>
         <h2 class="text-xl font-semibold">打開、關閉與隱藏</h2>
         <div class="flex flex-wrap gap-2">
-            {{ cg_button("打開視窗", attrs={"data-state-set": "demoModal=true"}) }}
-            {{ cg_button("打開抽屜", variant="outline", attrs={"data-state-set": "demoDrawer=true"}) }}
-            {{ cg_button("顯示／隱藏說明", variant="ghost", attrs={"data-state-toggle": "hint"}) }}
+            {{ cg_button("打開視窗", opens="demoModal") }}
+            {{ cg_link("打開抽屜", "#", variant="outline", opens="demoDrawer") }}
+            {{ cg_button("顯示／隱藏說明", variant="ghost", toggles="hint") }}
         </div>
         <p data-state-show="hint" hidden>這段文字由 data-state-toggle 切換，沒有發出任何請求。</p>
         {{ cg_modal("demoModal", title="示範視窗", body="按 Esc、點遮罩或右上角都可以關閉。") }}

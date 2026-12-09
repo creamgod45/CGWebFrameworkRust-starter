@@ -148,6 +148,20 @@ impl Button {
         self.state_set(key, false)
     }
 
+    /// Calls a method on the nearest Linker host when clicked, as PHP's `linkerCall`.
+    ///
+    /// # Panics
+    ///
+    /// Panics when the call breaks PHP's `@linkerBind` rules.
+    #[must_use]
+    pub fn linker_call(self, call: impl Into<LinkerCall>) -> Self {
+        let value = call
+            .into()
+            .attribute_value()
+            .unwrap_or_else(|message| panic!("{message}"));
+        self.attribute("data-linker-bind", value)
+    }
+
     /// Merges a set of extra attributes, as PHP's `attributes([...])`.
     #[must_use]
     pub fn attributes(mut self, attributes: Attributes) -> Self {
@@ -287,7 +301,163 @@ impl From<f64> for ButtonValue {
     }
 }
 
-fn assert_state_key(key: &str) {
+/// One `data-linker-bind` entry, built like PHP's `linkerCall(method, args, extra, confirm, on, debounce, prevent)`.
+///
+/// ```
+/// use cg_component::{Button, Component, LinkerCall};
+///
+/// let html = Button::new("Delete")
+///     .linker_call(LinkerCall::new("destroy").args("id").confirm("確定要刪除？"))
+///     .render();
+/// assert!(html.as_str().contains("data-linker-bind="));
+/// ```
+#[derive(Clone, Debug)]
+pub struct LinkerCall {
+    method: String,
+    args: Option<serde_json::Value>,
+    extra: serde_json::Map<String, serde_json::Value>,
+    confirm: Option<serde_json::Value>,
+    on: String,
+    debounce: Option<u64>,
+    prevent: bool,
+}
+
+impl LinkerCall {
+    #[must_use]
+    pub fn new(method: impl Into<String>) -> Self {
+        Self {
+            method: method.into(),
+            args: None,
+            extra: serde_json::Map::new(),
+            confirm: None,
+            on: "click".to_owned(),
+            debounce: None,
+            prevent: true,
+        }
+    }
+
+    /// `"form"`, `"a,b"`, or a list / object of values.
+    #[must_use]
+    pub fn args(mut self, args: impl Into<serde_json::Value>) -> Self {
+        self.args = Some(args.into());
+        self
+    }
+
+    #[must_use]
+    pub fn extra(mut self, key: impl Into<String>, value: impl Into<serde_json::Value>) -> Self {
+        self.extra.insert(key.into(), value.into());
+        self
+    }
+
+    /// A message, or an object with `message`, `title`, `label`, `target`, `danger`.
+    #[must_use]
+    pub fn confirm(mut self, confirm: impl Into<serde_json::Value>) -> Self {
+        self.confirm = Some(confirm.into());
+        self
+    }
+
+    #[must_use]
+    pub fn on(mut self, event: impl Into<String>) -> Self {
+        self.on = event.into();
+        self
+    }
+
+    #[must_use]
+    pub fn debounce(mut self, milliseconds: u64) -> Self {
+        self.debounce = Some(milliseconds);
+        self
+    }
+
+    #[must_use]
+    pub fn prevent(mut self, prevent: bool) -> Self {
+        self.prevent = prevent;
+        self
+    }
+
+    /// The `data-linker-bind` value, in the key order PHP's `LinkerAttributes::bindingValue` writes.
+    pub(crate) fn attribute_value(&self) -> Result<String, String> {
+        use serde_json::Value;
+
+        let word = |text: &str, extra: &[char]| {
+            let mut characters = text.chars();
+            characters.next().is_some_and(|c| c.is_ascii_alphabetic())
+                && characters.all(|c| c.is_ascii_alphanumeric() || extra.contains(&c))
+        };
+        if !word(&self.method, &[]) {
+            return Err(format!("@linkerBind 第 0 組的 call 不合法：{}", self.method));
+        }
+        if !word(&self.on, &[':', '.', '_', '-']) {
+            return Err(format!("@linkerBind 第 0 組的 on 不合法：{}", self.on));
+        }
+        if let Some(args) = &self.args
+            && !matches!(args, Value::String(_) | Value::Array(_) | Value::Object(_))
+        {
+            return Err("@linkerBind 第 0 組的 args 要是字串或陣列".to_owned());
+        }
+
+        let json = |value: &Value| value.to_string();
+        let mut out = format!(
+            "[{{\"call\":{},\"on\":{}",
+            json(&self.method.clone().into()),
+            json(&self.on.clone().into())
+        );
+        if let Some(args) = &self.args {
+            let _ = write!(out, ",\"args\":{}", json(args));
+        }
+        if !self.extra.is_empty() {
+            let _ = write!(out, ",\"extra\":{}", json(&Value::Object(self.extra.clone())));
+        }
+        if let Some(debounce) = self.debounce {
+            let _ = write!(out, ",\"debounce\":{debounce}");
+        }
+        let _ = write!(out, ",\"prevent\":{}", self.prevent);
+        if let Some(confirm) = &self.confirm {
+            let _ = write!(out, ",\"confirm\":{}", json(&confirm_value(confirm)?));
+        }
+        out.push_str("}]");
+        Ok(out)
+    }
+}
+
+impl From<&str> for LinkerCall {
+    fn from(method: &str) -> Self {
+        Self::new(method)
+    }
+}
+
+impl From<String> for LinkerCall {
+    fn from(method: String) -> Self {
+        Self::new(method)
+    }
+}
+
+fn confirm_value(confirm: &serde_json::Value) -> Result<serde_json::Value, String> {
+    const KEYS: &[&str] = &["message", "title", "label", "target", "danger"];
+    let confirm = match confirm {
+        serde_json::Value::String(message) => serde_json::json!({ "message": message }),
+        serde_json::Value::Object(object) => {
+            if let Some(bad) = object.keys().find(|key| !KEYS.contains(&key.as_str())) {
+                return Err(format!(
+                    "@linkerBind 第 0 組的 confirm 有認不得的 key：{bad}（可用：{}）",
+                    KEYS.join(", ")
+                ));
+            }
+            confirm.clone()
+        }
+        _ => return Err("@linkerBind 第 0 組的 confirm 要是字串或陣列".to_owned()),
+    };
+    if confirm
+        .get("message")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default()
+        .is_empty()
+    {
+        return Err("@linkerBind 第 0 組的 confirm 需要 message".to_owned());
+    }
+    Ok(confirm)
+}
+
+pub(crate) fn assert_state_key(key: &str) {
     if let Err(message) = validate_state_key(key) {
         panic!("{message}");
     }

@@ -1,6 +1,6 @@
 use cg_component::runtime::render::RenderMethod;
 use cg_component::runtime::{self, Allow, linker};
-use cg_component::{Button, ButtonType, Color, Component, Variant};
+use cg_component::{Button, ButtonType, Color, Component, LinkerCall, Variant};
 use laravel::auth::Auth;
 use laravel::model::create;
 use laravel::prelude::*;
@@ -59,19 +59,13 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<View> {
                 "greeter_attrs",
                 laravel::view::Html::raw(greeter.html() + &objects("greeter")),
             )
-            .with_html(
-                "increment",
-                Button::new("+ 步長")
-                    .attribute("data-linker-call", "increment")
-                    .render(),
-            )
+            .with_html("increment", Button::new("+ 步長").linker_call("increment").render())
             .with_html(
                 "reset",
                 Button::new("歸零")
                     .variant(Variant::Ghost)
                     .color(Color::Danger)
-                    .attribute("data-linker-call", "reset")
-                    .attribute("data-linker-confirm", "確定歸零？")
+                    .linker_call(LinkerCall::new("reset").confirm("確定歸零？"))
                     .render(),
             )
             // On the submit button, not the form: `args="form"` dispatches a synthetic submit

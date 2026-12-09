@@ -2,7 +2,7 @@ use std::fmt::Write;
 
 use crate::Component;
 use crate::attributes::{AttributeValue, Attributes};
-use crate::button::validate_state_key;
+use crate::button::{LinkerCall, assert_state_key};
 use crate::html::{Content, escape, safe_link_url};
 use crate::icon::{Icon, IconInput};
 use crate::options::{Color, IconPosition, Size, Variant};
@@ -141,16 +141,51 @@ impl Link {
         self
     }
 
+    /// Sets a client state key when clicked (`data-state-set="key=<json>"`), as PHP's `stateSet`.
+    ///
     /// # Panics
     ///
     /// Panics if `key` is invalid.
     #[must_use]
-    pub fn state_set(mut self, key: &str, value: impl Into<serde_json::Value>) -> Self {
-        if let Err(msg) = validate_state_key(key) {
-            panic!("{msg}");
-        }
-        self.attributes.set("data-state-set", format!("{key}={}", value.into()));
-        self
+    pub fn state_set(self, key: &str, value: impl Into<serde_json::Value>) -> Self {
+        assert_state_key(key);
+        let encoded = format!("{key}={}", value.into());
+        self.attribute("data-state-set", encoded)
+    }
+
+    /// Toggles a boolean client state key when clicked.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `key` is invalid.
+    #[must_use]
+    pub fn state_toggle(self, key: &str) -> Self {
+        assert_state_key(key);
+        self.attribute("data-state-toggle", key)
+    }
+
+    #[must_use]
+    pub fn opens_modal(self, key: &str) -> Self {
+        self.state_set(key, true)
+    }
+
+    #[must_use]
+    pub fn closes_modal(self, key: &str) -> Self {
+        self.state_set(key, false)
+    }
+
+    /// Calls a method on the nearest Linker host when clicked, as PHP's `linkerCall`.
+    ///
+    /// # Panics
+    ///
+    /// Panics when the call breaks PHP's `@linkerBind` rules.
+    #[must_use]
+    pub fn linker_call(self, call: impl Into<LinkerCall>) -> Self {
+        let value = call
+            .into()
+            .attribute_value()
+            .unwrap_or_else(|message| panic!("{message}"));
+        self.attribute("data-linker-bind", value)
     }
 
     #[must_use]

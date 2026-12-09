@@ -18,7 +18,7 @@
 | 函式 | 參數 | 輸出 |
 | --- | --- | --- |
 | `cg_badge(label, …)` | `color`、`size`、`icon`、`rounded`、`attrs` | [Badge](./badge) |
-| `cg_button(label, …)` | `color`、`size`、`variant`、`icon`、`icon_position`、`icon_only`、`disabled`、`type`、`name`、`value`、`attrs` | [Button](./button) |
+| `cg_button(label, …)` | `color`、`size`、`variant`、`icon`、`icon_position`、`icon_only`、`disabled`、`type`、`name`、`value`、`opens`、`closes`、`toggles`、`state_set`、`linker_call`、`attrs` | [Button](./button) |
 | `cg_icon(name, …)` | `size`、`label`、`attrs` | [Icon](./icon) |
 | `cg_head()` | — | 版型 `<head>` 用：CSRF、render token、端點 meta 標籤 |
 | `cg_html_attrs()` | — | 版型 `<html>` 用：` data-cg-endpoints="m-…"` |

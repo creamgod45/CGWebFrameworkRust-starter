@@ -19,7 +19,7 @@ A hyperlink styled like a button.
 Signature:
 
 ```text
-cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=, /// disabled=, target=, new_tab=, rel=, download=, attrs={})
+cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=, /// disabled=, target=, new_tab=, rel=, download=, opens=, closes=, toggles=, state_set=, linker_call=, attrs={})
 ```
 
 For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).
@@ -33,6 +33,26 @@ This is the actual output of the Rust example above (indented for reading; the r
   <span class="cg-action__label">說明文件</span>
 </a>
 ```
+
+## Opening windows and calling Linker
+
+Link has the same interaction methods as [Button](./button#controlling-other-interactive-components) (PHP `HasActionInteraction`):
+
+| Rust | Template keyword | Output |
+|---|---|---|
+| `.state_set(key, value)` | `state_set={key: value}` | `data-state-set="key=<JSON>"` |
+| `.state_toggle(key)` | `toggles=key` | `data-state-toggle="key"` |
+| `.opens_modal(key)` / `.closes_modal(key)` | `opens=key` / `closes=key` | `data-state-set="key=true/false"` |
+| `.linker_call(LinkerCall or method name)` | `linker_call=...` | `data-linker-bind` |
+
+```jinja
+{{ cg_link("Details", "#order-tabs", state_set={"activeTab": "detail"}) }}
+{{ cg_link("Edit", "#", opens="editOrder") }}
+```
+
+Writing state doesn't cancel the link's default action (same as PHP): the state changes and the browser still follows `href`. So keep `href` to an in-page anchor (`#order-tabs` scrolls to the tabs) or `#`, and don't write state on a link that navigates away. For a pure toggle, use a Button. `linker_call` defaults to `prevent: true`, so it doesn't follow `href`.
+
+A disabled Link (`disabled=true`) renders a `<span>` and drops these interaction attributes.
 
 ## Methods
 
@@ -51,5 +71,9 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `.rel(relations: &str)` |
 | `.download(filename: Option<&str>)` |
 | `.state_set(key: &str, value: impl Into<serde_json::Value>)` |
+| `.state_toggle(key: &str)` |
+| `.opens_modal(key: &str)` |
+| `.closes_modal(key: &str)` |
+| `.linker_call(call: impl Into<LinkerCall>)` |
 
 The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

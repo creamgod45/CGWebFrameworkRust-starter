@@ -58,12 +58,12 @@ Modal 必須放在有 `state:read` 的 render object 裡，否則打不開。要
 
 ```html
 <section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>
-    {{ cg_button("開新工單", attrs={"data-state-set": "newTicket=true"}) }}
+    {{ cg_button("開新工單", opens="newTicket") }}
     {{ cg_modal("newTicket", title="開新工單", body=form) }}
 </section>
 ```
 
-Rust 端用按鈕的 helper 產生同樣的屬性：
+Button 和 Link 都能開關（樣板用 `opens` / `closes`）。Rust 端用同名 helper：
 
 ```rust
 let modal = Modal::new("newTicket")
@@ -74,12 +74,14 @@ let open = modal.open_button("開新工單");   // = Button::new(..).opens_modal
 
 | 要做的事 | 屬性 | Rust |
 |---|---|---|
-| 打開 | `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
-| 關閉 | `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
-| 切換任意布林 | `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
+| 打開 | `opens="newTicket"` → `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
+| 關閉 | `closes="newTicket"` → `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
+| 切換任意布林 | `toggles="advanced"` → `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
 | 真值才顯示 | `data-state-show="advanced"` | `.attribute("data-state-show", "advanced")` |
 | 值相符才顯示 | `data-state-is="step=2"` | `.attribute("data-state-is", "step=2")` |
 | 不讓 Esc／遮罩關閉 | `data-modal-static` | `.static_backdrop(true)` |
+
+Popover、Tabs、Carousel 也能用同樣方式從外面控制，見 [Button](./button#控制其他互動元件)。
 
 由伺服器決定開關時（例如表單送出成功後關掉），在 Linker 方法回傳 `Action::state_set("tickets", "newTicket", false)`。第一個參數是 render object 的名稱。
 

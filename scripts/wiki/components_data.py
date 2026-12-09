@@ -63,7 +63,49 @@ add("dropdown-menu", "DropdownMenu", "action", "以原生 `<details>` 實作的�
 add("link", "Link", "action", "套用按鈕樣式的超連結。", "A hyperlink styled like a button.",
     "Component, Link",
     'let html = Link::new("說明文件", "/docs").new_tab(true).render();',
-    '{{ cg_link("說明文件", "/docs", new_tab=true) }}')
+    '{{ cg_link("說明文件", "/docs", new_tab=true) }}',
+    notes_zh="""
+## 打開視窗與呼叫 Linker
+
+Link 和 [Button](./button#控制其他互動元件) 有同一組互動方法（PHP `HasActionInteraction`）：
+
+| Rust | 樣板參數 | 輸出 |
+|---|---|---|
+| `.state_set(key, value)` | `state_set={key: value}` | `data-state-set="key=<JSON>"` |
+| `.state_toggle(key)` | `toggles=key` | `data-state-toggle="key"` |
+| `.opens_modal(key)` / `.closes_modal(key)` | `opens=key` / `closes=key` | `data-state-set="key=true/false"` |
+| `.linker_call(LinkerCall 或方法名)` | `linker_call=...` | `data-linker-bind` |
+
+```jinja
+{{ cg_link("看明細", "#order-tabs", state_set={"activeTab": "detail"}) }}
+{{ cg_link("編輯", "#", opens="editOrder") }}
+```
+
+寫入狀態不會擋掉連結的預設行為（與 PHP 相同）：點下去狀態改了，瀏覽器也照樣跟著 `href` 走。所以 `href` 只放頁內錨點（`#order-tabs` 會捲到分頁那裡）或 `#`；要換頁就不要同時寫狀態。純粹的開關用 Button。`linker_call` 預設 `prevent: true`，不會跟著 `href` 走。
+
+停用（`disabled=true`）的 Link 會輸出 `<span>`，這些互動屬性一併拿掉。
+""",
+    notes_en="""
+## Opening windows and calling Linker
+
+Link has the same interaction methods as [Button](./button#controlling-other-interactive-components) (PHP `HasActionInteraction`):
+
+| Rust | Template keyword | Output |
+|---|---|---|
+| `.state_set(key, value)` | `state_set={key: value}` | `data-state-set="key=<JSON>"` |
+| `.state_toggle(key)` | `toggles=key` | `data-state-toggle="key"` |
+| `.opens_modal(key)` / `.closes_modal(key)` | `opens=key` / `closes=key` | `data-state-set="key=true/false"` |
+| `.linker_call(LinkerCall or method name)` | `linker_call=...` | `data-linker-bind` |
+
+```jinja
+{{ cg_link("Details", "#order-tabs", state_set={"activeTab": "detail"}) }}
+{{ cg_link("Edit", "#", opens="editOrder") }}
+```
+
+Writing state doesn't cancel the link's default action (same as PHP): the state changes and the browser still follows `href`. So keep `href` to an in-page anchor (`#order-tabs` scrolls to the tabs) or `#`, and don't write state on a link that navigates away. For a pure toggle, use a Button. `linker_call` defaults to `prevent: true`, so it doesn't follow `href`.
+
+A disabled Link (`disabled=true`) renders a `<span>` and drops these interaction attributes.
+""")
 
 # ------------------------------------------------------------------- field
 add("checkbox", "Checkbox", "field", "核取方塊。", "A checkbox.",
@@ -483,12 +525,12 @@ Modal 必須放在有 `state:read` 的 render object 裡，否則打不開。要
 
 ```html
 <section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>
-    {{ cg_button("開新工單", attrs={"data-state-set": "newTicket=true"}) }}
+    {{ cg_button("開新工單", opens="newTicket") }}
     {{ cg_modal("newTicket", title="開新工單", body=form) }}
 </section>
 ```
 
-Rust 端用按鈕的 helper 產生同樣的屬性：
+Button 和 Link 都能開關（樣板用 `opens` / `closes`）。Rust 端用同名 helper：
 
 ```rust
 let modal = Modal::new("newTicket")
@@ -499,12 +541,14 @@ let open = modal.open_button("開新工單");   // = Button::new(..).opens_modal
 
 | 要做的事 | 屬性 | Rust |
 |---|---|---|
-| 打開 | `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
-| 關閉 | `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
-| 切換任意布林 | `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
+| 打開 | `opens="newTicket"` → `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
+| 關閉 | `closes="newTicket"` → `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
+| 切換任意布林 | `toggles="advanced"` → `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
 | 真值才顯示 | `data-state-show="advanced"` | `.attribute("data-state-show", "advanced")` |
 | 值相符才顯示 | `data-state-is="step=2"` | `.attribute("data-state-is", "step=2")` |
 | 不讓 Esc／遮罩關閉 | `data-modal-static` | `.static_backdrop(true)` |
+
+Popover、Tabs、Carousel 也能用同樣方式從外面控制，見 [Button](./button#控制其他互動元件)。
 
 由伺服器決定開關時（例如表單送出成功後關掉），在 Linker 方法回傳 `Action::state_set("tickets", "newTicket", false)`。第一個參數是 render object 的名稱。
 """,
@@ -517,12 +561,12 @@ The modal must sit inside a render object with `state:read`, or it won't open. C
 
 ```html
 <section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>
-    {{ cg_button("New ticket", attrs={"data-state-set": "newTicket=true"}) }}
+    {{ cg_button("New ticket", opens="newTicket") }}
     {{ cg_modal("newTicket", title="New ticket", body=form) }}
 </section>
 ```
 
-On the Rust side the button helpers write the same attributes:
+Buttons and Links can both open and close it (`opens` / `closes` in templates). On the Rust side use the matching helpers:
 
 ```rust
 let modal = Modal::new("newTicket")
@@ -533,12 +577,14 @@ let open = modal.open_button("New ticket");   // = Button::new(..).opens_modal("
 
 | To | Attribute | Rust |
 |---|---|---|
-| Open | `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
-| Close | `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
-| Flip any boolean | `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
+| Open | `opens="newTicket"` → `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
+| Close | `closes="newTicket"` → `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
+| Flip any boolean | `toggles="advanced"` → `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
 | Show when truthy | `data-state-show="advanced"` | `.attribute("data-state-show", "advanced")` |
 | Show when equal | `data-state-is="step=2"` | `.attribute("data-state-is", "step=2")` |
 | Ignore Esc and backdrop | `data-modal-static` | `.static_backdrop(true)` |
+
+Popover, Tabs and Carousel can be driven from outside the same way; see [Button](./button#controlling-other-interactive-components).
 
 When the server decides (for example closing after a successful submit), return `Action::state_set("tickets", "newTicket", false)` from the Linker method. The first argument is the render object's name.
 """)
