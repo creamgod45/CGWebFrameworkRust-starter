@@ -79,7 +79,6 @@ On failure, `data` is **not** written to client state; only the pipeline runs.
 Notes:
 
 - The `target` selector of `dom.*` and `form.*` **only searches inside the mount point** (`within(context, selector)`). The server can't touch nodes outside it.
-- Rust's `BUILTIN_ACTIONS` also has a `ui.test`, which the synced `actions.js` doesn't implement; don't use it.
 
 **This list is the complete answer to "the most the server can make the browser do".** The JS implementations are in `resources/js/cg/linker/actions.js`; the argument specs are `BUILTIN_ACTIONS` in `crates/cg-component/src/runtime/linker/response.rs`.
 

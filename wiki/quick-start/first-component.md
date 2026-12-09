@@ -4,6 +4,10 @@
 
 ## 步驟一：寫元件
 
+::: tip 用指令產生
+`laravel make:linker Ticket --methods=next` 會產生 `src/cg/ticket.rs` 的骨架，並自動寫進 `src/cg/mod.rs` 的 `register()`（等於幫你做完步驟二）。下面手寫一次，看清楚每個部分。
+:::
+
 `src/cg/ticket.rs`：
 
 ```rust

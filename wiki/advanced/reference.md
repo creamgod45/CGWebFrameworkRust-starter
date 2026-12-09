@@ -102,6 +102,7 @@ PHP 的 Blade directive 在 Rust 是 handler 裡呼叫的函式，回傳 `Attrib
 ```bash
 cargo test --workspace
 python3 scripts/sync-php-assets.py ../CGWebFramework
-grep -rn -A1 "const ALIAS\|const METHODS" src/cg
+cargo run -- linker:list --methods
+cargo run -- component:lint
 cargo run -- route:list
 ```

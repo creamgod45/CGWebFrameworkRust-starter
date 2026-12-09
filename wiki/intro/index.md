@@ -4,7 +4,7 @@ cg-component 原本是蓋在 Laravel（PHP + Blade）上的實驗性元件框架
 
 它由三部分組成：
 
-- **元件**：`Badge`、`Button`、`Icon` 是 Rust struct，自己輸出 HTML。輸出結構跟 PHP 的 Blade view 一致，所以 **CSS 原封不動共用**。
+- **元件**：65 個元件（`Badge`、`Button`、表單欄位、`Table`、`Modal`、[FileDrop](/components/file-drop)…）都是 Rust struct，自己輸出 HTML。輸出結構跟 PHP 的 Blade view 一致，所以 **CSS 原封不動共用**。用 `Schema`、`Page`、`Cluster` 把它們組成管理介面，不必寫 HTML。
 - **片段渲染**（PHP 的 renderBlade）：向伺服器要一段 HTML，整段放進畫面。
 - **Linker**：從 HTML 屬性呼叫 Rust 方法，拿回資料與「具名動作」。
 

@@ -48,11 +48,11 @@ The render fragment and Linker POST routes sit under a site-specific prefix deri
 
 | Route | What to look at |
 |---|---|
-| `/components` | Components built from Rust (`Badge::new(..).render()`) and called from templates (`cg_badge(..)`) |
-| `/runtime` | Render fragments (auto-load, redraw on click, toast), a Stateful counter, a Stateless greeter |
-| `/` | Laravel's default Inertia + React welcome page; unrelated to cg-component, remove it if you don't need it |
+| `/components` | Components built in Rust (`Badge::new(..).render()`) and called from templates (`cg_badge(..)`); two forms (one Rust builder, one template) show fields displaying their errors and old input after a failed validation |
+| `/runtime` | Fragment rendering (auto load, click to redraw, toast), a Stateful counter, a Stateless greeter, FileDrop chunked uploads |
+| `/` | The welcome page (`resources/views/welcome.html`); replace it if you don't need it |
 
-Linker on `/runtime` needs a login. With `APP_DEBUG=true` the page has a "log in with the demo account" button, which creates `demo@cg-component.test` and logs in (`src/http/handlers/runtime_demo.rs`).
+The Linker and FileDrop on `/runtime` need a login. With `APP_DEBUG=true` the page has a "log in with the demo account" button, which creates `demo@cg-component.test` and logs in (`src/http/handlers/runtime_demo.rs`).
 
 Keep it open while you read the tutorials, and watch Network and the console in DevTools:
 
@@ -64,7 +64,8 @@ Keep it open while you read the tutorials, and watch Network and the console in 
 
 | Path | Purpose |
 | --- | --- |
-| `crates/cg-component/` | The component crate: `Badge`, `Button`, `Icon`, template functions |
+| `crates/cg-component/` | The component crate: 65 components, `Schema` / `Page` / `Cluster`, FileDrop, template functions, `CgServiceProvider`, package commands |
+| `crates/cg-component/database/migrations/` | The package's own migrations (FileDrop's `file` table), run by `laravel migrate` |
 | `crates/cg-component/src/runtime/` | The server side of render fragments and Linker (endpoints, render tokens, Linker components, action table) |
 | `crates/cg-component/tests/php_parity.rs` | Compares HTML structure with the PHP snapshots |
 | `crates/cg-component/tests/fixtures/php/` | Snapshots copied from the PHP project |
@@ -72,13 +73,15 @@ Keep it open while you read the tutorials, and watch Network and the console in 
 | `resources/css/site.css` | Tailwind entry for server-rendered pages (loads cg-component.css) |
 | `resources/js/cg/` | The JavaScript runtime synced from PHP; **don't edit by hand** |
 | `resources/js/cg-lang.json` | Translations the runtime uses; **don't edit by hand** |
+| `resources/js/filedrop/`, `resources/css/filedrop.css` | FileDrop's frontend synced from PHP, **don't edit by hand** |
 | `resources/js/site.js` | JS entry for server-rendered pages; calls the runtime's `boot()` |
 | `resources/views/layouts/site.html` | Layout for server-rendered pages (`cg_html_attrs()`, `cg_head()`) |
 | `src/cg/` | This project's fragments and Linker components, registered in `register()` |
-| `src/app.rs` | Registers the template functions, calls `cg::register()`, adds `share_head` to the web middleware |
-| `src/routes/web.rs` | `cg_component::runtime::routes::<User>(route)` registers the endpoints |
+| `src/app.rs` | Adds `CgServiceProvider` (template functions, the `share_head` / `share_form_state` middleware, package commands, migrations) and calls `cg::register()` |
+| `src/routes/web.rs` | `cg_component::runtime::routes::<User>(route)` registers the fragment, Linker and FileDrop endpoints |
 | `scripts/sync-php-assets.py` | Syncs CSS, JS, translations and snapshots from the PHP project |
 | `tests/runtime.rs` | Checks the render fragment and Linker protocol over HTTP |
+| `tests/file_drop.rs` | Checks FileDrop's chunked upload endpoints over HTTP |
 
 ## Tests and checks
 

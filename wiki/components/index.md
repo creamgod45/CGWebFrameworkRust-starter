@@ -36,6 +36,7 @@ cg-component 原本是 PHP（Laravel + Blade）的元件框架：伺服器端渲
 | [Combobox](./combobox) | `cg_combobox` | 可輸入搜尋的下拉選單。 |
 | [DateInput](./date-input) | `cg_date_input` | 原生日期與時間輸入。 |
 | [DatePicker](./date-picker) | `cg_date_picker` | 附月曆彈窗的日期選擇器。 |
+| [FileDrop](./file-drop) | `cg_file_drop` | 分塊上傳、可續傳的拖放上傳區。檔案在選取後就分塊傳到伺服器，完成的檔案 id 會寫進隱藏欄位，隨表單一起送出。 |
 | [FileUpload](./file-upload) | `cg_file_upload` | 檔案上傳欄位，可限制類型、數量與大小。 |
 | [RadioButton](./radio-button) | `cg_radio_button` | 單選按鈕。同一個 `name` 的按鈕互斥。 |
 | [Rating](./rating) | `cg_rating` | 星級評分。 |

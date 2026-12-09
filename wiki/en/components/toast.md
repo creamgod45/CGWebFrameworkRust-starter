@@ -29,7 +29,7 @@ For escaping, `attrs` and strict parameters, see [Template functions & attribute
 This is the actual output of the Rust example above (indented for reading; the real output has no line breaks).
 
 ```html
-<div class="cg-note cg-note--toast cg-note--success" data-component="toast" data-notify-static data-notify-id="toast-dGEbbi4aEB" data-notify-kind="toast" data-notify-timeout="3000" data-notify-delay="0" role="status" aria-live="polite" aria-atomic="true">
+<div class="cg-note cg-note--toast cg-note--success" data-component="toast" data-notify-static data-notify-id="toast-IAtV1v2CHG" data-notify-kind="toast" data-notify-timeout="3000" data-notify-delay="0" role="status" aria-live="polite" aria-atomic="true">
   <span class="cg-note-icon">
     <svg class="cg-icon cg-icon--md" data-component="icon" data-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
       <path d="M5 12.5l4 4L19 6.5" />

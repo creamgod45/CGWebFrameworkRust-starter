@@ -29,8 +29,8 @@ register('dom.scrollTo', (args, context) => {
 
 The full built-in list and the Rust shortcuts are in [Responses and actions](/en/linker/actions#built-in-actions).
 
-::: warning ui.test
-`BUILTIN_ACTIONS` contains `ui.test` (copied from PHP's `LinkerServiceProvider`), but in PHP's `actions.js` it's written after the `// make:linker-action` marker, as the PHP project's own demo action. The sync script only copies the built-in actions before the marker, so **the browser has no `ui.test`**. Don't use it; using it warns in the browser and jumps to `catch`.
+::: tip PHP's ui.test
+PHP's `actions.js` has a `ui.test` after the `// make:linker-action` marker, the PHP project's own demo action. The sync script only copies the built-in actions before the marker, and Rust's `BUILTIN_ACTIONS` doesn't have it either, so the two sides match one to one (`linker:list` checks). If you need a similar action, add it with `make:linker-action`.
 :::
 
 ## Three checks

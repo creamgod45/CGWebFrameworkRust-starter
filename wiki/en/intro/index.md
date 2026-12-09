@@ -4,7 +4,7 @@ cg-component started as an experimental component framework on Laravel (PHP + Bl
 
 It has three parts:
 
-- **Components**: `Badge`, `Button` and `Icon` are Rust structs that write their own HTML. The output has the same structure as the PHP Blade views, so **the CSS is shared unchanged**.
+- **Components**: 65 components (`Badge`, `Button`, form fields, `Table`, `Modal`, [FileDrop](/en/components/file-drop)…) are Rust structs that write their own HTML. The output has the same structure as the PHP Blade views, so **the CSS is shared unchanged**. `Schema`, `Page` and `Cluster` compose them into admin screens without writing HTML.
 - **Render fragments** (renderBlade in PHP): ask the server for a piece of HTML and put the whole piece on the page.
 - **Linker**: call Rust methods from HTML attributes and get back data and "named actions".
 

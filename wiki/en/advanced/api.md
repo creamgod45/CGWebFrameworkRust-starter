@@ -10,17 +10,21 @@ cargo doc -p cg-component --no-deps --open
 
 ### Components
 
+Each of the 65 components lists its constructor and methods on its [component page](/en/components/); the rules they share:
+
+- All implement `Component`: `write_html(&self, &mut String)` (required) and `render(&self) -> Html` (provided).
+- Builder methods are `#[must_use]` and take `self`, returning `Self`. The shared `class(&str)`, `attribute(&str, impl Into<AttributeValue>)` and `attributes(Attributes)` are covered in [Template functions and attributes](/en/components/templates#attributes).
+- Containers' `push` takes a component by value (no `&`). `&T`, `Box<T>`, `Html`, `Option<T>` (`None` renders nothing), `Vec<T>`, arrays and tuples of up to 12 items implement `Component` too, so several go in at once: `push((a, b, c))`.
+- A field's label parameter is `impl IntoLabel`: pass `"Name"`, a `String`, `Html`, or `None` for no label.
+
+### Composition
+
 | Type | Constructor | Methods |
 |---|---|---|
-| `Badge` | `Badge::new(impl Into<Content>)` | `color(Color)` `size(Size)` `icon(impl Into<IconInput>)` `rounded(bool)` `class(&str)` `attribute(&str, impl Into<AttributeValue>)` `attributes(Attributes)` |
-| `Button` | `Button::new(impl Into<Content>)` | `color` `size` `variant(Variant)` `icon` `icon_position(IconPosition)` `icon_only(Option<&str>)` `disabled(bool)` `button_type(ButtonType)` `name(impl Into<String>)` `value(impl Into<ButtonValue>)` `state_set(&str, impl Into<Value>)` `state_toggle(&str)` `opens_modal(&str)` `closes_modal(&str)` `class` `attribute` `attributes` `validate() -> Result<(), String>` |
-| `Icon` | `Icon::new(impl Into<String>)` | `size(IconSize)` `label(impl Into<String>)` `class` `attribute` `attributes` `name() -> &str` |
-
-All implement `Component`. Builder methods are `#[must_use]` and take `self`, returning `Self`.
-
-| Trait | Methods |
-|---|---|
-| `Component` | `write_html(&self, &mut String)` (required); `render(&self) -> Html` (provided) |
+| `Schema` | `Schema::entries()` / `actions()` / `form()` | `push(impl Component)` `push_html(Html)` `method(&str)` `action(&str)` `csrf(Option<&str>)` `multipart(bool)` `novalidate(bool)` |
+| `Page` | `Page::new(title)` | `schema(Schema)` `schemas(impl IntoIterator<Item = Schema>)` `schema_html(Html)` `slug(..)` `url(..)` `get_slug()` |
+| `Cluster` | `Cluster::new(label)` | `page(Page)` `pages(..)` `slug(..)` `active_page(slug)` (panics when missing; check with `find_page(&str)` first) |
+| `FileDrop` | `FileDrop::new(name)` | See `cg_component::file_drop` below and the [FileDrop page](/en/components/file-drop) |
 
 ### Option enums
 
@@ -54,20 +58,39 @@ Every enum has `ALL: &[Self]`, `as_str()`, `Display` and `FromStr` (the error li
 | `IconDefinition::find(name) -> Result<IconDefinition, String>` | Looks one up |
 | `IconDefinition::names() -> Vec<String>` | Every name |
 
-### Templates
+### Registration
 
-| Function | Description |
+| Item | Description |
 |---|---|
-| `cg_component::register(&mut ViewConfig)` | Call inside `.with_views` to add every template function |
+| `CgServiceProvider` | Add it in `with_providers`: template functions, the `share_head` and `share_form_state` middleware, the package commands (`linker:list` and so on), the `file` table migration, the `FILEDROP_*` settings and the `filedrop:prune` schedule |
+| `cg_component::register(&mut ViewConfig)` | Call inside `.with_views` when you want only the template functions, without the provider |
 | `cg_component::jinja::add_functions(&mut Environment)` | Adds them to a bare MiniJinja `Environment` (for tests) |
 
-Template functions: `cg_badge` `cg_button` `cg_icon` `cg_head` `cg_html_attrs`. See [Template functions and attributes](/en/components/templates).
+Every component has a template function (`cg_badge`, `cg_text_input`, `cg_schema`, `cg_file_drop`…), plus `cg_head` and `cg_html_attrs`. See [Template functions and attributes](/en/components/templates).
+
+### Form state
+
+| Item | Description |
+|---|---|
+| `share_form_state` | Web middleware (the provider adds it): hands the errors and old input a failed validation flashed to the fields, which show them on their own. See [Validation errors & old input](/en/components/form-errors) |
+| A field's `error(..)` / `error_bag(..)` | Set the message explicitly, or read a named form's errors |
+
+### cg_component::file_drop
+
+| Item | Description |
+|---|---|
+| `FileDrop` | The upload area builder (also exported from the crate root) |
+| `StoredFile` | The `file` table's model: `name()`, `url()`, `to_file_drop()` |
+| `FileDropConfig` | `FILEDROP_DISK`, `FILEDROP_TEMP_PATH`, `FILEDROP_CAPACITY`, `FILEDROP_PRUNE_AFTER`, `APP_LOCALE` |
+| `routes::<U>(&mut Router)` | The six `/file-drop/*` endpoints (`runtime::routes` calls it) |
+| `bytes(&str) -> u64` | `"20MB"` → bytes |
+| `prune_stale_uploads(&Path, minutes, SystemTime)` | The cleanup `filedrop:prune` runs |
 
 ## cg_component::runtime
 
 | Item | Description |
 |---|---|
-| `routes::<U>(&mut Router)` | Registers the four endpoints: `POST /{prefix}/render`, `/render/token` (60/min), `/linker` (120/min), `/linker/stateless/{alias}/call` (120/min). `U` is the user model |
+| `routes::<U>(&mut Router)` | Registers the four fragment and Linker endpoints: `POST /{prefix}/render`, `/render/token` (60/min), `/linker` (120/min), `/linker/stateless/{alias}/call` (120/min), and FileDrop's six `/file-drop/*`. `U` is the user model |
 | `share_head` | Web middleware: issues render tokens for page requests and shares the head tags with templates |
 | `HEAD_VARIABLE` / `HTML_ATTRIBUTE_VARIABLE` | The names of the template variables `share_head` shares (`cg_head_tags`, `cg_html_attribute`) |
 | `Allow` | `Render` / `StateRead` / `StateWrite` |

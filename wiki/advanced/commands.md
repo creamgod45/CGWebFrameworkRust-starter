@@ -13,7 +13,7 @@ laravel dev
 `laravel` 是 Laravel for Rust 的 CLI。等價的寫法是直接跑應用程式的 binary：`cargo run -- <指令>`。
 
 ::: tip 跟 PHP 的 Laravel Installer 撞名
-如果你的 `PATH` 裡 `laravel` 是 PHP 的 Laravel Installer（`laravel list` 只看到 `new`、`package`），就改用 `cargo run -- <指令>`。
+如果你的 `PATH` 裡 `laravel` 是 PHP 的 Laravel Installer（`laravel list` 只看到 `new`、`package`），可以把 Rust 的 CLI 裝成別的名稱（例如 `laravel-rust`），或改用 `cargo run -- <指令>`。套件指令印出的「下一步」會照你實際執行的名稱提示：用 `laravel-rust` 跑就寫 `laravel-rust …`，用 `cargo run --` 跑就寫 `cargo run -- …`。
 :::
 
 | 指令 | 作用 |
@@ -23,10 +23,24 @@ laravel dev
 | `cargo run -- migrate` | 跑 migrations |
 | `cargo run -- migrate:fresh` | 清空資料庫重跑 |
 | `cargo run -- make:migration create_customers_table` | 產生 migration |
-| `cargo run -- route:list` | 列出路由；cg 的四條在 `/{prefix}/…` 底下 |
+| `cargo run -- route:list` | 列出路由；片段渲染與 Linker 的四條在 `/{prefix}/…` 底下，FileDrop 的六條在 `/file-drop/…` |
 | `cargo run -- cache:clear` | 清 cache —— **會清掉所有進行中的 Linker 實例** |
 | `cargo run -- key:generate` | 產生 `APP_KEY` —— **端點前綴與所有簽章 URL 都會改變** |
 | `cargo run -- list` | 全部指令 |
+
+### cg-component 的指令
+
+`CgServiceProvider` 註冊的套件指令：
+
+| 指令 | 作用 |
+|---|---|
+| `linker:list` | 列出 Linker 元件、片段與動作，檢查 Rust 與 JS 的動作表一對一。`--methods` 列出每個元件公開的方法與允許的來源網址；`--health` 檢查設定、端點與 cache store；`--json` 輸出 JSON |
+| `make:linker Order` | 產生 `src/cg/order.rs` 並在 `src/cg/mod.rs` 註冊。`--stateless`、`--methods=submit,cancel`、`--alias=order` |
+| `make:linker-action app.spinner target:string on:bool?` | 同時在 Rust 登記動作規格、在 JS 產生 `registerLinkerAction`。`--dry-run` 只顯示計畫 |
+| `component:list` | 列出元件目錄。`--category field`、`--search upload`、`--json` |
+| `component:lint` | 檢查每個元件都有註冊、有樣板函式、有 `impl Component` |
+| `make:component MetricCard` | 產生元件骨架並登記到目錄。`--type=component\|field\|action` |
+| `filedrop:prune` | 清掉 FileDrop 中斷上傳留下的暫存檔（每小時自動排程）。`--minutes=60` |
 
 ## 測試與檢查
 
@@ -76,46 +90,23 @@ cd wiki && npm run build
 
 ## 稽核
 
-PHP 版有 `php artisan linker:list`（列出元件、方法、動作並檢查一對一）。Rust 版沒有對應指令，用 grep 做同樣的事：
-
-### 攻擊面：註冊的元件與公開的方法
+PR 碰到 Linker、片段或動作時跑一次：
 
 ```bash
-grep -rn "linker::register::<" src
+cargo run -- linker:list --methods
 ```
+
+- **攻擊面**：列出的每個元件與 `METHODS` 都是前端能呼叫的入口。PR 新增了方法 → 審查它有沒有授權與驗證（[檢查表](/security/checklist)）。來源網址欄位是 `ALLOWS_REFERER_URLS`，`不設限`代表任何頁面都能呼叫。
+- **片段白名單**：`render::register` 註冊的名稱。
+- **動作**：Rust 的 `BUILTIN_ACTIONS` 與自訂動作，對照 JS 的 `registerLinkerAction`。兩邊不一致時指令以非零狀態結束，並提示用 `make:linker-action` 補齊，所以可以直接放進 CI。
+
+部署前加上健康檢查：
 
 ```bash
-grep -rn -A1 "const ALIAS\|const METHODS" src/cg
+cargo run -- linker:list --health
 ```
 
-每一行 `METHODS` 都是前端能呼叫的方法。PR 新增了方法 → 審查它有沒有授權與驗證（[檢查表](/security/checklist)）。
-
-### 片段白名單
-
-```bash
-grep -rn "render::register(" src
-```
-
-### 動作：Rust 的表 vs JS 的實作
-
-```bash
-sed -n '/^pub const BUILTIN_ACTIONS/,/^];/p' crates/cg-component/src/runtime/linker/response.rs \
-  | grep -oE '"[a-z]+\.[a-zA-Z]+"' | tr -d '"' | sort -u > /tmp/rust-actions
-grep -o "^register('[^']*'" resources/js/cg/linker/actions.js | sed "s/register('//;s/'//" | sort -u > /tmp/js-actions
-diff /tmp/rust-actions /tmp/js-actions
-```
-
-目前唯一的差異是 `< ui.test`（只在 Rust 那邊；見 [Action 控管](./actions)）。
-
-### 自訂動作：Rust 用到的每個名稱 JS 都有
-
-```bash
-grep -rhoE 'Action::new\("[a-z0-9]+\.[a-zA-Z0-9]+"' src | sort -u
-```
-
-```bash
-grep -rhoE "registerLinkerAction\('[^']+'" resources/js --exclude-dir=cg | sort -u
-```
+以下兩項指令不會檢查，用 grep：
 
 ### 原樣輸出的 HTML
 

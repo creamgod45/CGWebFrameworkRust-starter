@@ -8,8 +8,9 @@
 C = []
 
 
-def add(id, struct, category, zh, en, uses, code, jinja):
-    C.append(dict(id=id, struct=struct, category=category, zh=zh, en=en, uses=uses, code=code.strip("\n"), jinja=jinja.strip("\n")))
+def add(id, struct, category, zh, en, uses, code, jinja, notes_zh="", notes_en=""):
+    C.append(dict(id=id, struct=struct, category=category, zh=zh, en=en, uses=uses, code=code.strip("\n"), jinja=jinja.strip("\n"),
+                  notes_zh=notes_zh.strip("\n"), notes_en=notes_en.strip("\n")))
 
 
 # ---------------------------------------------------------------- primitive
@@ -98,6 +99,77 @@ add("file-upload", "FileUpload", "field", "檔案上傳欄位，可限制類型�
     "Component, FileUpload",
     'let html = FileUpload::new("avatar", "頭像").accept("image/*").max_size_kb(2048).render();',
     '{{ cg_file_upload("avatar", label="頭像", accept="image/*", max_size_kb=2048) }}')
+
+add("file-drop", "FileDrop", "field", "分塊上傳、可續傳的拖放上傳區。檔案在選取後就分塊傳到伺服器，完成的檔案 id 會寫進隱藏欄位，隨表單一起送出。", "A drag-and-drop upload area that sends files in resumable chunks. Files upload as soon as they are picked, and each finished file's id goes into a hidden field submitted with the form.",
+    "Component, FileDrop",
+    'let html = FileDrop::new("attachments").id("attachments-drop").multiple(3).grid().accept(["image/*", ".pdf"]).max_size("20MB").locale("zh_TW").render();',
+    '{{ cg_file_drop("attachments", id="attachments-drop", multiple=3, layout="grid", accept=["image/*", ".pdf"], max_size="20MB", locale="zh_TW") }}',
+    notes_zh="""
+## 運作與設定
+
+不需要另外接線，`CgServiceProvider` 與 `cg_component::runtime::routes::<User>(route)` 已經帶上：
+
+- **端點**：`/file-drop/init`、`chunk`、`complete`、`abort`、`remove`、`status`，規格與 PHP 版相同。上傳要登入；`remove` 只能刪自己的檔案。
+- **資料表**：完成的檔案寫進 `file` 資料表（`cg_component::file_drop::StoredFile`），執行 `laravel migrate` 建立。
+- **前端**：`resources/js/filedrop/` 與 `resources/css/filedrop.css` 由 `scripts/sync-php-assets.py` 從 PHP 專案同步，`site.js` / `site.css` 已引入。
+- **清理**：中斷的分塊暫存檔由 `filedrop:prune` 每小時清掉。
+
+表單送出後讀取檔案 id（多檔時欄位名是 `attachments[]`）：
+
+```rust
+#[laravel::input]
+#[validate(authenticated)]
+pub struct StorePost {
+    #[serde(default)]
+    attachments: Vec<i64>,
+}
+```
+
+把已上傳的檔案顯示回去：`FileDrop::new("attachments").existing(&files)`，`files` 是 `StoredFile` 的清單。
+
+| 環境變數 | 預設 | 說明 |
+|---|---|---|
+| `FILEDROP_DISK` | `public` | 完成的檔案存放的 disk |
+| `FILEDROP_TEMP_PATH` | `storage/app/filedrop/tmp` | 上傳中分塊的暫存位置 |
+| `FILEDROP_CAPACITY` | `8` | 同時處理的分塊數，超過時前端會稍候再傳 |
+| `FILEDROP_PRUNE_AFTER` | `180` | 暫存檔保留分鐘數 |
+| `APP_LOCALE` | `en` | session 沒有 `locale` 時的介面語言（`en`、`zh_TW`、`zh-HK`） |
+
+反向代理與伺服器的請求大小上限只要容得下一個分塊（預設 1MB），不必開到整個檔案的大小。
+""",
+    notes_en="""
+## How it works and settings
+
+There is nothing to wire: `CgServiceProvider` and `cg_component::runtime::routes::<User>(route)` bring everything:
+
+- **Endpoints**: `/file-drop/init`, `chunk`, `complete`, `abort`, `remove` and `status`, with the PHP contract. Uploading needs a logged-in user; `remove` only deletes the user's own files.
+- **Table**: finished files are recorded in the `file` table (`cg_component::file_drop::StoredFile`); run `laravel migrate` to create it.
+- **Frontend**: `resources/js/filedrop/` and `resources/css/filedrop.css` are synced from the PHP repository by `scripts/sync-php-assets.py` and imported by `site.js` / `site.css`.
+- **Cleanup**: `filedrop:prune` removes interrupted chunk files every hour.
+
+Read the file ids when the form is submitted (with several files the field is `attachments[]`):
+
+```rust
+#[laravel::input]
+#[validate(authenticated)]
+pub struct StorePost {
+    #[serde(default)]
+    attachments: Vec<i64>,
+}
+```
+
+Show uploaded files again with `FileDrop::new("attachments").existing(&files)`, where `files` is a list of `StoredFile`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `FILEDROP_DISK` | `public` | The disk finished files are stored on |
+| `FILEDROP_TEMP_PATH` | `storage/app/filedrop/tmp` | Where chunks are kept while uploading |
+| `FILEDROP_CAPACITY` | `8` | Chunks processed at once; above it the browser waits |
+| `FILEDROP_PRUNE_AFTER` | `180` | Minutes a temp file is kept |
+| `APP_LOCALE` | `en` | The interface language when the session has no `locale` (`en`, `zh_TW`, `zh-HK`) |
+
+Request size limits in the reverse proxy and server only need to fit one chunk (1MB by default), not a whole file.
+""")
 
 add("radio-button", "RadioButton", "field", "單選按鈕。同一個 `name` 的按鈕互斥。", "A radio button. Buttons sharing a `name` are exclusive.",
     "Component, RadioButton",

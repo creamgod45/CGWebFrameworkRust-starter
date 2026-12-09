@@ -102,6 +102,7 @@ The permissions correspond to `Allow::StateRead` (read) and `Allow::StateWrite` 
 ```bash
 cargo test --workspace
 python3 scripts/sync-php-assets.py ../CGWebFramework
-grep -rn -A1 "const ALIAS\|const METHODS" src/cg
+cargo run -- linker:list --methods
+cargo run -- component:lint
 cargo run -- route:list
 ```

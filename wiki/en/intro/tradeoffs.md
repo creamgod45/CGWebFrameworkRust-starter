@@ -22,7 +22,7 @@ The Rust version adds a few trade-offs of its own:
 | Public content pages that need SEO | Normal routes and server rendering are enough; render fragments / Linker are progressive enhancement |
 | Offline-first, drafts saved locally | Client state deliberately doesn't write to storage |
 | Heavy real-time collaboration (several people editing at once) | There's no push channel, and a Stateful instance belongs to one user |
-| You already have a full SPA and API | Mixing two mental models usually costs more than it gains. This starter's `/` is itself Inertia + React, so they can coexist, but don't mix them on one page |
+| You already have a full SPA and API | Mixing two mental models usually costs more than it gains. Laravel for Rust supports Inertia too, so they can coexist, but don't mix them on one page |
 | You need large components the PHP version has but Rust hasn't ported (Table, Chart, Modal…) | The JS is here; the Rust builders aren't yet. See [vs the PHP version](/en/compare/php) |
 | You want a stable dependency | Both sides are still moving: no releases, no compatibility promise |
 

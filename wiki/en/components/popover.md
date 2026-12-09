@@ -29,13 +29,13 @@ For escaping, `attrs` and strict parameters, see [Template functions & attribute
 This is the actual output of the Rust example above (indented for reading; the real output has no line breaks).
 
 ```html
-<div class="cg-floating-root cg-popover-root" data-render-blade-object="popover-10d585308fc9" data-render-allow="state:read state:write" data-component="popover" data-floating="popover" data-floating-placement="bottom" data-floating-align="start" data-floating-offset="8" data-floating-state="open" data-floating-open="false">
-  <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button" data-floating-trigger="" aria-haspopup="dialog" aria-controls="cg-popover-TbgcUMW1oa" aria-expanded="false">
+<div class="cg-floating-root cg-popover-root" data-render-blade-object="popover-bbdf66a73b05" data-render-allow="state:read state:write" data-component="popover" data-floating="popover" data-floating-placement="bottom" data-floating-align="start" data-floating-offset="8" data-floating-state="open" data-floating-open="false">
+  <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button" data-floating-trigger="" aria-haspopup="dialog" aria-controls="cg-popover-X6V708fDuJ" aria-expanded="false">
     <span class="cg-action__label">說明</span>
   </button>
-  <div class="cg-popover cg-popover--md" id="cg-popover-TbgcUMW1oa" role="dialog" data-floating-panel tabindex="-1" aria-labelledby="cg-popover-TbgcUMW1oa-title" hidden>
+  <div class="cg-popover cg-popover--md" id="cg-popover-X6V708fDuJ" role="dialog" data-floating-panel tabindex="-1" aria-labelledby="cg-popover-X6V708fDuJ-title" hidden>
     <div class="cg-popover__header">
-      <div class="cg-popover__title" id="cg-popover-TbgcUMW1oa-title">提示</div>
+      <div class="cg-popover__title" id="cg-popover-X6V708fDuJ-title">提示</div>
       <button type="button" class="cg-popover__close" data-floating-close aria-label="關閉浮動內容">×</button>
     </div>
     <div class="cg-popover__content">這是說明內容</div>

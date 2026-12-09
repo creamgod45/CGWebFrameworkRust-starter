@@ -176,6 +176,13 @@ T = {
 }
 
 
+# Fields built on FieldBase: they show the previous request's validation errors on their own.
+FIELD_BASE = {
+    "Checkbox", "ColorPicker", "Combobox", "DateInput", "DatePicker", "FileUpload", "RadioButton", "Rating",
+    "RichTextEditor", "SearchInput", "SegmentedControl", "Select", "Slider", "TextArea", "TextInput", "Toggle",
+}
+
+
 def page(lang, c, cat, module_info):
     t = T[lang]
     cat_name = dict((k, (zh, en)) for k, zh, en in CATEGORIES)[c["category"]][0 if lang == "zh" else 1]
@@ -187,7 +194,10 @@ def page(lang, c, cat, module_info):
     out.append(f"## {t['tmpl']}\n\n```jinja\n{c['jinja']}\n```\n\n{t['sig']}：\n\n" if lang == "zh" else f"## {t['tmpl']}\n\n```jinja\n{c['jinja']}\n```\n\n{t['sig']}:\n\n")
     out.append(f"```text\n{template_signature(module_info['template'])}\n```\n\n{t['guide']}\n\n")
     out.append(f"## {t['output']}\n\n{t['output_note']}\n\n```html\n{html}\n```\n\n")
-    if c["category"] == "field":
+    notes = c.get("notes_zh" if lang == "zh" else "notes_en")
+    if notes:
+        out.append(notes + "\n\n")
+    if c["category"] == "field" and c["struct"] in FIELD_BASE:
         out.append(f"## {t['errors_title']}\n\n{t['errors']}\n\n")
     out.append(f"## {t['methods']}\n\n")
     for name, rows in methods(module_info["module"], c["struct"]):

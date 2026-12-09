@@ -18,6 +18,9 @@ The path defaults to `$CG_PHP_PATH`, then `../CGWebFramework` (with both repos s
 | `resources/js/cg/` | **Deleted entirely first**, then the imports of `components.js` and `runtime.js` are traced (static and literal dynamic imports) and the whole dependency tree is copied; `linker/actions.js` is cut at `// make:linker-action`, keeping only the built-in actions. Importing an undeclared npm package fails immediately |
 | `resources/js/cg-lang.json` | The translations the runtime uses: all of `lang/<locale>/linker.php`, plus `notify` and `validation` from `view.php`. Needs the `php` command |
 | `crates/cg-component/tests/fixtures/php/` | PHP's visual snapshots (HTML and `manifest.json`) |
+| `resources/js/filedrop/` | [FileDrop](/en/components/file-drop)'s frontend: PHP's `resources/js/FileDrop/`, **deleted entirely first**, then copied verbatim |
+| `resources/css/filedrop.css` | The FileDrop section of PHP's `app.css`, plus the `.form-input-button.fit` rule its buttons use |
+| `crates/cg-component/resources/filedrop-lang.json` | FileDrop's labels: `lang/<locale>/filedrop.php` for every locale. Needs the `php` command |
 
 Finally the script checks whether the sha256 of the CSS component section appears in the snapshot manifest, printing `matches` or `DOES NOT MATCH (regenerate the PHP snapshots)`. The latter means PHP's CSS changed without updating the snapshots; regenerate them in the PHP project first.
 
@@ -25,12 +28,13 @@ Finally the script checks whether the sha256 of the CSS component section appear
 
 | File | Purpose |
 |---|---|
-| `resources/js/site.js` | The entry for server-rendered pages: imports translations, `boot()`, your own `registerLinkerAction` and event listeners |
+| `resources/js/site.js` | The entry for server-rendered pages: imports translations, FileDrop, `boot()`, your own `registerLinkerAction` and event listeners |
+| `resources/css/site.css` | The Tailwind entry: imports `cg-component.css` and `filedrop.css`, then your own styles |
 | `resources/js/cg-translations.js` | Exposes `cg-lang.json` as `window.trans` / `window.__` |
 | `crates/cg-component/src/**` | Rust components and runtime |
 | `src/cg/**` | Your fragments and Linker components |
 
-**Don't put your own JS in `resources/js/cg/`**; the next sync deletes it.
+**Don't put your own JS in `resources/js/cg/` or `resources/js/filedrop/`**; the next sync deletes it.
 
 ## After syncing
 
@@ -54,11 +58,12 @@ Checks that Vite can bundle the new JS (run `npm install` for new npm dependenci
 - The PHP project changed modules in `resources/js/` that the runtime uses (`state.js`, `linker.js`, `renderBlade.js`, component binders…).
 - The PHP project added a built-in action → after syncing, also add its spec to `BUILTIN_ACTIONS`.
 - The PHP project changed the runtime's translations (`lang/*/linker.php` and so on).
+- The PHP project changed FileDrop's JS, CSS or `lang/*/filedrop.php`.
 - Before adding or changing a component (to be sure the snapshots are current).
 
 ## What's outside the sync
 
-- The PHP project's own business JS (login, uploads and so on in `resources/js/Events/*`): only modules the runtime traces to are copied.
+- The PHP project's own business JS (login and so on in `resources/js/Events/*`): only modules the runtime traces to, and FileDrop, are copied.
 - Actions after `// make:linker-action` (added by the PHP project itself, such as `ui.test`).
 - Blade views and PHP code: the Rust version ports these itself, with the snapshots as the reference.
 

@@ -54,9 +54,20 @@ Render tokens live in the session (key `cg_render_before`, at most 16). So:
 - Build the front-end assets with `npm run build`; `resources/js/cg/` and `cg-component.css` are already in the Vite entries.
 - `/up` is the starter's built-in health check route.
 
+## FileDrop uploads
+
+- Request size limits in the reverse proxy and server only need to fit one chunk (1MB by default, adjustable with `chunk("2MB")` and the like), not a whole file.
+- Finished files go to `FILEDROP_DISK` (`public` by default, served at `/storage/…`); chunks in progress go to `FILEDROP_TEMP_PATH`. With several servers, the temp path must be writable on the machine that receives the chunks, or keep one upload on one server.
+- Run the scheduler in production (`schedule:run` / `schedule:work`) so `filedrop:prune` removes interrupted uploads' temp files every hour.
+- `FILEDROP_CAPACITY` caps the chunks processed at once; above it the browser waits before sending more.
+
 ## Health checks and CI
 
-Rust has no `php artisan linker:list --health`. Instead:
+```bash
+cargo run -- linker:list --health
+```
+
+Checks configuration, endpoints and the cache store, and that the Rust and JS action tables match one to one; it exits non-zero on a problem. Add `--allow-network-cache` to probe an external cache such as Redis.
 
 ```bash
 cargo test --workspace
@@ -64,7 +75,8 @@ cargo test --workspace
 
 - `tests/runtime.rs` walks through the whole protocol: meta tags, one-time tokens, the prefix, Stateful state and rev, other users' instances, logged-out calls, Stateless signature renewal.
 - `crates/cg-component/tests/php_parity.rs` checks that component output matches the PHP snapshots.
-- The one-to-one check of the action table is in [Commands](/en/advanced/commands#audits).
+- `tests/file_drop.rs` walks through FileDrop's uploads, offset mismatches, tickets, the size limit and removal permissions.
+- The other audits are in [Commands](/en/advanced/commands#audits).
 
 In CI, in-memory SQLite is enough for tests:
 

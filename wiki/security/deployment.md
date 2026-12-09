@@ -54,9 +54,20 @@ Stateful 實例與鎖都用 Laravel for Rust 的 **預設 cache store**（`.env`
 - 前端資產要 `npm run build`，`resources/js/cg/` 與 `cg-component.css` 已經在 Vite 入口裡。
 - `/up` 是 starter 內建的健康檢查路由。
 
+## FileDrop 上傳
+
+- 反向代理與伺服器的請求大小上限只要容得下一個分塊（預設 1MB，`chunk("2MB")` 之類可調），不必開到整個檔案的大小。
+- 完成的檔案寫進 `FILEDROP_DISK`（預設 `public`，網址是 `/storage/…`）；上傳中的分塊在 `FILEDROP_TEMP_PATH`。多機部署時暫存位置要在同一台機器上可寫，或讓同一個上傳黏在同一台。
+- 正式環境要跑排程（`schedule:run` / `schedule:work`），`filedrop:prune` 才會每小時清掉中斷上傳留下的暫存檔。
+- `FILEDROP_CAPACITY` 是同時處理的分塊數上限，超過時前端會稍候再送。
+
 ## 健康檢查與 CI
 
-Rust 版沒有 `php artisan linker:list --health`。替代做法：
+```bash
+cargo run -- linker:list --health
+```
+
+檢查設定、端點與 cache store，並確認 Rust 與 JS 的動作表一對一；有問題時以非零狀態結束。要連外部 cache（例如 Redis）時加 `--allow-network-cache`。
 
 ```bash
 cargo test --workspace
@@ -64,7 +75,8 @@ cargo test --workspace
 
 - `tests/runtime.rs` 走過完整的協定：meta 標籤、token 一次性、前綴、Stateful 狀態與 rev、別人的實例、未登入、Stateless 簽章續期。
 - `crates/cg-component/tests/php_parity.rs` 確認元件輸出跟 PHP snapshot 一致。
-- 動作表的一對一檢查見[常用指令](/advanced/commands#稽核)。
+- `tests/file_drop.rs` 走過 FileDrop 的上傳、位移不同步、票證、大小上限與刪除權限。
+- 其他稽核見[常用指令](/advanced/commands#稽核)。
 
 CI 裡跑測試用記憶體 SQLite 就夠了：
 

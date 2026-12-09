@@ -48,11 +48,11 @@ laravel dev
 
 | 路由 | 看什麼 |
 |---|---|
-| `/components` | 元件從 Rust 建構（`Badge::new(..).render()`）與從樣板呼叫（`cg_badge(..)`） |
-| `/runtime` | 片段渲染（自動載入、點擊重畫、toast）、Stateful 計數器、Stateless 打招呼 |
-| `/` | Laravel 預設的 Inertia + React 歡迎頁，跟 cg-component 無關，不需要可以拿掉 |
+| `/components` | 元件從 Rust 建構（`Badge::new(..).render()`）與從樣板呼叫（`cg_badge(..)`）；兩個表單（Rust builder 與樣板各一）示範驗證失敗後欄位自動顯示錯誤、填回舊值 |
+| `/runtime` | 片段渲染（自動載入、點擊重畫、toast）、Stateful 計數器、Stateless 打招呼、FileDrop 分塊上傳 |
+| `/` | 歡迎頁（`resources/views/welcome.html`），不需要可以換掉 |
 
-`/runtime` 的 Linker 需要登入。`APP_DEBUG=true` 時頁面上有「用示範帳號登入」，會建立 `demo@cg-component.test` 並登入（`src/http/handlers/runtime_demo.rs`）。
+`/runtime` 的 Linker 與 FileDrop 需要登入。`APP_DEBUG=true` 時頁面上有「用示範帳號登入」，會建立 `demo@cg-component.test` 並登入（`src/http/handlers/runtime_demo.rs`）。
 
 邊讀教學邊開著它，用 DevTools 看 Network 與 console：
 
@@ -64,7 +64,8 @@ laravel dev
 
 | 位置 | 用途 |
 | --- | --- |
-| `crates/cg-component/` | 元件 crate：`Badge`、`Button`、`Icon`、樣板函式 |
+| `crates/cg-component/` | 元件 crate：65 個元件、`Schema`／`Page`／`Cluster`、FileDrop、樣板函式、`CgServiceProvider`、套件指令 |
+| `crates/cg-component/database/migrations/` | 套件自帶的 migration（FileDrop 的 `file` 資料表），`laravel migrate` 會一起跑 |
 | `crates/cg-component/src/runtime/` | 片段渲染與 Linker 的伺服器端（端點、render token、Linker 元件、動作表） |
 | `crates/cg-component/tests/php_parity.rs` | 與 PHP snapshot 比對 HTML 結構 |
 | `crates/cg-component/tests/fixtures/php/` | 從 PHP 專案複製來的 snapshot |
@@ -72,13 +73,15 @@ laravel dev
 | `resources/css/site.css` | 伺服器端渲染頁面的 Tailwind 入口（載入 cg-component.css） |
 | `resources/js/cg/` | 從 PHP 同步的 JavaScript runtime，**不要手改** |
 | `resources/js/cg-lang.json` | runtime 用到的翻譯，**不要手改** |
+| `resources/js/filedrop/`、`resources/css/filedrop.css` | 從 PHP 同步的 FileDrop 前端，**不要手改** |
 | `resources/js/site.js` | 伺服器端渲染頁面的 JS 入口，呼叫 runtime 的 `boot()` |
 | `resources/views/layouts/site.html` | 伺服器端渲染頁面的版型（`cg_html_attrs()`、`cg_head()`） |
 | `src/cg/` | 本專案的片段與 Linker 元件，在 `register()` 註冊 |
-| `src/app.rs` | 註冊樣板函式、呼叫 `cg::register()`、web 中介層加上 `share_head` |
-| `src/routes/web.rs` | `cg_component::runtime::routes::<User>(route)` 註冊端點 |
+| `src/app.rs` | 加入 `CgServiceProvider`（樣板函式、`share_head`／`share_form_state` 中介層、套件指令、migration）、呼叫 `cg::register()` |
+| `src/routes/web.rs` | `cg_component::runtime::routes::<User>(route)` 註冊片段渲染、Linker 與 FileDrop 的端點 |
 | `scripts/sync-php-assets.py` | 從 PHP 專案同步 CSS、JS、翻譯與 snapshot |
 | `tests/runtime.rs` | 走 HTTP 檢查片段渲染與 Linker 的協定 |
+| `tests/file_drop.rs` | 走 HTTP 檢查 FileDrop 的分塊上傳端點 |
 
 ## 測試與檢查
 
