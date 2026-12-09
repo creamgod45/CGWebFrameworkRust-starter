@@ -119,7 +119,7 @@ pub use dropdown_menu::DropdownMenu;
 pub use field::FieldBase;
 pub use field_set::FieldSet;
 pub use file::File;
-pub use file_drop::FileDrop;
+pub use file_drop::{FileDrop, FileLibrary};
 pub use file_upload::FileUpload;
 pub use footer::Footer;
 pub use form_state::share_form_state;

@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use tokio::io::AsyncWriteExt;
 use tokio_util::io::ReaderStream;
 
-use super::model::{StoredFile, file_type};
+use super::model::{StoredFile, file_type, owner_id};
 use super::{config, token};
 
 const TARGET_DIR: &str = "filedrop/files";
@@ -44,14 +44,6 @@ fn temp_path(upload_id: &str) -> PathBuf {
 
 fn failed(what: &str) -> impl FnOnce(std::io::Error) -> laravel::Error + '_ {
     move |error| laravel::Error::msg(format!("{what}: {error}"))
-}
-
-/// The owner's id as stored in `file.user_id`.
-fn owner_id<U: Authenticatable>(user: &U) -> laravel::Result<i64> {
-    let id = serde_json::to_value(user.auth_id()).ok();
-    id.as_ref()
-        .and_then(|id| id.as_i64().or_else(|| id.as_str()?.parse().ok()))
-        .ok_or_else(|| laravel::Error::msg("FileDrop 需要整數的使用者 id"))
 }
 
 #[laravel::input]

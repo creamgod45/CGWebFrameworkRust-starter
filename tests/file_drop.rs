@@ -210,3 +210,58 @@ async fn status_reports_the_capacity(app: Application) {
         .assert_json_path("busy", false)
         .assert_json_path("capacity", 8);
 }
+
+async fn stored(owner: &User, name: &str) -> laravel::Result<cg_component::file_drop::StoredFile> {
+    create!(cg_component::file_drop::StoredFile {
+        r#type: "document",
+        disk: "public",
+        path: format!("filedrop/files/{name}"),
+        filename: name,
+        extension: "pdf",
+        store_name: name,
+        original_name: name,
+        size: "1",
+        mime_type: "application/pdf",
+        user_id: owner.id,
+    })
+    .await
+}
+
+#[laravel::test]
+async fn the_files_page_shows_only_the_users_own_files(app: Application) -> laravel::Result<()> {
+    let owner = user("taylor@laravel.com").await?;
+    let stranger = user("abigail@laravel.com").await?;
+    stored(&owner, "mine.pdf").await?;
+    stored(&stranger, "theirs.pdf").await?;
+
+    app.get("/files")
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see_html("data-filedrop")
+        .assert_see("mine.pdf")
+        .assert_dont_see("theirs.pdf");
+    Ok(())
+}
+
+#[laravel::test]
+async fn guests_have_no_files_page(app: Application) {
+    app.get("/files").await.assert_status(401);
+}
+
+#[laravel::test]
+async fn submitted_ids_load_only_the_users_own_files(_app: Application) -> laravel::Result<()> {
+    let owner = user("taylor@laravel.com").await?;
+    let stranger = user("abigail@laravel.com").await?;
+    let mine = stored(&owner, "mine.pdf").await?;
+    let theirs = stored(&stranger, "theirs.pdf").await?;
+
+    let files = cg_component::file_drop::StoredFile::owned(&[mine.id, theirs.id, 9999], &owner).await?;
+    assert_eq!(files.iter().map(|file| file.id).collect::<Vec<_>>(), [mine.id]);
+    assert!(
+        cg_component::file_drop::StoredFile::owned(&[], &owner)
+            .await?
+            .is_empty()
+    );
+    Ok(())
+}

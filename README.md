@@ -141,6 +141,8 @@ Schema::form().action("/posts").csrf(Some(&token)).push((
 - 上傳端點 `/file-drop/*` 由 `cg_component::runtime::routes::<User>` 一起註冊，需要登入。
 - 完成的檔案存進 `FILEDROP_DISK`（預設 `public`），並記在 `file` 資料表（`StoredFile`）。第一次使用前要先跑 `laravel migrate`。
 - `filedrop:prune` 會每小時清掉中斷上傳留下的暫存檔。
+- 使用者管理自己檔案的頁面：`laravel make:file-drop Files` 產生 handler 與樣板（starter 的 `/files` 就是這樣產生的），或在任何 `Schema` 放 `FileLibrary::for_user(&user).await?`。
+- 表單送來的檔案 id 用 `StoredFile::owned(&ids, &user)` 載入，只會拿到使用者自己的檔案。
 
 ## 片段渲染與 Linker
 

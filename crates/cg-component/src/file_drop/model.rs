@@ -1,5 +1,6 @@
 //! PHP `App\Models\File`: a file FileDrop finished uploading (`file` table).
 
+use laravel::auth::Authenticatable;
 use laravel::model::model;
 use laravel::time::Timestamp;
 use serde_json::{Value, json};
@@ -22,6 +23,37 @@ pub struct StoredFile {
 }
 
 impl StoredFile {
+    /// The user's files, newest first.
+    ///
+    /// # Errors
+    ///
+    /// When the query fails, or the user's id isn't an integer.
+    pub async fn owned_by<U: Authenticatable>(user: &U) -> laravel::Result<Vec<Self>> {
+        Self::query()
+            .filter(Self::user_id.eq(owner_id(user)?))
+            .order_by(Self::id.desc())
+            .get()
+            .await
+    }
+
+    /// The files with these ids that belong to the user, for ids a form submitted: ids of other
+    /// users' files, or of files that don't exist, are left out.
+    ///
+    /// # Errors
+    ///
+    /// When the query fails, or the user's id isn't an integer.
+    pub async fn owned<U: Authenticatable>(ids: &[i64], user: &U) -> laravel::Result<Vec<Self>> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        Self::query()
+            .filter(Self::user_id.eq(owner_id(user)?))
+            .filter(Self::id.is_in(ids.iter().copied()))
+            .order_by(Self::id.asc())
+            .get()
+            .await
+    }
+
     /// The name users see: the display name, else the stored file name.
     #[must_use]
     pub fn name(&self) -> &str {
@@ -50,6 +82,14 @@ impl StoredFile {
             "url": self.url(),
         })
     }
+}
+
+/// The owner's id as stored in `file.user_id`.
+pub(super) fn owner_id<U: Authenticatable>(user: &U) -> laravel::Result<i64> {
+    let id = serde_json::to_value(user.auth_id()).ok();
+    id.as_ref()
+        .and_then(|id| id.as_i64().or_else(|| id.as_str()?.parse().ok()))
+        .ok_or_else(|| laravel::Error::msg("FileDrop 需要整數的使用者 id"))
 }
 
 /// The `file.type` enum from a MIME type.

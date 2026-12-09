@@ -4,6 +4,7 @@ mod component_lint;
 mod component_list;
 mod linker_list;
 mod make_component;
+mod make_file_drop;
 mod make_linker;
 mod make_linker_action;
 pub(crate) mod writer;

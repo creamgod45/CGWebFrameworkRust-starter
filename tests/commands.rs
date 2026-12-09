@@ -214,3 +214,21 @@ async fn make_component_scaffolds_builder_and_registers_catalog() {
     assert!(catalog.contains("id: \"metric-card\""));
     assert!(catalog.contains("category: ComponentCategory::Data"));
 }
+
+#[laravel::test]
+async fn make_file_drop_plans_a_files_page(app: Application) {
+    app.command("make:file-drop Documents --dry-run")
+        .await
+        .assert_successful()
+        .assert_output_contains("src/http/handlers/documents.rs")
+        .assert_output_contains("resources/views/documents.html")
+        .assert_output_contains("pub mod documents;");
+    assert!(!std::path::Path::new("src/http/handlers/documents.rs").exists());
+}
+
+#[laravel::test]
+async fn make_file_drop_rejects_a_title_that_breaks_the_code(app: Application) {
+    app.command(r#"make:file-drop Documents --title "a{b" --dry-run"#)
+        .await
+        .assert_failed();
+}

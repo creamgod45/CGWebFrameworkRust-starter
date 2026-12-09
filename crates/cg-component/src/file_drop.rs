@@ -13,6 +13,7 @@
 //! [`StoredFile`] and its id is submitted with the form.
 
 mod endpoints;
+mod library;
 mod model;
 mod prune;
 mod token;
@@ -27,6 +28,7 @@ use serde_json::{Map, Value, json};
 use crate::Component;
 use crate::html::escape;
 
+pub use library::FileLibrary;
 pub use model::StoredFile;
 pub use prune::{PruneReport, prune_stale_uploads};
 
