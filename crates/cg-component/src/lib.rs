@@ -70,6 +70,7 @@ mod radio_button;
 mod rating;
 mod rich_text_editor;
 pub mod runtime;
+pub mod view_cache;
 mod search_input;
 mod segmented_control;
 mod select;
