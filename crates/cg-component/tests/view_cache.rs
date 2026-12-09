@@ -48,7 +48,7 @@ fn view_cache_compiles_literal_calls_and_view_clear_removes_them() {
     .unwrap();
     std::fs::write(
         directory.join("views/partials/actions.html"),
-        r#"{{- cg_button("Save", attrs={"data-x": {"y": 1}}) -}} {{ cg_text_input("name", label="Name") }}"#,
+        r#"{{- cg_button("Save", attrs={"class": "w-full", "data-x": "a}}b"}) -}} {{ cg_text_input("name", label="Name") }}"#,
     )
     .unwrap();
     let file = view_cache::path(&directory);
@@ -57,8 +57,11 @@ fn view_cache_compiles_literal_calls_and_view_clear_removes_them() {
 
     assert_eq!((report.templates, report.calls, report.cached), (2, 4, 2));
     let compiled = std::fs::read_to_string(&file).unwrap();
-    assert!(compiled.contains("Static") && compiled.contains("Save"));
-    assert!(!compiled.contains("Name"), "fields read old input, so they're never compiled");
+    assert!(compiled.contains("Static") && compiled.contains("Save"), "{compiled}");
+    assert!(
+        !compiled.contains("Name"),
+        "fields read old input, so they're never compiled"
+    );
 
     assert!(view_cache::clear(&file).unwrap());
     assert!(!file.exists());

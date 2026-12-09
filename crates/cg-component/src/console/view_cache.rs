@@ -1,7 +1,7 @@
 use laravel::console::{Console, command};
 
 use super::{base_path, relative_display};
-use crate::view_cache::{self, ViewCacheConfig};
+use crate::view_cache::{self as cache, ViewCacheConfig};
 
 /// Compile the CG component calls of all views into the component view cache.
 #[command("view:cache")]
@@ -11,8 +11,12 @@ pub async fn view_cache(console: &mut Console) -> laravel::Result<u8> {
         return Ok(0);
     }
     let base = base_path();
-    let file = view_cache::path(&base);
-    let report = view_cache::compile(&laravel::config().app.resource_path("views"), &file, crate::jinja::add_functions)?;
+    let file = cache::path(&base);
+    let report = cache::compile(
+        &laravel::config().app.resource_path("views"),
+        &file,
+        crate::jinja::add_functions,
+    )?;
 
     console.table(
         ["Templates", "Component calls", "Cached markups"],
@@ -30,8 +34,8 @@ pub async fn view_cache(console: &mut Console) -> laravel::Result<u8> {
 #[command("view:clear")]
 pub async fn view_clear(console: &mut Console) -> laravel::Result<u8> {
     let base = base_path();
-    let file = view_cache::path(&base);
-    if view_cache::clear(&file)? {
+    let file = cache::path(&base);
+    if cache::clear(&file)? {
         console.success(format!("元件快取已清除：{}", relative_display(&base, &file)));
     } else {
         console.info("沒有已編譯的元件快取。");

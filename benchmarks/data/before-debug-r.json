@@ -1,0 +1,457 @@
+{
+    "label": "before-debug-r",
+    "base": "http://localhost:8000",
+    "runs": 10,
+    "burst": 20,
+    "recordedAt": "2026-12-09T13:01:35.291Z",
+    "results": {
+        "/": [
+            {
+                "run": 1,
+                "status": 200,
+                "ttfb": 5.199999999953434,
+                "document": 6.7999999998137355,
+                "domContentLoaded": 36.5999999998603,
+                "load": 36.699999999953434,
+                "fcp": 36,
+                "bytes": 1879,
+                "server": 5.720761099999993
+            },
+            {
+                "run": 2,
+                "status": 200,
+                "ttfb": 4.099999999860302,
+                "document": 5.800000000046566,
+                "domContentLoaded": 38.9000000001397,
+                "load": 39,
+                "fcp": 40,
+                "bytes": 1879,
+                "server": 5.014684699999987
+            },
+            {
+                "run": 3,
+                "status": 200,
+                "ttfb": 3.3999999999068677,
+                "document": 5.399999999906868,
+                "domContentLoaded": 36.699999999953434,
+                "load": 36.800000000046566,
+                "fcp": 36,
+                "bytes": 1879,
+                "server": 5.013803300000018
+            },
+            {
+                "run": 4,
+                "status": 200,
+                "ttfb": 3.300000000046566,
+                "document": 6.699999999953434,
+                "domContentLoaded": 39.39999999990687,
+                "load": 39.5,
+                "fcp": null,
+                "bytes": 1879,
+                "server": 5.215850850000004
+            },
+            {
+                "run": 5,
+                "status": 200,
+                "ttfb": 3.5,
+                "document": 5,
+                "domContentLoaded": 37.699999999953434,
+                "load": 37.699999999953434,
+                "fcp": null,
+                "bytes": 1879,
+                "server": 5.19199514999998
+            },
+            {
+                "run": 6,
+                "status": 200,
+                "ttfb": 4.400000000139698,
+                "document": 8,
+                "domContentLoaded": 42.699999999953434,
+                "load": 42.699999999953434,
+                "fcp": 40,
+                "bytes": 1879,
+                "server": 5.556452350000006
+            },
+            {
+                "run": 7,
+                "status": 200,
+                "ttfb": 3.1000000000931323,
+                "document": 4.599999999860302,
+                "domContentLoaded": 34.0999999998603,
+                "load": 34.0999999998603,
+                "fcp": null,
+                "bytes": 1879,
+                "server": 5.147929300000032
+            },
+            {
+                "run": 8,
+                "status": 200,
+                "ttfb": 3,
+                "document": 4.5,
+                "domContentLoaded": 34.60000000009313,
+                "load": 34.699999999953434,
+                "fcp": null,
+                "bytes": 1879,
+                "server": 4.596782849999977
+            },
+            {
+                "run": 9,
+                "status": 200,
+                "ttfb": 3.3999999999068677,
+                "document": 5.199999999953434,
+                "domContentLoaded": 35.699999999953434,
+                "load": 35.800000000046566,
+                "fcp": null,
+                "bytes": 1879,
+                "server": 5.102168750000078
+            },
+            {
+                "run": 10,
+                "status": 200,
+                "ttfb": 3.199999999953434,
+                "document": 4.900000000139698,
+                "domContentLoaded": 26.300000000046566,
+                "load": 38,
+                "fcp": 40,
+                "bytes": 1879,
+                "server": 5.493495599999937
+            }
+        ],
+        "/components": [
+            {
+                "run": 1,
+                "status": 200,
+                "ttfb": 3.8999999999068677,
+                "document": 5.600000000093132,
+                "domContentLoaded": 64,
+                "load": 64.20000000018626,
+                "fcp": null,
+                "bytes": 6615,
+                "server": 5.489269200000012
+            },
+            {
+                "run": 2,
+                "status": 200,
+                "ttfb": 4.699999999953434,
+                "document": 6.699999999953434,
+                "domContentLoaded": 64.89999999990687,
+                "load": 65,
+                "fcp": null,
+                "bytes": 6615,
+                "server": 5.693258750000018
+            },
+            {
+                "run": 3,
+                "status": 200,
+                "ttfb": 4.199999999953434,
+                "document": 6,
+                "domContentLoaded": 63.60000000009313,
+                "load": 63.60000000009313,
+                "fcp": null,
+                "bytes": 6615,
+                "server": 5.556378050000012
+            },
+            {
+                "run": 4,
+                "status": 200,
+                "ttfb": 4.600000000093132,
+                "document": 6.399999999906868,
+                "domContentLoaded": 43.300000000046566,
+                "load": 72.10000000009313,
+                "fcp": null,
+                "bytes": 6615,
+                "server": 5.3794621000000005
+            },
+            {
+                "run": 5,
+                "status": 200,
+                "ttfb": 3.8999999999068677,
+                "document": 6.399999999906868,
+                "domContentLoaded": 70.80000000004657,
+                "load": 70.89999999990687,
+                "fcp": null,
+                "bytes": 6615,
+                "server": 5.5278458500000855
+            },
+            {
+                "run": 6,
+                "status": 200,
+                "ttfb": 3.3999999999068677,
+                "document": 5.100000000093132,
+                "domContentLoaded": 70.5,
+                "load": 70.5,
+                "fcp": 68,
+                "bytes": 6615,
+                "server": 5.795219149999957
+            },
+            {
+                "run": 7,
+                "status": 200,
+                "ttfb": 3.8999999999068677,
+                "document": 6.100000000093132,
+                "domContentLoaded": 61.300000000046566,
+                "load": 61.300000000046566,
+                "fcp": 64,
+                "bytes": 6615,
+                "server": 5.703956100000051
+            },
+            {
+                "run": 8,
+                "status": 200,
+                "ttfb": 3.6000000000931323,
+                "document": 5.199999999953434,
+                "domContentLoaded": 58.0999999998603,
+                "load": 58.0999999998603,
+                "fcp": 60,
+                "bytes": 6615,
+                "server": 6.130317050000076
+            },
+            {
+                "run": 9,
+                "status": 200,
+                "ttfb": 3.5999999998603016,
+                "document": 5.300000000046566,
+                "domContentLoaded": 63.60000000009313,
+                "load": 63.60000000009313,
+                "fcp": 64,
+                "bytes": 6615,
+                "server": 6.438543799999979
+            },
+            {
+                "run": 10,
+                "status": 200,
+                "ttfb": 4.699999999953434,
+                "document": 7,
+                "domContentLoaded": 67.89999999990687,
+                "load": 68,
+                "fcp": null,
+                "bytes": 6615,
+                "server": 5.95425739999996
+            }
+        ],
+        "/runtime": [
+            {
+                "run": 1,
+                "status": 200,
+                "ttfb": 6.600000000093132,
+                "document": 8.199999999953434,
+                "domContentLoaded": 86.19999999995343,
+                "load": 86.89999999990687,
+                "fcp": 76,
+                "bytes": 12840,
+                "server": 6.909663900000123
+            },
+            {
+                "run": 2,
+                "status": 200,
+                "ttfb": 4.800000000046566,
+                "document": 6.199999999953434,
+                "domContentLoaded": 97.30000000004657,
+                "load": 98.10000000009313,
+                "fcp": null,
+                "bytes": 12840,
+                "server": 6.882247750000033
+            },
+            {
+                "run": 3,
+                "status": 200,
+                "ttfb": 5.099999999860302,
+                "document": 7.300000000046566,
+                "domContentLoaded": 81.9000000001397,
+                "load": 82.60000000009313,
+                "fcp": 72,
+                "bytes": 12840,
+                "server": 6.730949099999998
+            },
+            {
+                "run": 4,
+                "status": 200,
+                "ttfb": 6.199999999953434,
+                "document": 8.799999999813735,
+                "domContentLoaded": 94.69999999995343,
+                "load": 95.5,
+                "fcp": 96,
+                "bytes": 12840,
+                "server": 6.043164949999891
+            },
+            {
+                "run": 5,
+                "status": 200,
+                "ttfb": 4.300000000046566,
+                "document": 5.900000000139698,
+                "domContentLoaded": 31,
+                "load": 73.60000000009313,
+                "fcp": null,
+                "bytes": 12840,
+                "server": 7.058358350000072
+            },
+            {
+                "run": 6,
+                "status": 200,
+                "ttfb": 10.699999999953434,
+                "document": 12.699999999953434,
+                "domContentLoaded": 92.5,
+                "load": 93.19999999995343,
+                "fcp": null,
+                "bytes": 12840,
+                "server": 5.957050200000094
+            },
+            {
+                "run": 7,
+                "status": 200,
+                "ttfb": 4.5,
+                "document": 7.699999999953434,
+                "domContentLoaded": 50.199999999953434,
+                "load": 99,
+                "fcp": null,
+                "bytes": 12840,
+                "server": 5.270229849999941
+            },
+            {
+                "run": 8,
+                "status": 200,
+                "ttfb": 4.899999999906868,
+                "document": 6.600000000093132,
+                "domContentLoaded": 70.5,
+                "load": 71.19999999995343,
+                "fcp": 64,
+                "bytes": 12840,
+                "server": 5.648261299999876
+            },
+            {
+                "run": 9,
+                "status": 200,
+                "ttfb": 4.399999999906868,
+                "document": 6.399999999906868,
+                "domContentLoaded": 67.5,
+                "load": 68,
+                "fcp": 60,
+                "bytes": 12840,
+                "server": 5.13724640000014
+            },
+            {
+                "run": 10,
+                "status": 200,
+                "ttfb": 4.100000000093132,
+                "document": 6.099999999860302,
+                "domContentLoaded": 77.5,
+                "load": 78.19999999995343,
+                "fcp": 68,
+                "bytes": 12840,
+                "server": 6.60339874999986
+            }
+        ],
+        "/files": [
+            {
+                "run": 1,
+                "status": 200,
+                "ttfb": 4.399999999906868,
+                "document": 6.7000000001862645,
+                "domContentLoaded": 52.10000000009313,
+                "load": 52.5,
+                "fcp": null,
+                "bytes": 4750,
+                "server": 5.165293649999694
+            },
+            {
+                "run": 2,
+                "status": 200,
+                "ttfb": 3.5,
+                "document": 5.7000000001862645,
+                "domContentLoaded": 49.200000000186265,
+                "load": 49.5,
+                "fcp": null,
+                "bytes": 4750,
+                "server": 5.106600099999923
+            },
+            {
+                "run": 3,
+                "status": 200,
+                "ttfb": 3.9000000001396984,
+                "document": 5.900000000139698,
+                "domContentLoaded": 56.5,
+                "load": 56.9000000001397,
+                "fcp": 52,
+                "bytes": 4750,
+                "server": 5.975510099999974
+            },
+            {
+                "run": 4,
+                "status": 200,
+                "ttfb": 5.199999999953434,
+                "document": 7.5,
+                "domContentLoaded": 52.10000000009313,
+                "load": 52.39999999990687,
+                "fcp": 52,
+                "bytes": 4750,
+                "server": 4.702095350000218
+            },
+            {
+                "run": 5,
+                "status": 200,
+                "ttfb": 4.400000000139698,
+                "document": 6.5,
+                "domContentLoaded": 50.89999999990687,
+                "load": 51.300000000046566,
+                "fcp": null,
+                "bytes": 4750,
+                "server": 4.872625999999945
+            },
+            {
+                "run": 6,
+                "status": 200,
+                "ttfb": 3.9000000001396984,
+                "document": 5.300000000046566,
+                "domContentLoaded": 45.4000000001397,
+                "load": 45.700000000186265,
+                "fcp": null,
+                "bytes": 4750,
+                "server": 4.4977479499997575
+            },
+            {
+                "run": 7,
+                "status": 200,
+                "ttfb": 3.5,
+                "document": 5.400000000139698,
+                "domContentLoaded": 52.699999999953434,
+                "load": 52.9000000001397,
+                "fcp": null,
+                "bytes": 4750,
+                "server": 5.718384750000405
+            },
+            {
+                "run": 8,
+                "status": 200,
+                "ttfb": 4.2999999998137355,
+                "document": 6.2000000001862645,
+                "domContentLoaded": 52.10000000009313,
+                "load": 52.4000000001397,
+                "fcp": null,
+                "bytes": 4750,
+                "server": 5.503455349999877
+            },
+            {
+                "run": 9,
+                "status": 200,
+                "ttfb": 4,
+                "document": 5.699999999953434,
+                "domContentLoaded": 47.39999999990687,
+                "load": 47.799999999813735,
+                "fcp": 44,
+                "bytes": 4750,
+                "server": 6.050968550000016
+            },
+            {
+                "run": 10,
+                "status": 200,
+                "ttfb": 3,
+                "document": 4.800000000046566,
+                "domContentLoaded": 25.300000000046566,
+                "load": 43.699999999953434,
+                "fcp": null,
+                "bytes": 4750,
+                "server": 5.036604950000128
+            }
+        ]
+    }
+}

@@ -70,7 +70,6 @@ mod radio_button;
 mod rating;
 mod rich_text_editor;
 pub mod runtime;
-pub mod view_cache;
 mod search_input;
 mod segmented_control;
 mod select;
@@ -92,6 +91,7 @@ mod toggle;
 mod tooltip;
 mod tree_view;
 mod video;
+pub mod view_cache;
 mod visually_hidden;
 // make:component:mod
 

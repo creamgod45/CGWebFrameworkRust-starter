@@ -15,6 +15,7 @@
 //!
 //! `CG_VIEW_CACHE=false` turns the cache off.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -28,8 +29,9 @@ use laravel::view::minijinja::value::{Rest, ValueKind};
 use laravel::view::minijinja::{Environment, Error, State, UndefinedBehavior, Value};
 use serde::{Deserialize, Serialize};
 
-/// Calls cached while the application runs, on top of the compiled ones; past this, new calls
-/// render without being kept, so pages built from changing data can't grow the cache forever.
+/// Calls cached while the application runs, on top of the compiled ones. Reaching it starts the
+/// learned calls over, so pages built from changing data can't grow the cache forever nor crowd
+/// out the calls every page repeats, which come back on their next render.
 const LEARNED_LIMIT: usize = 4096;
 const CHECK_EVERY_MS: u64 = 1000;
 
@@ -58,6 +60,12 @@ struct CacheFile {
 static STORE: LazyLock<RwLock<Store>> = LazyLock::new(RwLock::default);
 static STARTED: LazyLock<Instant> = LazyLock::new(Instant::now);
 static LAST_CHECK: AtomicU64 = AtomicU64::new(0);
+
+thread_local! {
+    /// While [`compile`] runs on this thread, the calls it renders, kept apart from the calls
+    /// other threads of the process cache meanwhile.
+    static COMPILING: RefCell<Option<HashMap<String, String>>> = const { RefCell::new(None) };
+}
 
 /// What [`compile`] found in the views.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -94,13 +102,24 @@ where
         attach(path(&laravel::config().app.base_path));
     }
     let inner = Value::from_function(function);
-    environment.add_function(name, move |state: &State, args: Rest<Value>| call(name, &inner, state, &args));
+    environment.add_function(name, move |state: &State, args: Rest<Value>| {
+        call(name, &inner, state, &args)
+    });
 }
 
 fn call(name: &str, inner: &Value, state: &State, args: &[Value]) -> Result<Value, Error> {
     let Some(key) = key(name, args) else {
         return inner.call(state, args);
     };
+    if COMPILING.with_borrow(Option::is_some) {
+        let rendered = inner.call(state, args)?;
+        if rendered.is_safe()
+            && let Some(markup) = rendered.as_str()
+        {
+            COMPILING.with_borrow_mut(|entries| entries.as_mut().map(|entries| entries.insert(key, markup.to_owned())));
+        }
+        return Ok(rendered);
+    }
     refresh();
     if let Some(markup) = lookup(&key) {
         return Ok(Value::from_safe_string(markup));
@@ -110,9 +129,10 @@ fn call(name: &str, inner: &Value, state: &State, args: &[Value]) -> Result<Valu
         && let Some(markup) = rendered.as_str()
     {
         let mut store = STORE.write().unwrap_or_else(PoisonError::into_inner);
-        if store.learned.len() < LEARNED_LIMIT {
-            store.learned.insert(key, markup.to_owned());
+        if store.learned.len() >= LEARNED_LIMIT {
+            store.learned.clear();
         }
+        store.learned.insert(key, markup.to_owned());
     }
     Ok(rendered)
 }
@@ -123,7 +143,8 @@ fn lookup(key: &str) -> Option<String> {
 }
 
 /// The function name and arguments as one string, `None` when an argument isn't plain data (a
-/// callable, an iterator, a custom object) whose markup the cache can't vouch for.
+/// callable, an iterator, a custom object) whose markup the cache can't vouch for, or a variable
+/// the template wasn't given.
 fn key(name: &str, args: &[Value]) -> Option<String> {
     let mut key = String::from(name);
     for arg in args {
@@ -136,7 +157,6 @@ fn key(name: &str, args: &[Value]) -> Option<String> {
 
 fn write_value(out: &mut String, value: &Value) -> Option<()> {
     match value.kind() {
-        ValueKind::Undefined => out.push('u'),
         ValueKind::None => out.push('n'),
         ValueKind::Bool => out.push(if value.is_true() { 't' } else { 'f' }),
         ValueKind::Number => {
@@ -266,28 +286,35 @@ pub fn compile(
     let mut environment = Environment::new();
     environment.set_undefined_behavior(UndefinedBehavior::Strict);
     configure(&mut environment);
-    // Compile from scratch, without the old file, so calls removed from the views don't stay.
-    *STORE.write().unwrap_or_else(PoisonError::into_inner) = Store::default();
+    let sources = templates(views)?
+        .iter()
+        .map(std::fs::read_to_string)
+        .collect::<std::io::Result<Vec<_>>>()?;
 
+    // Compile from scratch, without the old file, so calls removed from the views don't stay.
+    COMPILING.set(Some(HashMap::new()));
     let mut report = CompileReport::default();
-    for template in templates(views)? {
+    for source in &sources {
         report.templates += 1;
-        let source = std::fs::read_to_string(&template)?;
-        for expression in component_calls(&source) {
+        for expression in component_calls(source) {
             report.calls += 1;
-            // A call reading a variable fails under `Strict` and is left to the running application.
+            // A call reading a variable fails (`Strict`) or isn't cached (undefined argument), and is left
+            // to the running application.
             let _ = environment
                 .compile_expression(expression)
                 .and_then(|compiled| compiled.eval(()));
         }
     }
 
-    let entries = std::mem::take(&mut STORE.write().unwrap_or_else(PoisonError::into_inner).learned);
+    let entries = COMPILING.take().unwrap_or_default();
     report.cached = entries.len();
     if let Some(directory) = file.parent() {
         std::fs::create_dir_all(directory)?;
     }
-    let cache = CacheFile { build: build(), entries };
+    let cache = CacheFile {
+        build: build(),
+        entries,
+    };
     std::fs::write(file, serde_json::to_string(&cache)?)?;
     Ok(report)
 }

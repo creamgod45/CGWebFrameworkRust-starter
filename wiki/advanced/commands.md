@@ -42,6 +42,17 @@ laravel dev
 | `make:component MetricCard` | 產生元件骨架並登記到目錄。`--type=component\|field\|action` |
 | `make:file-drop Files` | 產生「我的檔案」頁：handler、樣板，並在 `src/http/handlers/mod.rs` 註冊。`--title`、`--dry-run` |
 | `filedrop:prune` | 清掉 FileDrop 中斷上傳留下的暫存檔（每小時自動排程）。`--minutes=60` |
+| `view:cache` | 把 `resources/views` 裡參數全是字面值的 `cg_*` 呼叫預先渲染到 `storage/framework/views/cg-components.json`（類似 `php artisan view:cache`）|
+| `view:clear` | 刪除編譯好的元件快取；執行中的 server 一秒內會跟著清空 |
+
+### 元件 view 快取
+
+只看參數就能決定輸出的 `cg_*` 樣板函式，會依「函式名稱＋參數」重用已渲染的 HTML，類似 Blade 的編譯快取。表單欄位（讀上一次的輸入與錯誤）、Tooltip／Popover／Toast（隨機 id）、`cg_head`、`cg_html_attrs`、`cg_render_object`、`cg_file_drop` 每次都重新渲染。
+
+- 部署時跑 `view:cache`，第一個請求就能直接拿到預先渲染的 HTML；執行中遇到的其他呼叫也會被快取（上限 4096 筆）。
+- `view:cache` 與 `view:clear` 是另一個行程；執行中的 server 每秒最多檢查一次快取檔，檔案換掉或刪掉就整個清空重載。
+- 快取檔記錄產生它的執行檔版本，重新編譯後舊檔不會被採用。
+- `CG_VIEW_CACHE=false` 關閉快取。
 
 ## 測試與檢查
 

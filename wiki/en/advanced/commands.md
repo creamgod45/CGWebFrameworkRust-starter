@@ -42,6 +42,17 @@ The package commands `CgServiceProvider` registers:
 | `make:component MetricCard` | Creates a component skeleton and adds it to the catalog. `--type=component\|field\|action` |
 | `make:file-drop Files` | Creates a "my files" page: a handler and a template, registered in `src/http/handlers/mod.rs`. `--title`, `--dry-run` |
 | `filedrop:prune` | Removes the temp files of interrupted FileDrop uploads (scheduled hourly). `--minutes=60` |
+| `view:cache` | Pre-renders every `cg_*` call in `resources/views` whose arguments are literals into `storage/framework/views/cg-components.json` (like `php artisan view:cache`) |
+| `view:clear` | Deletes the compiled component cache; running servers drop theirs within a second |
+
+### Component view cache
+
+`cg_*` template functions whose markup depends only on their arguments reuse the HTML rendered for the same function name and arguments, much like Blade's compiled views. Form fields (old input and errors), Tooltip/Popover/Toast (random ids), `cg_head`, `cg_html_attrs`, `cg_render_object` and `cg_file_drop` always render afresh.
+
+- Run `view:cache` on deploy so the first request already gets pre-rendered HTML; other calls met while running are cached too (up to 4096).
+- `view:cache` and `view:clear` run in another process; a running server checks the cache file at most once a second and drops everything once the file is replaced or deleted.
+- The file is stamped with the executable that wrote it, so a rebuilt application ignores an old one.
+- `CG_VIEW_CACHE=false` turns the cache off.
 
 ## Tests and checks
 
