@@ -22,6 +22,7 @@ With a bare MiniJinja `Environment` (in tests, say), use `cg_component::jinja::a
 | `cg_icon(name, …)` | `size`, `label`, `attrs` | [Icon](./icon) |
 | `cg_head()` | — | For the layout's `<head>`: CSRF, render token and endpoint meta tags |
 | `cg_html_attrs()` | — | For the layout's `<html>`: ` data-cg-endpoints="m-…"` |
+| `cg_render_object(name, allow)` | `allow`: a list of `render`, `state:read`, `state:write` | PHP `@renderObject`: ` data-render-blade-object="…" data-render-allow="…"` |
 
 `cg_head()` and `cg_html_attrs()` output the values the `share_head` middleware prepared for this request; without that middleware (for example non-GET or AJAX requests) they output an empty string.
 
@@ -105,7 +106,15 @@ A component's `.attribute(..)`, `.class(..)` and `.attributes(..)` all wrap this
 
 ## Runtime attributes in templates
 
-Call `runtime::render_object` and friends in the handler, turn the result into a string and pass it to the template:
+Write a render object (PHP's `@renderObject`) straight in the template:
+
+```html
+<section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>…</section>
+```
+
+`allow` can also be passed as the keyword `allow=[...]`. An unknown permission makes the template fail to render, with the same message as Rust's `Allow`.
+
+The other runtime attributes (`render_trigger`, `render_auto` and so on) have no template function. Call them in the handler, turn the result into a string and pass it to the template:
 
 ```rust
 view("page", data! {})

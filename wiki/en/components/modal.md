@@ -50,6 +50,39 @@ This is the actual output of the Rust example above (indented for reading; the r
 </div>
 ```
 
+## Opening, closing and hiding
+
+Open and closed are client state; clicking makes no request. The modal's name is the state key: writing `true` opens it, `false` closes it.
+
+The modal must sit inside a render object with `state:read`, or it won't open. Closing with Esc or the backdrop, or writing state from buttons on the page, also needs `state:write`:
+
+```html
+<section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>
+    {{ cg_button("New ticket", attrs={"data-state-set": "newTicket=true"}) }}
+    {{ cg_modal("newTicket", title="New ticket", body=form) }}
+</section>
+```
+
+On the Rust side the button helpers write the same attributes:
+
+```rust
+let modal = Modal::new("newTicket")
+    .title("New ticket")
+    .push_footer(Button::new("Cancel").closes_modal("newTicket"));
+let open = modal.open_button("New ticket");   // = Button::new(..).opens_modal("newTicket")
+```
+
+| To | Attribute | Rust |
+|---|---|---|
+| Open | `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
+| Close | `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
+| Flip any boolean | `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
+| Show when truthy | `data-state-show="advanced"` | `.attribute("data-state-show", "advanced")` |
+| Show when equal | `data-state-is="step=2"` | `.attribute("data-state-is", "step=2")` |
+| Ignore Esc and backdrop | `data-modal-static` | `.static_backdrop(true)` |
+
+When the server decides (for example closing after a successful submit), return `Action::state_set("tickets", "newTicket", false)` from the Linker method. The first argument is the render object's name.
+
 ## Methods
 
 | Method |

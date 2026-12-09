@@ -50,6 +50,39 @@ cg_modal(name, title=, description=, label=, variant=, body=, static_backdrop=, 
 </div>
 ```
 
+## 打開、關閉與隱藏
+
+開關是前端狀態，按下去不會發請求。Modal 的名稱就是狀態 key：寫入 `true` 打開，`false` 關閉。
+
+Modal 必須放在有 `state:read` 的 render object 裡，否則打不開。要讓 Esc、點遮罩關閉，或讓頁面上的按鈕寫入狀態，還要有 `state:write`：
+
+```html
+<section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>
+    {{ cg_button("開新工單", attrs={"data-state-set": "newTicket=true"}) }}
+    {{ cg_modal("newTicket", title="開新工單", body=form) }}
+</section>
+```
+
+Rust 端用按鈕的 helper 產生同樣的屬性：
+
+```rust
+let modal = Modal::new("newTicket")
+    .title("開新工單")
+    .push_footer(Button::new("取消").closes_modal("newTicket"));
+let open = modal.open_button("開新工單");   // = Button::new(..).opens_modal("newTicket")
+```
+
+| 要做的事 | 屬性 | Rust |
+|---|---|---|
+| 打開 | `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
+| 關閉 | `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
+| 切換任意布林 | `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
+| 真值才顯示 | `data-state-show="advanced"` | `.attribute("data-state-show", "advanced")` |
+| 值相符才顯示 | `data-state-is="step=2"` | `.attribute("data-state-is", "step=2")` |
+| 不讓 Esc／遮罩關閉 | `data-modal-static` | `.static_backdrop(true)` |
+
+由伺服器決定開關時（例如表單送出成功後關掉），在 Linker 方法回傳 `Action::state_set("tickets", "newTicket", false)`。第一個參數是 render object 的名稱。
+
 ## 可用方法
 
 | 方法 |

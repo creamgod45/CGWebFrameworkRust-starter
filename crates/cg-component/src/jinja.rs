@@ -34,6 +34,7 @@ pub fn add_functions(environment: &mut Environment<'static>) {
     // Runtime helpers
     environment.add_function("cg_head", head);
     environment.add_function("cg_html_attrs", html_attrs);
+    environment.add_function("cg_render_object", render_object);
 
     // Primitive
     environment.add_function("cg_badge", badge);
@@ -132,6 +133,40 @@ fn head(state: &State) -> Value {
 /// `<html{{ cg_html_attrs() }}>`: ` data-cg-endpoints="m-…"`.
 fn html_attrs(state: &State) -> Value {
     shared_markup(state, crate::runtime::HTML_ATTRIBUTE_VARIABLE)
+}
+
+/// `cg_render_object(name, allow=["render", "state:read", "state:write"])`, PHP `@renderObject(name, [...])`.
+///
+/// `allow` may also be given positionally, as in PHP.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "MiniJinja passes keyword arguments by value"
+)]
+fn render_object(name: &str, allow: Option<Value>, kwargs: Kwargs) -> Result<Value, Error> {
+    let keyword = kwargs.get::<Option<Value>>("allow")?;
+    kwargs.assert_all_used()?;
+    let invalid = |message: String| Error::new(ErrorKind::InvalidOperation, message);
+    if allow.is_some() && keyword.is_some() {
+        return Err(invalid("cg_render_object 的 allow 只能給一次".to_owned()));
+    }
+    if name.trim().is_empty() {
+        return Err(invalid("cg_render_object 需要名稱".to_owned()));
+    }
+    let mut permissions = Vec::new();
+    if let Some(list) = allow.or(keyword).filter(|v| !v.is_none() && !v.is_undefined()) {
+        let items = list
+            .try_iter()
+            .map_err(|_| invalid("cg_render_object 的 allow 要是清單".to_owned()))?;
+        for item in items {
+            let text = item
+                .as_str()
+                .ok_or_else(|| invalid(format!("cg_render_object 的 allow 只收字串 [{item}]")))?;
+            permissions.push(text.parse::<crate::runtime::Allow>().map_err(invalid)?);
+        }
+    }
+    Ok(Value::from_safe_string(
+        crate::runtime::render_object(name, &permissions).render(&[]),
+    ))
 }
 
 fn shared_markup(state: &State, name: &str) -> Value {

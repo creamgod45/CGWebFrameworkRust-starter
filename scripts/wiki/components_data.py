@@ -458,12 +458,90 @@ add("video", "Video", "content", "影片播放器，可附字幕軌。", "A vide
 add("drawer", "Drawer", "overlay", "從左右側滑出的抽屜視窗。", "A drawer that slides in from the side.",
     "Component, Drawer",
     'let html = Drawer::new("filters").side("right").title("篩選").body("篩選條件放這裡").render();',
-    '{{ cg_drawer("filters", side="right", title="篩選", body="篩選條件放這裡") }}')
+    '{{ cg_drawer("filters", side="right", title="篩選", body="篩選條件放這裡") }}',
+    notes_zh="""
+## 打開與關閉
+
+和 [Modal](./modal#打開、關閉與隱藏) 相同：放在有 `state:read`、`state:write` 的 `cg_render_object(...)` 裡，用 `drawer.open_button(..)` 或 `Button::new(..).opens_modal("filters")` / `.closes_modal("filters")` 開關。
+""",
+    notes_en="""
+## Opening and closing
+
+Same as [Modal](./modal#opening-closing-and-hiding): put it inside a `cg_render_object(...)` with `state:read` and `state:write`, and use `drawer.open_button(..)` or `Button::new(..).opens_modal("filters")` / `.closes_modal("filters")`.
+""")
 
 add("modal", "Modal", "overlay", "彈出的對話視窗。", "A dialog window.",
     "Component, Modal",
     'let html = Modal::new("confirm").title("確認刪除").body("確定要刪除這筆資料嗎？").render();',
-    '{{ cg_modal("confirm", title="確認刪除", body="確定要刪除這筆資料嗎？") }}')
+    '{{ cg_modal("confirm", title="確認刪除", body="確定要刪除這筆資料嗎？") }}',
+    notes_zh="""
+## 打開、關閉與隱藏
+
+開關是前端狀態，按下去不會發請求。Modal 的名稱就是狀態 key：寫入 `true` 打開，`false` 關閉。
+
+Modal 必須放在有 `state:read` 的 render object 裡，否則打不開。要讓 Esc、點遮罩關閉，或讓頁面上的按鈕寫入狀態，還要有 `state:write`：
+
+```html
+<section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>
+    {{ cg_button("開新工單", attrs={"data-state-set": "newTicket=true"}) }}
+    {{ cg_modal("newTicket", title="開新工單", body=form) }}
+</section>
+```
+
+Rust 端用按鈕的 helper 產生同樣的屬性：
+
+```rust
+let modal = Modal::new("newTicket")
+    .title("開新工單")
+    .push_footer(Button::new("取消").closes_modal("newTicket"));
+let open = modal.open_button("開新工單");   // = Button::new(..).opens_modal("newTicket")
+```
+
+| 要做的事 | 屬性 | Rust |
+|---|---|---|
+| 打開 | `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
+| 關閉 | `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
+| 切換任意布林 | `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
+| 真值才顯示 | `data-state-show="advanced"` | `.attribute("data-state-show", "advanced")` |
+| 值相符才顯示 | `data-state-is="step=2"` | `.attribute("data-state-is", "step=2")` |
+| 不讓 Esc／遮罩關閉 | `data-modal-static` | `.static_backdrop(true)` |
+
+由伺服器決定開關時（例如表單送出成功後關掉），在 Linker 方法回傳 `Action::state_set("tickets", "newTicket", false)`。第一個參數是 render object 的名稱。
+""",
+    notes_en="""
+## Opening, closing and hiding
+
+Open and closed are client state; clicking makes no request. The modal's name is the state key: writing `true` opens it, `false` closes it.
+
+The modal must sit inside a render object with `state:read`, or it won't open. Closing with Esc or the backdrop, or writing state from buttons on the page, also needs `state:write`:
+
+```html
+<section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>
+    {{ cg_button("New ticket", attrs={"data-state-set": "newTicket=true"}) }}
+    {{ cg_modal("newTicket", title="New ticket", body=form) }}
+</section>
+```
+
+On the Rust side the button helpers write the same attributes:
+
+```rust
+let modal = Modal::new("newTicket")
+    .title("New ticket")
+    .push_footer(Button::new("Cancel").closes_modal("newTicket"));
+let open = modal.open_button("New ticket");   // = Button::new(..).opens_modal("newTicket")
+```
+
+| To | Attribute | Rust |
+|---|---|---|
+| Open | `data-state-set="newTicket=true"` | `.opens_modal("newTicket")` |
+| Close | `data-state-set="newTicket=false"` | `.closes_modal("newTicket")` |
+| Flip any boolean | `data-state-toggle="advanced"` | `.state_toggle("advanced")` |
+| Show when truthy | `data-state-show="advanced"` | `.attribute("data-state-show", "advanced")` |
+| Show when equal | `data-state-is="step=2"` | `.attribute("data-state-is", "step=2")` |
+| Ignore Esc and backdrop | `data-modal-static` | `.static_backdrop(true)` |
+
+When the server decides (for example closing after a successful submit), return `Action::state_set("tickets", "newTicket", false)` from the Linker method. The first argument is the render object's name.
+""")
 
 add("popover", "Popover", "overlay", "定位在觸發元件旁的浮動內容。", "Floating content positioned next to its trigger.",
     "Button, Component, Popover",

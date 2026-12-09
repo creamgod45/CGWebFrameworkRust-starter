@@ -22,6 +22,7 @@
 | `cg_icon(name, …)` | `size`、`label`、`attrs` | [Icon](./icon) |
 | `cg_head()` | — | 版型 `<head>` 用：CSRF、render token、端點 meta 標籤 |
 | `cg_html_attrs()` | — | 版型 `<html>` 用：` data-cg-endpoints="m-…"` |
+| `cg_render_object(name, allow)` | `allow`：`render`、`state:read`、`state:write` 的清單 | PHP `@renderObject`：` data-render-blade-object="…" data-render-allow="…"` |
 
 `cg_head()` 與 `cg_html_attrs()` 輸出的是 `share_head` 中介層為這個請求準備的值；沒有經過那個中介層（例如非 GET、AJAX 請求）時輸出空字串。
 
@@ -105,7 +106,15 @@ assert_eq!(attrs.render(&["base"]), r#" class="base extra more" data-x="2" hidde
 
 ## 在樣板裡放 runtime 屬性
 
-`runtime::render_object` 等函式在 handler 裡呼叫，轉成字串後傳進樣板：
+render object（PHP 的 `@renderObject`）直接在樣板裡寫：
+
+```html
+<section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>…</section>
+```
+
+`allow` 也可以寫成關鍵字參數 `allow=[...]`。不認得的權限會讓樣板渲染失敗，訊息跟 Rust 的 `Allow` 一樣。
+
+其他 runtime 屬性（`render_trigger`、`render_auto` 等）沒有樣板函式，要在 handler 裡呼叫，轉成字串後傳進樣板：
 
 ```rust
 view("page", data! {})

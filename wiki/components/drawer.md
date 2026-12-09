@@ -50,6 +50,10 @@ cg_drawer(name, side=, title=, description=, label=, body=, static_backdrop=, cl
 </div>
 ```
 
+## 打開與關閉
+
+和 [Modal](./modal#打開、關閉與隱藏) 相同：放在有 `state:read`、`state:write` 的 `cg_render_object(...)` 裡，用 `drawer.open_button(..)` 或 `Button::new(..).opens_modal("filters")` / `.closes_modal("filters")` 開關。
+
 ## 可用方法
 
 | 方法 |

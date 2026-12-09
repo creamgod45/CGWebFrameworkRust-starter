@@ -50,6 +50,10 @@ This is the actual output of the Rust example above (indented for reading; the r
 </div>
 ```
 
+## Opening and closing
+
+Same as [Modal](./modal#opening-closing-and-hiding): put it inside a `cg_render_object(...)` with `state:read` and `state:write`, and use `drawer.open_button(..)` or `Button::new(..).opens_modal("filters")` / `.closes_modal("filters")`.
+
 ## Methods
 
 | Method |

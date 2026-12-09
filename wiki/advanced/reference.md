@@ -6,7 +6,7 @@ PHP 的 Blade directive 在 Rust 是 handler 裡呼叫的函式，回傳 `Attrib
 
 | PHP | Rust | 作用 |
 |---|---|---|
-| `@renderObject('名稱', [...])` | `runtime::render_object("名稱", &[Allow::…])` | 授權邊界 + 命名空間 |
+| `@renderObject('名稱', [...])` | `runtime::render_object("名稱", &[Allow::…])`；樣板 `{{ cg_render_object("名稱", [...]) }}` | 授權邊界 + 命名空間 |
 | `@renderBlade(Controller::class, 'components', [...], '#target')` | `runtime::render_trigger("名稱", RenderMethod::Components, Some("#target"), &[...])` | 點擊觸發渲染 |
 | `@renderAuto(Controller::class, 'components', [...])` | `runtime::render_auto("名稱", RenderMethod::Components, &[...])` | 載入後自動渲染（元素要有 `id`） |
 | `@renderInline(Controller::class, [...])` | 直接呼叫你的片段函式，把 `Html` 放進樣板 | 伺服器就地渲染 |

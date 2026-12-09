@@ -222,3 +222,38 @@ fn containers_take_several_components_by_value() {
     );
     assert!(!Checkbox::new("agree", None).render().as_str().contains("<label"));
 }
+
+#[test]
+fn render_object_matches_the_runtime_attributes() {
+    use cg_component::runtime::{self, Allow};
+
+    let expected = runtime::render_object("tickets", &[Allow::StateRead, Allow::StateWrite]).render(&[]);
+    assert_eq!(
+        render(r#"<section{{ cg_render_object("tickets", ["state:read", "state:write"]) }}>"#),
+        format!("<section{expected}>")
+    );
+    assert_eq!(
+        render(r#"{{ cg_render_object("tickets", allow=["state:read", "state:write"]) }}"#),
+        expected
+    );
+    assert_eq!(
+        render(r#"{{ cg_render_object("clock") }}"#),
+        r#" data-render-blade-object="clock""#
+    );
+}
+
+#[test]
+fn render_object_rejects_unknown_permissions() {
+    let mut environment = Environment::new();
+    cg_component::jinja::add_functions(&mut environment);
+
+    let error = environment
+        .render_str(r#"{{ cg_render_object("x", ["state:delete"]) }}"#, ())
+        .unwrap_err();
+    assert!(error.to_string().contains("state:delete"), "{error}");
+
+    let error = environment
+        .render_str(r#"{{ cg_render_object("x", ["render"], allow=["render"]) }}"#, ())
+        .unwrap_err();
+    assert!(error.to_string().contains("只能給一次"), "{error}");
+}
