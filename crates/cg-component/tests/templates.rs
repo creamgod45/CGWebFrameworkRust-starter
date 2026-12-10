@@ -387,3 +387,16 @@ fn linker_bind_rejects_invalid_specs() {
     assert!(error(r#"{{ cg_linker_bind([{"call": "ok", "confirm": {"msg": "x"}}]) }}"#).contains("msg"));
     assert!(error(r#"{{ cg_text_input("q", linker_call="a", linker_bind=[{"call": "b"}]) }}"#).contains("只能擇一"));
 }
+
+#[test]
+fn render_object_lists_the_permissions_it_accepts() {
+    let mut environment = Environment::new();
+    cg_component::jinja::add_functions(&mut environment);
+    let error = environment
+        .render_str(r#"{{ cg_render_object("x", allow=["Render"]) }}"#, ())
+        .unwrap_err();
+    assert!(
+        error.to_string().contains("不認得的權限：Render；可用：render, state:read, state:write"),
+        "{error}"
+    );
+}
