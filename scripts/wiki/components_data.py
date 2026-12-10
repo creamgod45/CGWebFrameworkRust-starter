@@ -423,7 +423,61 @@ add("navigation", "Navigation", "navigation", "可巢狀的主導覽選單。", 
 add("pagination", "Pagination", "navigation", "分頁連結，頁碼放在查詢字串，沒有 JavaScript 也能用。", "Page links kept in the query string; works without JavaScript.",
     "Component, Pagination",
     'let html = Pagination::new(3, 10, "/orders").summary(21, 30, 100).render();',
-    '{{ cg_pagination(3, 10, "/orders") }}')
+    '{{ cg_pagination(3, 10, "/orders") }}',
+    notes_zh="""
+## 搭配框架的分頁器
+
+查詢用 `paginate()` 取得的 `laravel::pagination::Paginator` 可以直接轉成分頁元件，不用自己算頁數和摘要：
+
+```rust
+let orders = Order::query()
+    .order_by(Order::id)
+    .paginate(15)
+    .await?
+    .with_query_string();              // 換頁時保留搜尋、排序等參數
+
+let pagination = Pagination::from_paginator(&orders).render();
+// 頁碼、「16–30 / 100」摘要、每頁的網址都來自 orders
+```
+
+樣板裡直接傳入交給 view 的 paginator，其他參數照常使用：
+
+```jinja
+{{ cg_pagination(orders) }}
+{{ cg_pagination(orders, label="訂單分頁", on_each_side=1) }}
+```
+
+- 網址沿用 paginator 自己的 `url(page)`，所以 `with_query_string()`、`appends(..)`、`with_path(..)` 和自訂的頁碼參數名稱都會帶過來。
+- 需要有總頁數的 `paginate()`。`simple_paginate()` 和 `cursor_paginate()` 沒有 `last_page`，傳進樣板會回錯誤。
+- 傳入 paginator 時不要再給 `last_page`、`base_url`；原本 `cg_pagination(current_page, last_page, base_url)` 的寫法不變。
+""",
+    notes_en="""
+## With the framework's paginator
+
+A `laravel::pagination::Paginator` from a query's `paginate()` turns straight into the controls, with no page counts or summary to work out:
+
+```rust
+let orders = Order::query()
+    .order_by(Order::id)
+    .paginate(15)
+    .await?
+    .with_query_string();              // keep search and sort parameters across pages
+
+let pagination = Pagination::from_paginator(&orders).render();
+// the pages, the "16–30 / 100" summary and every page URL come from orders
+```
+
+In templates, pass the paginator you gave the view; the other parameters work as usual:
+
+```jinja
+{{ cg_pagination(orders) }}
+{{ cg_pagination(orders, label="Order pages", on_each_side=1) }}
+```
+
+- URLs come from the paginator's own `url(page)`, so `with_query_string()`, `appends(..)`, `with_path(..)` and a custom page parameter carry over.
+- It needs `paginate()`, which knows the page count. `simple_paginate()` and `cursor_paginate()` have no `last_page`, and templates return an error for them.
+- With a paginator, don't also pass `last_page` or `base_url`; the `cg_pagination(current_page, last_page, base_url)` form is unchanged.
+""")
 
 # ------------------------------------------------------------------ status
 add("progress-bar", "ProgressBar", "status", "線性進度條。", "A linear progress bar.",

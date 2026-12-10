@@ -1747,8 +1747,26 @@ fn navigation(kwargs: Kwargs) -> Result<Value, Error> {
 }
 
 /// `cg_pagination(current_page, last_page, base_url, page_param=, on_each_side=, label=, show_summary=, hide_when_single_page=, attrs={})`
-fn pagination(current_page: u64, last_page: u64, base_url: &str, kwargs: Kwargs) -> Result<Value, Error> {
-    let mut pag = Pagination::new(current_page, last_page, base_url);
+/// The first argument can also be a framework Paginator passed to the view: cg_pagination(paginator, …).
+fn pagination(first: Value, last_page: Option<u64>, base_url: Option<&str>, kwargs: Kwargs) -> Result<Value, Error> {
+    let mut pag = match (first.kind(), last_page, base_url) {
+        (ValueKind::Map, None, None) => paginator_controls(&first)?,
+        (ValueKind::Map, ..) => {
+            return Err(invalid(
+                "cg_pagination 傳入 paginator 時，不要再給 last_page 與 base_url。".to_owned(),
+            ));
+        }
+        (_, Some(last_page), Some(base_url)) => {
+            let current_page = u64::try_from(first.clone())
+                .map_err(|_| invalid("cg_pagination 的第一個參數必須是頁碼或 paginator。".to_owned()))?;
+            Pagination::new(current_page, last_page, base_url)
+        }
+        _ => {
+            return Err(invalid(
+                "cg_pagination 需要 (current_page, last_page, base_url) 或一個 paginator。".to_owned(),
+            ));
+        }
+    };
     if let Some(param) = kwargs.get::<Option<&str>>("page_param")? {
         pag = pag.page_param(param);
     }
@@ -1767,6 +1785,36 @@ fn pagination(current_page: u64, last_page: u64, base_url: &str, kwargs: Kwargs)
     let attrs = attributes(&kwargs)?;
     finish(&kwargs)?;
     safe(pag.attributes(attrs))
+}
+
+/// Controls from a serialized framework `Paginator` (`current_page`, `last_page`,
+/// `first_page_url`, `from`, `to`, `total`).
+fn paginator_controls(paginator: &Value) -> Result<Pagination, Error> {
+    let number = |key: &str| -> Result<Option<u64>, Error> {
+        let value = paginator.get_attr(key)?;
+        if value.is_none() || value.is_undefined() {
+            return Ok(None);
+        }
+        u64::try_from(value)
+            .map(Some)
+            .map_err(|_| invalid(format!("paginator 的 {key} 必須是數字。")))
+    };
+    let Some(last_page) = number("last_page")? else {
+        return Err(invalid(
+            "cg_pagination 需要有 last_page 的 Paginator；simple_paginate 與 cursor_paginate 沒有總頁數。".to_owned(),
+        ));
+    };
+    let current_page = number("current_page")?.ok_or_else(|| invalid("paginator 缺少 current_page。".to_owned()))?;
+    let first_page_url = paginator.get_attr("first_page_url")?;
+    let first_page_url = first_page_url
+        .as_str()
+        .ok_or_else(|| invalid("paginator 缺少 first_page_url。".to_owned()))?;
+
+    let mut pagination = Pagination::from_first_page_url(current_page, last_page, first_page_url);
+    if let Some(total) = number("total")? {
+        pagination = pagination.summary(number("from")?.unwrap_or(0), number("to")?.unwrap_or(0), total);
+    }
+    Ok(pagination)
 }
 
 // ============================================================================
