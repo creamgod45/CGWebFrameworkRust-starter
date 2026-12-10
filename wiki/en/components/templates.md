@@ -18,11 +18,12 @@ With a bare MiniJinja `Environment` (in tests, say), use `cg_component::jinja::a
 | Function | Parameters | Output |
 | --- | --- | --- |
 | `cg_badge(label, …)` | `color`, `size`, `icon`, `rounded`, `attrs` | [Badge](./badge) |
-| `cg_button(label, …)` | `color`, `size`, `variant`, `icon`, `icon_position`, `icon_only`, `disabled`, `type`, `name`, `value`, `opens`, `closes`, `toggles`, `state_set`, `linker_call`, `attrs` | [Button](./button) |
+| `cg_button(label, …)` | `color`, `size`, `variant`, `icon`, `icon_position`, `icon_only`, `disabled`, `type`, `name`, `value`, `opens`, `closes`, `toggles`, `state_set`, `linker_call`, `linker_bind`, `attrs` | [Button](./button) |
 | `cg_icon(name, …)` | `size`, `label`, `attrs` | [Icon](./icon) |
 | `cg_head()` | — | For the layout's `<head>`: CSRF, render token and endpoint meta tags |
 | `cg_html_attrs()` | — | For the layout's `<html>`: ` data-cg-endpoints="m-…"` |
 | `cg_render_object(name, allow)` | `allow`: a list of `render`, `state:read`, `state:write` | PHP `@renderObject`: ` data-render-blade-object="…" data-render-allow="…"` |
+| `cg_linker_bind(bindings)` | `bindings`: a list of `{on, call, args, value, extra, debounce, prevent, confirm}` maps | PHP `@linkerBind`: ` data-linker-bind="[…]"` |
 
 `cg_head()` and `cg_html_attrs()` output the values the `share_head` middleware prepared for this request; without that middleware (for example non-GET or AJAX requests) they output an empty string.
 

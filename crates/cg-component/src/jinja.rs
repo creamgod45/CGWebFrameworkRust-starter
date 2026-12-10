@@ -35,6 +35,7 @@ pub fn add_functions(environment: &mut Environment<'static>) {
     environment.add_function("cg_head", head);
     environment.add_function("cg_html_attrs", html_attrs);
     environment.add_function("cg_render_object", render_object);
+    environment.add_function("cg_linker_bind", linker_bind);
 
     // Primitive
     environment.add_function("cg_badge", badge);
@@ -167,6 +168,18 @@ fn render_object(name: &str, allow: Option<Value>, kwargs: Kwargs) -> Result<Val
     Ok(Value::from_safe_string(
         crate::runtime::render_object(name, &permissions).render(&[]),
     ))
+}
+
+/// `cg_linker_bind([...])`, PHP `@linkerBind([...])`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "MiniJinja passes template arguments by value"
+)]
+fn linker_bind(bindings: Value) -> Result<Value, Error> {
+    let encoded = encode_linker_bind(&to_json(&bindings)?)?;
+    let mut attrs = Attributes::default();
+    attrs.set("data-linker-bind", encoded);
+    Ok(Value::from_safe_string(attrs.render(&[])))
 }
 
 fn shared_markup(state: &State, name: &str) -> Value {
@@ -623,6 +636,9 @@ macro_rules! apply_field_kwargs {
         }
         if let Some(state) = $kwargs.get::<Option<&str>>("state")? {
             $field = $field.state(state);
+        }
+        if let Some(binding) = field_linker_bind(&$kwargs)? {
+            $field = $field.attribute("data-linker-bind", binding);
         }
         let attrs = attributes($kwargs.get::<Option<Value>>("attrs")?)?;
         $field = $field.attributes(attrs);
@@ -2492,9 +2508,41 @@ fn parse<T: FromStr<Err = String>>(value: &str) -> Result<T, Error> {
     value.parse().map_err(invalid)
 }
 
+fn to_json(value: &Value) -> Result<serde_json::Value, Error> {
+    serde_json::to_value(value).map_err(|error| invalid(error.to_string()))
+}
+
+fn encode_linker_bind(value: &serde_json::Value) -> Result<String, Error> {
+    let items = value
+        .as_array()
+        .ok_or_else(|| invalid("@linkerBind 需要陣列。".to_owned()))?;
+    let mut calls = Vec::with_capacity(items.len());
+    for (index, item) in items.iter().enumerate() {
+        calls.push(crate::LinkerCall::from_json(item, index).map_err(invalid)?);
+    }
+    crate::LinkerCall::encode_bindings(&calls).map_err(invalid)
+}
+
+fn field_linker_bind(kwargs: &Kwargs) -> Result<Option<String>, Error> {
+    let single = kwargs
+        .get::<Option<Value>>("linker_call")?
+        .filter(|v| !v.is_none() && !v.is_undefined());
+    let multi = kwargs
+        .get::<Option<Value>>("linker_bind")?
+        .filter(|v| !v.is_none() && !v.is_undefined());
+    match (single, multi) {
+        (Some(_), Some(_)) => Err(invalid("linker_call 與 linker_bind 只能擇一".to_owned())),
+        (Some(call), None) => {
+            let parsed = crate::LinkerCall::from_json(&to_json(&call)?, 0).map_err(invalid)?;
+            crate::LinkerCall::encode_bindings(&[parsed]).map(Some).map_err(invalid)
+        }
+        (None, Some(bindings)) => encode_linker_bind(&to_json(&bindings)?).map(Some),
+        (None, None) => Ok(None),
+    }
+}
+
 /// The interaction keywords shared by `cg_button` and `cg_link` (PHP `HasActionInteraction`).
 fn interactions(kwargs: &Kwargs) -> Result<Attributes, Error> {
-    let to_json = |value: &Value| serde_json::to_value(value).map_err(|error| invalid(error.to_string()));
     let state_key = |key: &str| crate::button::validate_state_key(key).map_err(invalid);
     let mut attributes = Attributes::default();
     let mut writes = Vec::new();
@@ -2527,64 +2575,27 @@ fn interactions(kwargs: &Kwargs) -> Result<Attributes, Error> {
         state_key(key)?;
         attributes.set("data-state-toggle", key);
     }
-    if let Some(call) = kwargs.get::<Option<Value>>("linker_call")? {
-        let value = linker_call(&to_json(&call)?)?.attribute_value().map_err(invalid)?;
-        attributes.set("data-linker-bind", value);
+    let single = kwargs
+        .get::<Option<Value>>("linker_call")?
+        .filter(|v| !v.is_none() && !v.is_undefined());
+    let multi = kwargs
+        .get::<Option<Value>>("linker_bind")?
+        .filter(|v| !v.is_none() && !v.is_undefined());
+    match (single, multi) {
+        (Some(_), Some(_)) => return Err(invalid("linker_call 與 linker_bind 只能擇一".to_owned())),
+        (Some(call), None) => {
+            let value = crate::LinkerCall::from_json(&to_json(&call)?, 0)
+                .map_err(invalid)?
+                .attribute_value()
+                .map_err(invalid)?;
+            attributes.set("data-linker-bind", value);
+        }
+        (None, Some(bindings)) => {
+            attributes.set("data-linker-bind", encode_linker_bind(&to_json(&bindings)?)?);
+        }
+        (None, None) => {}
     }
     Ok(attributes)
-}
-
-fn linker_call(value: &serde_json::Value) -> Result<crate::LinkerCall, Error> {
-    const KEYS: &[&str] = &["call", "args", "extra", "confirm", "on", "debounce", "prevent"];
-    if let Some(method) = value.as_str() {
-        return Ok(crate::LinkerCall::new(method));
-    }
-    let object = value
-        .as_object()
-        .ok_or_else(|| invalid("linker_call 要是方法名稱或物件".to_owned()))?;
-    if let Some(bad) = object.keys().find(|key| !KEYS.contains(&key.as_str())) {
-        return Err(invalid(format!(
-            "linker_call 不認得 {bad}（可用：{}）",
-            KEYS.join(", ")
-        )));
-    }
-    let method = object
-        .get("call")
-        .and_then(serde_json::Value::as_str)
-        .ok_or_else(|| invalid("linker_call 需要 call".to_owned()))?;
-    let mut call = crate::LinkerCall::new(method);
-    if let Some(args) = object.get("args") {
-        call = call.args(args.clone());
-    }
-    if let Some(extra) = object.get("extra") {
-        let extra = extra
-            .as_object()
-            .ok_or_else(|| invalid("linker_call 的 extra 要是物件".to_owned()))?;
-        for (key, value) in extra {
-            call = call.extra(key.clone(), value.clone());
-        }
-    }
-    if let Some(confirm) = object.get("confirm") {
-        call = call.confirm(confirm.clone());
-    }
-    if let Some(on) = object.get("on") {
-        call = call.on(on
-            .as_str()
-            .ok_or_else(|| invalid("linker_call 的 on 要是字串".to_owned()))?);
-    }
-    if let Some(debounce) = object.get("debounce") {
-        let debounce = debounce
-            .as_u64()
-            .ok_or_else(|| invalid("linker_call 的 debounce 要是非負整數".to_owned()))?;
-        call = call.debounce(debounce);
-    }
-    if let Some(prevent) = object.get("prevent") {
-        let prevent = prevent
-            .as_bool()
-            .ok_or_else(|| invalid("linker_call 的 prevent 要是布林".to_owned()))?;
-        call = call.prevent(prevent);
-    }
-    Ok(call)
 }
 
 fn invalid(message: String) -> Error {

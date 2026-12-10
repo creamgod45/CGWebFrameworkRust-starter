@@ -18,11 +18,12 @@
 | 函式 | 參數 | 輸出 |
 | --- | --- | --- |
 | `cg_badge(label, …)` | `color`、`size`、`icon`、`rounded`、`attrs` | [Badge](./badge) |
-| `cg_button(label, …)` | `color`、`size`、`variant`、`icon`、`icon_position`、`icon_only`、`disabled`、`type`、`name`、`value`、`opens`、`closes`、`toggles`、`state_set`、`linker_call`、`attrs` | [Button](./button) |
+| `cg_button(label, …)` | `color`、`size`、`variant`、`icon`、`icon_position`、`icon_only`、`disabled`、`type`、`name`、`value`、`opens`、`closes`、`toggles`、`state_set`、`linker_call`、`linker_bind`、`attrs` | [Button](./button) |
 | `cg_icon(name, …)` | `size`、`label`、`attrs` | [Icon](./icon) |
 | `cg_head()` | — | 版型 `<head>` 用：CSRF、render token、端點 meta 標籤 |
 | `cg_html_attrs()` | — | 版型 `<html>` 用：` data-cg-endpoints="m-…"` |
 | `cg_render_object(name, allow)` | `allow`：`render`、`state:read`、`state:write` 的清單 | PHP `@renderObject`：` data-render-blade-object="…" data-render-allow="…"` |
+| `cg_linker_bind(bindings)` | `bindings`：多組 `{on, call, args, value, extra, debounce, prevent, confirm}` 陣列 | PHP `@linkerBind`：` data-linker-bind="[…]"` |
 
 `cg_head()` 與 `cg_html_attrs()` 輸出的是 `share_head` 中介層為這個請求準備的值；沒有經過那個中介層（例如非 GET、AJAX 請求）時輸出空字串。
 

@@ -188,6 +188,18 @@ impl Link {
         self.attribute("data-linker-bind", value)
     }
 
+    /// Binds one or more Linker calls on this link (`data-linker-bind`, PHP `@linkerBind`).
+    ///
+    /// # Panics
+    ///
+    /// Panics when the list is empty or any binding breaks PHP's `@linkerBind` rules.
+    #[must_use]
+    pub fn linker_bind(self, bindings: impl IntoIterator<Item = impl Into<LinkerCall>>) -> Self {
+        let calls: Vec<LinkerCall> = bindings.into_iter().map(Into::into).collect();
+        let value = LinkerCall::encode_bindings(&calls).unwrap_or_else(|message| panic!("{message}"));
+        self.attribute("data-linker-bind", value)
+    }
+
     #[must_use]
     pub fn attributes(mut self, attributes: Attributes) -> Self {
         self.attributes.merge(attributes);
