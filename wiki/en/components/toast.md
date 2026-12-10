@@ -42,6 +42,27 @@ This is the actual output of the Rust example above (indented for reading; the r
 </div>
 ```
 
+## Styling inner layers
+
+`class` (`attrs={"class": …}` in templates) only reaches the root element. To style an inner layer, add Tailwind classes with `slot_class(slot, classes)`, or `slots={slot: classes}` in templates, onto the elements below. Without them the output is exactly the PHP markup.
+
+| Slot | Added to |
+|---|---|
+| `icon` | `<span class="cg-note-icon">` |
+| `body` | `<div class="cg-note-body">` |
+| `title` | `.cg-note-title` (not in the example above) |
+| `message` | `<div class="cg-note-message">` |
+| `actions` | `.cg-note-actions` (not in the example above) |
+| `close` | `<button class="cg-note-close">` |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#toast-slots{rust}
+
+```jinja
+{{ cg_toast("已複製到剪貼簿", type="success", timeout=3000, slots={"icon": "size-5", "body": "p-4"}) }}
+```
+
+How it works and its caveats: [Template functions & attributes](./templates#styling-inner-layers).
+
 ## Methods
 
 | Method |
@@ -63,4 +84,4 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `.push_action(action: impl Component)` |
 | `.push_action_html(html: Html)` |
 
-The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).
+The shared `class` / `slot_class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

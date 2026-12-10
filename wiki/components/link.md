@@ -34,6 +34,23 @@ cg_link(label, url, color=, size=, variant=, icon=, icon_position=, icon_only=, 
 </a>
 ```
 
+## 調整內層樣式
+
+`class`（樣板用 `attrs={"class": …}`）只加在根元素。要調整內層，用 `slot_class(插入點, class)`，樣板用 `slots={插入點: class}`，把 Tailwind class 加到下列元素上。沒有設定時，輸出跟 PHP 版完全相同。
+
+| 插入點 | 加在 |
+|---|---|
+| `label` | `<span class="cg-action__label">` |
+| `icon` | `.cg-icon` （上方範例沒有輸出這一層） |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#link-slots{rust}
+
+```jinja
+{{ cg_link("說明文件", "/docs", new_tab=true, slots={"label": "text-lg font-semibold"}) }}
+```
+
+運作方式與注意事項見[樣板函式與屬性](./templates#調整內層樣式)。
+
 ## 打開視窗與呼叫 Linker
 
 Link 和 [Button](./button#控制其他互動元件) 有同一組互動方法（PHP `HasActionInteraction`）：
@@ -75,5 +92,6 @@ Link 和 [Button](./button#控制其他互動元件) 有同一組互動方法（
 | `.opens_modal(key: &str)` |
 | `.closes_modal(key: &str)` |
 | `.linker_call(call: impl Into<LinkerCall>)` |
+| `.linker_bind(bindings: impl IntoIterator<Item = impl Into<LinkerCall>>)` |
 
-共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。
+共用的 `class` / `slot_class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

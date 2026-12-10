@@ -40,6 +40,29 @@ This is the actual output of the Rust example above (indented for reading; the r
 </article>
 ```
 
+## Styling inner layers
+
+`class` (`attrs={"class": …}` in templates) only reaches the root element. To style an inner layer, add Tailwind classes with `slot_class(slot, classes)`, or `slots={slot: classes}` in templates, onto the elements below. Without them the output is exactly the PHP markup.
+
+| Slot | Added to |
+|---|---|
+| `image` | `.cg-card__image` (not in the example above) |
+| `header` | `<div class="cg-card__header">` |
+| `heading` | `<div class="cg-card__heading">` |
+| `title` | `<h3 class="cg-card__title">` |
+| `description` | `<div class="cg-card__description">` |
+| `toggle` | `.cg-card__toggle` (not in the example above) |
+| `content` | `<div class="cg-card__content">` |
+| `actions` | `.cg-card__actions` (not in the example above) |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#card-slots{rust}
+
+```jinja
+{{ cg_card(title="方案", description="適合小型團隊", body="每月 NT$299", slots={"header": "p-4", "heading": "text-lg font-semibold"}) }}
+```
+
+How it works and its caveats: [Template functions & attributes](./templates#styling-inner-layers).
+
 ## Methods
 
 | Method |
@@ -58,4 +81,4 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `.push_action(action: impl Component)` |
 | `.collapsible(collapsed: bool)` |
 
-The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).
+The shared `class` / `slot_class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

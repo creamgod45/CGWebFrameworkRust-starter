@@ -105,6 +105,45 @@ assert_eq!(attrs.render(&["base"]), r#" class="base extra more" data-x="2" hidde
 2. 你加的 class，依加入順序
 3. 其他屬性，依第一次設定的順序
 
+## 調整內層樣式
+
+`class` 只加在元件的根元素。卡片的標題列、視窗的面板、欄位的外框這些內層，要用插入點（slot）加 class，通常是 Tailwind utility：
+
+```rust
+use cg_component::{Card, Component};
+
+let html = Card::titled("訂單")
+    .description("近 30 天")
+    .slot_class("header", "px-6 bg-gray-50")
+    .slot_class("title", "text-xl")
+    .slot_class("header", "py-2")          // 同一個插入點可以再加
+    .render();
+// <div class="cg-card__header px-6 bg-gray-50 py-2">…<h3 class="cg-card__title text-xl">…
+```
+
+樣板用 `slots`，值是字串或字串陣列：
+
+```jinja
+{{ cg_card(title="訂單", slots={"header": "px-6 bg-gray-50", "title": ["text-xl", "font-bold"]}) }}
+```
+
+每個元件有哪些插入點、各自加在哪個元素，寫在該元件頁的「調整內層樣式」，Rust 端也可以讀 `Card::SLOTS`（`(插入點, 對應 class)` 的清單）。
+
+| 情況 | 結果 |
+|---|---|
+| 插入點名稱打錯 | Rust 的 `slot_class` panic，訊息列出可用的插入點；樣板回傳錯誤。想自己處理錯誤用 `Slotted::try_slot_class`（要 `use cg_component::Slotted`） |
+| `slots` 不是 map，或值不是字串／字串陣列 | 樣板錯誤 |
+| 沒有設定任何插入點 | 輸出跟 PHP 版完全相同 |
+
+運作方式與注意事項：
+
+- 元件渲染完後，class 會加到每個帶有該層 class（例如 `cg-card__header`）的元素上。重複出現的層（每個分頁、每一列、每顆星）都會加到。
+- 同種元件包在裡面時（卡片裡的卡片），裡面那個不受影響。其他元件不會被跳過，所以少數插入點刻意指向子元件，例如 ButtonGroup 的 `button`。
+- 只有伺服器輸出的元素會加到。之後由 JavaScript 產生的元素（FileDrop 的檔案列表項目、Linker 回應才建立的 Toast）不會。
+- 表單欄位的 `class` 加在輸入框本身，外層 `<div class="cg-field">` 用 `field` 插入點，標籤用 `label`。
+- `resources/css/site.css` 用 `@import './cg-component.css' layer(components);` 把元件樣式放進 `components` layer，Tailwind 的 utility 才蓋得過元件自己的樣式。從舊專案升級時，記得把這行一起改掉。
+- Tailwind 只產生它在原始碼裡看得到的 class（`site.css` 的 `@source` 掃 `src/` 和 `resources/views/`）。請寫完整的 class 名稱，不要用字串拼出來。
+
 ## 在樣板裡放 runtime 屬性
 
 render object（PHP 的 `@renderObject`）直接在樣板裡寫：

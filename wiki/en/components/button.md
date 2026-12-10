@@ -88,6 +88,27 @@ When those rules are broken, the template function returns a template error (it 
 - Attribute order: `class`, the attributes you added, `data-component`, `type`, `name`, `value`, `disabled`, `aria-label`. Snapshot comparisons ignore attribute order.
 - The icon-only label is still in the DOM (`cg-visually-hidden`), so screen readers read it; `aria-label` is output too.
 
+## Styling inner layers
+
+`class` only reaches the root element; inner layers take Tailwind classes through `slot_class` (`slots` in templates). See [Template functions & attributes](./templates#styling-inner-layers).
+
+| Slot | Added to |
+|---|---|
+| `label` | `<span class="cg-action__label">` |
+| `icon` | `<svg class="cg-icon">` |
+
+```rust
+let html = Button::new("Save")
+    .icon("check")
+    .slot_class("label", "font-bold")
+    .slot_class("icon", "size-5")
+    .render();
+```
+
+```jinja
+{{ cg_button("Save", icon="check", slots={"label": "font-bold", "icon": "size-5"}) }}
+```
+
 ## With render fragments and Linker
 
 Buttons are where interaction attributes most often go:

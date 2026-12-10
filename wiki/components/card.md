@@ -40,6 +40,29 @@ cg_card(title=, description=, body=, key=, url=, image=, color=, heading_level=,
 </article>
 ```
 
+## 調整內層樣式
+
+`class`（樣板用 `attrs={"class": …}`）只加在根元素。要調整內層，用 `slot_class(插入點, class)`，樣板用 `slots={插入點: class}`，把 Tailwind class 加到下列元素上。沒有設定時，輸出跟 PHP 版完全相同。
+
+| 插入點 | 加在 |
+|---|---|
+| `image` | `.cg-card__image` （上方範例沒有輸出這一層） |
+| `header` | `<div class="cg-card__header">` |
+| `heading` | `<div class="cg-card__heading">` |
+| `title` | `<h3 class="cg-card__title">` |
+| `description` | `<div class="cg-card__description">` |
+| `toggle` | `.cg-card__toggle` （上方範例沒有輸出這一層） |
+| `content` | `<div class="cg-card__content">` |
+| `actions` | `.cg-card__actions` （上方範例沒有輸出這一層） |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#card-slots{rust}
+
+```jinja
+{{ cg_card(title="方案", description="適合小型團隊", body="每月 NT$299", slots={"header": "p-4", "heading": "text-lg font-semibold"}) }}
+```
+
+運作方式與注意事項見[樣板函式與屬性](./templates#調整內層樣式)。
+
 ## 可用方法
 
 | 方法 |
@@ -58,4 +81,4 @@ cg_card(title=, description=, body=, key=, url=, image=, color=, heading_level=,
 | `.push_action(action: impl Component)` |
 | `.collapsible(collapsed: bool)` |
 
-共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。
+共用的 `class` / `slot_class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

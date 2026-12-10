@@ -105,6 +105,45 @@ A component's `.attribute(..)`, `.class(..)` and `.attributes(..)` all wrap this
 2. The classes you add, in the order added
 3. Other attributes, in the order first set
 
+## Styling inner layers
+
+`class` only reaches a component's root element. Inner layers, such as a card's header, a modal's panel or a field's wrapper, take classes (usually Tailwind utilities) through slots:
+
+```rust
+use cg_component::{Card, Component};
+
+let html = Card::titled("Orders")
+    .description("Last 30 days")
+    .slot_class("header", "px-6 bg-gray-50")
+    .slot_class("title", "text-xl")
+    .slot_class("header", "py-2")          // a slot can take more later
+    .render();
+// <div class="cg-card__header px-6 bg-gray-50 py-2">…<h3 class="cg-card__title text-xl">…
+```
+
+Templates use `slots`, whose values are a string or a list of strings:
+
+```jinja
+{{ cg_card(title="Orders", slots={"header": "px-6 bg-gray-50", "title": ["text-xl", "font-bold"]}) }}
+```
+
+Each component page lists its slots and the element each one reaches under "Styling inner layers". In Rust, `Card::SLOTS` holds the `(slot, class)` pairs.
+
+| Case | Result |
+|---|---|
+| A misspelt slot | Rust's `slot_class` panics with the available slots; templates return an error. To handle the error yourself, use `Slotted::try_slot_class` (`use cg_component::Slotted`) |
+| `slots` isn't a map, or a value isn't a string or list of strings | Template error |
+| No slot classes at all | Exactly the PHP markup |
+
+How it works, and its caveats:
+
+- After the component renders, the classes are added to every element carrying the layer's class (for example `cg-card__header`). Repeated layers (each tab, each row, each star) all get them.
+- A nested component of the same kind (a card inside a card) is left alone. Other components aren't skipped, so a few slots deliberately reach child components, such as ButtonGroup's `button`.
+- Only server-rendered elements are reached. Elements JavaScript creates later (FileDrop's file items, a Toast built from a Linker response) aren't.
+- On form fields, `class` goes on the input itself; the outer `<div class="cg-field">` is the `field` slot and the label is `label`.
+- `resources/css/site.css` imports the component styles with `@import './cg-component.css' layer(components);`, so Tailwind utilities win over the component's own styles. When upgrading an older project, change that line too.
+- Tailwind only generates classes it can see in the source (`site.css` scans `src/` and `resources/views/` with `@source`). Write whole class names; don't build them from pieces.
+
 ## Runtime attributes in templates
 
 Write a render object (PHP's `@renderObject`) straight in the template:

@@ -137,6 +137,48 @@ impl Pagination {
 
 impl Component for Pagination {
     fn write_html(&self, html: &mut String) {
+        let start = html.len();
+        self.write_layers(html);
+        crate::slots::apply(self, html, start);
+    }
+
+    fn slot_error(&self) -> Option<String> {
+        crate::slots::unknown(self)
+    }
+}
+
+impl crate::Slotted for Pagination {
+    const NAME: &'static str = "Pagination";
+    const ROOT: &'static str = "cg-pagination";
+    const SLOTS: &'static [crate::Slot] = &[
+        ("summary", "cg-pagination__summary"),
+        ("pages", "cg-pagination__pages"),
+        ("page", "cg-pagination__page"),
+        ("step", "cg-pagination__step"),
+        ("ellipsis", "cg-pagination__ellipsis"),
+    ];
+
+    fn slot_attributes(&self) -> &crate::Attributes {
+        &self.attributes
+    }
+
+    fn slot_attributes_mut(&mut self) -> &mut crate::Attributes {
+        &mut self.attributes
+    }
+}
+
+impl Pagination {
+    /// Appends classes (usually Tailwind utilities) to one inner layer; `Self::SLOTS` lists them.
+    ///
+    /// # Panics
+    ///
+    /// Panics when `slot` isn't one of this component's slots.
+    #[must_use]
+    pub fn slot_class(self, slot: &str, classes: &str) -> Self {
+        crate::Slotted::slot_class(self, slot, classes)
+    }
+
+    fn write_layers(&self, html: &mut String) {
         let prev_page = (self.current_page > 1).then(|| self.current_page - 1);
         let next_page = self
             .last_page

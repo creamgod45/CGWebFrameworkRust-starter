@@ -88,6 +88,27 @@ Button::new("刪除").disabled(true).name("action").value("delete").render();
 - 屬性順序：`class`、你加的屬性、`data-component`、`type`、`name`、`value`、`disabled`、`aria-label`。比對 snapshot 時不看屬性順序。
 - icon-only 的 label 仍然在 DOM 裡（`cg-visually-hidden`），螢幕閱讀器讀得到；`aria-label` 也一起輸出。
 
+## 調整內層樣式
+
+`class` 只加在根元素，內層用 `slot_class`（樣板用 `slots`）加 Tailwind class，說明見[樣板函式與屬性](./templates#調整內層樣式)。
+
+| 插入點 | 加在 |
+|---|---|
+| `label` | `<span class="cg-action__label">` |
+| `icon` | `<svg class="cg-icon">` |
+
+```rust
+let html = Button::new("儲存")
+    .icon("check")
+    .slot_class("label", "font-bold")
+    .slot_class("icon", "size-5")
+    .render();
+```
+
+```jinja
+{{ cg_button("儲存", icon="check", slots={"label": "font-bold", "icon": "size-5"}) }}
+```
+
 ## 搭配片段渲染與 Linker
 
 Button 是互動屬性最常掛的地方：

@@ -34,7 +34,7 @@ def write_tests():
         "use laravel::view::Html;\n",
         "use laravel::view::minijinja::{AutoEscape, Environment};\n",
         "\n",
-        "fn check(id: &str, html: &Html, template: &str) {\n",
+        "fn check(id: &str, html: &Html, template: &str) -> String {\n",
         "    assert!(!html.as_str().is_empty(), \"{id} rendered nothing\");\n",
         "    let dir = std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"../../target/wiki-html\");\n",
         "    std::fs::create_dir_all(&dir).unwrap();\n",
@@ -47,6 +47,7 @@ def write_tests():
         "        .render_str(template, ())\n",
         "        .unwrap_or_else(|error| panic!(\"{id} template failed: {error:#}\"));\n",
         "    assert!(!rendered.trim().is_empty(), \"{id} template rendered nothing\");\n",
+        "    rendered\n",
         "}\n",
     ]
     for c in C:
@@ -58,6 +59,29 @@ def write_tests():
             f"{code}\n"
             f"    // #endregion {c['id']}\n"
             f"    check(\"{c['id']}\", &html, r####\"{c['jinja']}\"####);\n}}\n"
+        )
+    info = catalog()
+    for c in C:
+        module_info = info[c["id"]]
+        _, slots = slots_of(module_info["module"], c["struct"])
+        if not slots:
+            continue
+        picks = shown_slots(c, slots)
+        code = "\n".join("    " + line if line else line for line in with_slot_code(c["code"], picks).splitlines())
+        jinja = with_slot_jinja(c["jinja"], module_info["template"], picks)
+        checks = "".join(
+            f'    assert!(html.as_str().contains("{example_classes(name)}"), "{c["id"]} slot {name}: {{html}}");\n'
+            f'    assert!(rendered.contains("{example_classes(name)}"), "{c["id"]} template slot {name}: {{rendered}}");\n'
+            for name, cls in picks
+        )
+        out.append(
+            f"\n#[test]\nfn {c['id'].replace('-', '_')}_slots() {{\n"
+            f"    // #region {c['id']}-slots\n"
+            f"    use cg_component::{{{c['uses']}}};\n\n"
+            f"{code}\n"
+            f"    // #endregion {c['id']}-slots\n"
+            f"    let rendered = check(\"{c['id']}-slots\", &html, r####\"{jinja}\"####);\n"
+            f"{checks}}}\n"
         )
     TESTS.write_text("".join(out))
     print(f"wrote {TESTS.relative_to(ROOT)} ({len(C)} examples)")
@@ -107,7 +131,70 @@ def catalog():
     return found
 
 
-SKIP_METHODS = {"render", "class", "attribute", "attributes", "validate", "fmt", "from_str", "as_str", "default", "write_html", "write_markup"}
+def slots_of(module, struct):
+    """The (root class, [(slot, class)]) a component declares in its `impl crate::Slotted`."""
+    text = (SRC / f"{module}.rs").read_text()
+    m = re.search(
+        r"impl crate::Slotted for " + struct + r" \{\n    const NAME: &'static str = \"\w+\";\n"
+        r"    const ROOT: &'static str = \"([^\"]*)\";\n    const SLOTS: &'static \[crate::Slot\] = &\[(.*?)\];",
+        text,
+        re.S,
+    )
+    if not m:
+        raise SystemExit(f"{struct}: no `impl crate::Slotted` in {module}.rs")
+    return m.group(1), re.findall(r'\("([\w-]+)", "([\w-]+)"\)', m.group(2))
+
+
+EXAMPLE_CLASSES = [
+    (("title", "label", "legend", "name", "heading", "current", "text", "message", "option-label"), "text-lg font-semibold"),
+    (("description", "help", "caption", "subtitle", "meta", "metadata", "hint", "summary", "copyright", "error", "option-description", "item-description", "count", "status"), "text-sm text-gray-500"),
+    (("icon", "indicator", "marker", "dot", "thumb", "mark", "item-icon"), "size-5"),
+    (("field",), "mb-6"),
+    (("actions", "list", "pages", "columns", "toolbar", "group", "stars", "presets", "indicators", "row"), "gap-3"),
+]
+
+
+def example_classes(slot):
+    return next((classes for names, classes in EXAMPLE_CLASSES if slot in names), "p-4")
+
+
+def shown_slots(c, slots):
+    """Two slots whose layer shows up in the page's example output, for the slot example."""
+    path = HTML_DIR / f"{c['id']}.html"
+    html = path.read_text() if path.exists() else ""
+    present = [(name, cls) for name, cls in slots if re.search(r'class="(?:[^"]* )?' + re.escape(cls) + r'(?: [^"]*)?"', html)]
+    return (present or slots)[:2]
+
+
+def with_slot_code(code, picks):
+    i = code.rindex(".render()")
+    calls = "".join(f'\n    .slot_class("{name}", "{example_classes(name)}")' for name, _ in picks)
+    return code[:i] + calls + "\n    " + code[i:]
+
+
+def with_slot_jinja(jinja, template, picks):
+    start = jinja.index(template + "(") + len(template)
+    depth, quote, i = 0, None, start
+    while i < len(jinja):
+        ch = jinja[i]
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0:
+                break
+        i += 1
+    mapping = ", ".join(f'"{name}": "{example_classes(name)}"' for name, _ in picks)
+    sep = "" if jinja[start + 1:i].strip() == "" else ", "
+    return jinja[:i] + f"{sep}slots={{{mapping}}}" + jinja[i:]
+
+
+SKIP_METHODS = {"render", "slot_class", "class", "attribute", "attributes", "validate", "fmt", "from_str", "as_str", "default", "write_html", "write_markup"}
 
 
 def impl_blocks(text):
@@ -155,7 +242,7 @@ def template_signature(template):
 T = {
     "zh": dict(
         category="分類", template="樣板函式", rust="Rust 用法", tmpl="樣板用法", sig="函式簽名", output="輸出",
-        methods="可用方法", method="方法", constructor="建構", common="共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。",
+        methods="可用方法", method="方法", constructor="建構", common="共用的 `class` / `slot_class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。",
         output_note="以下是上面 Rust 範例的實際輸出（為了好讀加了縮排，實際輸出沒有換行）。",
         out_title="# 元件總覽", overview="元件總覽", intro_tables="## 元件列表",
         desc_col="說明", comp="元件", template_col="樣板函式",
@@ -165,7 +252,7 @@ T = {
     ),
     "en": dict(
         category="Category", template="Template function", rust="Rust usage", tmpl="Template usage", sig="Signature", output="Output",
-        methods="Methods", method="Method", constructor="Constructor", common="The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).",
+        methods="Methods", method="Method", constructor="Constructor", common="The shared `class` / `slot_class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).",
         output_note="This is the actual output of the Rust example above (indented for reading; the real output has no line breaks).",
         out_title="# Components", overview="Components", intro_tables="## Component list",
         desc_col="Description", comp="Component", template_col="Template function",
@@ -183,6 +270,42 @@ FIELD_BASE = {
 }
 
 
+SLOT_TEXT = {
+    "zh": dict(
+        title="調整內層樣式",
+        intro="`class`（樣板用 `attrs={\"class\": …}`）只加在根元素。要調整內層，用 `slot_class(插入點, class)`，樣板用 `slots={插入點: class}`，把 Tailwind class 加到下列元素上。沒有設定時，輸出跟 PHP 版完全相同。",
+        slot="插入點", element="加在", absent="（上方範例沒有輸出這一層）",
+        none="這個元件只有一層，用 `class`（樣板用 `attrs={\"class\": …}`）加 Tailwind class 即可。",
+        more="運作方式與注意事項見[樣板函式與屬性](./templates#調整內層樣式)。",
+    ),
+    "en": dict(
+        title="Styling inner layers",
+        intro="`class` (`attrs={\"class\": …}` in templates) only reaches the root element. To style an inner layer, add Tailwind classes with `slot_class(slot, classes)`, or `slots={slot: classes}` in templates, onto the elements below. Without them the output is exactly the PHP markup.",
+        slot="Slot", element="Added to", absent="(not in the example above)",
+        none="This component has a single layer: add Tailwind classes with `class` (`attrs={\"class\": …}` in templates).",
+        more="How it works and its caveats: [Template functions & attributes](./templates#styling-inner-layers).",
+    ),
+}
+
+
+def slot_section(lang, c, module_info, html):
+    t = SLOT_TEXT[lang]
+    _, slots = slots_of(module_info["module"], c["struct"])
+    out = [f"## {t['title']}\n\n"]
+    if not slots:
+        return out[0] + t["none"] + "\n\n"
+    out.append(t["intro"] + "\n\n")
+    out.append(f"| {t['slot']} | {t['element']} |\n|---|---|\n")
+    for name, cls in slots:
+        m = re.search(r'<([\w-]+)[^>]*\sclass="(?:[^"]* )?' + re.escape(cls) + r'(?: [^"]*)?"', html)
+        where = f"`<{m.group(1)} class=\"{cls}\">`" if m else f"`.{cls}` {t['absent']}"
+        out.append(f"| `{name}` | {where} |\n")
+    picks = shown_slots(c, slots)
+    jinja = with_slot_jinja(c["jinja"], module_info["template"], picks)
+    out.append(f"\n<<< @/../crates/cg-component/tests/wiki_examples.rs#{c['id']}-slots{{rust}}\n\n```jinja\n{jinja}\n```\n\n{t['more']}\n\n")
+    return "".join(out)
+
+
 def page(lang, c, cat, module_info):
     t = T[lang]
     cat_name = dict((k, (zh, en)) for k, zh, en in CATEGORIES)[c["category"]][0 if lang == "zh" else 1]
@@ -194,6 +317,7 @@ def page(lang, c, cat, module_info):
     out.append(f"## {t['tmpl']}\n\n```jinja\n{c['jinja']}\n```\n\n{t['sig']}：\n\n" if lang == "zh" else f"## {t['tmpl']}\n\n```jinja\n{c['jinja']}\n```\n\n{t['sig']}:\n\n")
     out.append(f"```text\n{template_signature(module_info['template'])}\n```\n\n{t['guide']}\n\n")
     out.append(f"## {t['output']}\n\n{t['output_note']}\n\n```html\n{html}\n```\n\n")
+    out.append(slot_section(lang, c, module_info, (HTML_DIR / f"{c['id']}.html").read_text()))
     notes = c.get("notes_zh" if lang == "zh" else "notes_en")
     if notes:
         out.append(notes + "\n\n")

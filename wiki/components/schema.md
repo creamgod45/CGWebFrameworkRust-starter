@@ -53,6 +53,10 @@ cg_schema(kind="entries", items=[], method=, action=, csrf=, multipart=, novalid
 </form>
 ```
 
+## 調整內層樣式
+
+這個元件只有一層，用 `class`（樣板用 `attrs={"class": …}`）加 Tailwind class 即可。
+
 ## 可用方法
 
 | 方法 |
@@ -94,4 +98,4 @@ cg_schema(kind="entries", items=[], method=, action=, csrf=, multipart=, novalid
 | `.find_page(slug: &str)` |
 | `.get_slug()` |
 
-共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。
+共用的 `class` / `slot_class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

@@ -43,6 +43,26 @@ cg_popover(trigger, body, id=, title=, label=, placement=, align=, width=, offse
 </div>
 ```
 
+## 調整內層樣式
+
+`class`（樣板用 `attrs={"class": …}`）只加在根元素。要調整內層，用 `slot_class(插入點, class)`，樣板用 `slots={插入點: class}`，把 Tailwind class 加到下列元素上。沒有設定時，輸出跟 PHP 版完全相同。
+
+| 插入點 | 加在 |
+|---|---|
+| `panel` | `<div class="cg-popover">` |
+| `header` | `<div class="cg-popover__header">` |
+| `title` | `<div class="cg-popover__title">` |
+| `close` | `<button class="cg-popover__close">` |
+| `content` | `<div class="cg-popover__content">` |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#popover-slots{rust}
+
+```jinja
+{{ cg_popover(cg_button("說明"), "這是說明內容", title="提示", slots={"panel": "p-4", "header": "p-4"}) }}
+```
+
+運作方式與注意事項見[樣板函式與屬性](./templates#調整內層樣式)。
+
 ## 可用方法
 
 | 方法 |
@@ -61,4 +81,4 @@ cg_popover(trigger, body, id=, title=, label=, placement=, align=, width=, offse
 | `.state_key(key: impl Into<String>)` |
 | `.scope(scope: impl Into<String>)` |
 
-共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。
+共用的 `class` / `slot_class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

@@ -34,6 +34,23 @@ This is the actual output of the Rust example above (indented for reading; the r
 </a>
 ```
 
+## Styling inner layers
+
+`class` (`attrs={"class": …}` in templates) only reaches the root element. To style an inner layer, add Tailwind classes with `slot_class(slot, classes)`, or `slots={slot: classes}` in templates, onto the elements below. Without them the output is exactly the PHP markup.
+
+| Slot | Added to |
+|---|---|
+| `label` | `<span class="cg-action__label">` |
+| `icon` | `.cg-icon` (not in the example above) |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#link-slots{rust}
+
+```jinja
+{{ cg_link("說明文件", "/docs", new_tab=true, slots={"label": "text-lg font-semibold"}) }}
+```
+
+How it works and its caveats: [Template functions & attributes](./templates#styling-inner-layers).
+
 ## Opening windows and calling Linker
 
 Link has the same interaction methods as [Button](./button#controlling-other-interactive-components) (PHP `HasActionInteraction`):
@@ -75,5 +92,6 @@ A disabled Link (`disabled=true`) renders a `<span>` and drops these interaction
 | `.opens_modal(key: &str)` |
 | `.closes_modal(key: &str)` |
 | `.linker_call(call: impl Into<LinkerCall>)` |
+| `.linker_bind(bindings: impl IntoIterator<Item = impl Into<LinkerCall>>)` |
 
-The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).
+The shared `class` / `slot_class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

@@ -50,6 +50,30 @@ This is the actual output of the Rust example above (indented for reading; the r
 </div>
 ```
 
+## Styling inner layers
+
+`class` (`attrs={"class": …}` in templates) only reaches the root element. To style an inner layer, add Tailwind classes with `slot_class(slot, classes)`, or `slots={slot: classes}` in templates, onto the elements below. Without them the output is exactly the PHP markup.
+
+| Slot | Added to |
+|---|---|
+| `backdrop` | `<div class="cg-modal-backdrop">` |
+| `panel` | `<div class="cg-modal-panel">` |
+| `head` | `<header class="cg-modal-head">` |
+| `heading` | `<div class="cg-modal-heading">` |
+| `title` | `<h2 class="cg-modal-title">` |
+| `description` | `.cg-modal-description` (not in the example above) |
+| `close` | `<button class="cg-modal-close">` |
+| `body` | `<div class="cg-modal-body">` |
+| `foot` | `.cg-modal-foot` (not in the example above) |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#modal-slots{rust}
+
+```jinja
+{{ cg_modal("confirm", title="確認刪除", body="確定要刪除這筆資料嗎？", slots={"backdrop": "p-4", "panel": "p-4"}) }}
+```
+
+How it works and its caveats: [Template functions & attributes](./templates#styling-inner-layers).
+
 ## Opening, closing and hiding
 
 Open and closed are client state; clicking makes no request. The modal's name is the state key: writing `true` opens it, `false` closes it.
@@ -103,4 +127,4 @@ When the server decides (for example closing after a successful submit), return 
 | `.open_button(label: impl Into<Content>)` |
 | `.body_id()` |
 
-The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).
+The shared `class` / `slot_class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

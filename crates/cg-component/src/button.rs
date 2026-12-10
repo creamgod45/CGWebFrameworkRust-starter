@@ -220,10 +220,46 @@ impl Button {
 }
 
 impl Component for Button {
+    fn write_html(&self, html: &mut String) {
+        let start = html.len();
+        self.write_layers(html);
+        crate::slots::apply(self, html, start);
+    }
+
+    fn slot_error(&self) -> Option<String> {
+        crate::slots::unknown(self)
+    }
+}
+
+impl crate::Slotted for Button {
+    const NAME: &'static str = "Button";
+    const ROOT: &'static str = "cg-button";
+    const SLOTS: &'static [crate::Slot] = &[("label", "cg-action__label"), ("icon", "cg-icon")];
+
+    fn slot_attributes(&self) -> &crate::Attributes {
+        &self.attributes
+    }
+
+    fn slot_attributes_mut(&mut self) -> &mut crate::Attributes {
+        &mut self.attributes
+    }
+}
+
+impl Button {
+    /// Appends classes (usually Tailwind utilities) to one inner layer; `Self::SLOTS` lists them.
+    ///
+    /// # Panics
+    ///
+    /// Panics when `slot` isn't one of this component's slots.
+    #[must_use]
+    pub fn slot_class(self, slot: &str, classes: &str) -> Self {
+        crate::Slotted::slot_class(self, slot, classes)
+    }
+
     /// # Panics
     ///
     /// Panics when [`validate`](Button::validate) fails, as the PHP view throws.
-    fn write_html(&self, html: &mut String) {
+    fn write_layers(&self, html: &mut String) {
         if let Err(message) = self.validate() {
             panic!("{message}");
         }

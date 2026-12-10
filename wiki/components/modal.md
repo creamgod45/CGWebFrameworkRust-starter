@@ -50,6 +50,30 @@ cg_modal(name, title=, description=, label=, variant=, body=, static_backdrop=, 
 </div>
 ```
 
+## 調整內層樣式
+
+`class`（樣板用 `attrs={"class": …}`）只加在根元素。要調整內層，用 `slot_class(插入點, class)`，樣板用 `slots={插入點: class}`，把 Tailwind class 加到下列元素上。沒有設定時，輸出跟 PHP 版完全相同。
+
+| 插入點 | 加在 |
+|---|---|
+| `backdrop` | `<div class="cg-modal-backdrop">` |
+| `panel` | `<div class="cg-modal-panel">` |
+| `head` | `<header class="cg-modal-head">` |
+| `heading` | `<div class="cg-modal-heading">` |
+| `title` | `<h2 class="cg-modal-title">` |
+| `description` | `.cg-modal-description` （上方範例沒有輸出這一層） |
+| `close` | `<button class="cg-modal-close">` |
+| `body` | `<div class="cg-modal-body">` |
+| `foot` | `.cg-modal-foot` （上方範例沒有輸出這一層） |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#modal-slots{rust}
+
+```jinja
+{{ cg_modal("confirm", title="確認刪除", body="確定要刪除這筆資料嗎？", slots={"backdrop": "p-4", "panel": "p-4"}) }}
+```
+
+運作方式與注意事項見[樣板函式與屬性](./templates#調整內層樣式)。
+
 ## 打開、關閉與隱藏
 
 開關是前端狀態，按下去不會發請求。Modal 的名稱就是狀態 key：寫入 `true` 打開，`false` 關閉。
@@ -103,4 +127,4 @@ Popover、Tabs、Carousel 也能用同樣方式從外面控制，見 [Button](./
 | `.open_button(label: impl Into<Content>)` |
 | `.body_id()` |
 
-共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。
+共用的 `class` / `slot_class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

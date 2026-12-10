@@ -39,6 +39,10 @@ cg_stack(items=[], direction=, gap=, align=, justify=, wrap=, attrs={})
 </div>
 ```
 
+## 調整內層樣式
+
+這個元件只有一層，用 `class`（樣板用 `attrs={"class": …}`）加 Tailwind class 即可。
+
 ## 可用方法
 
 | 方法 |
@@ -53,4 +57,4 @@ cg_stack(items=[], direction=, gap=, align=, justify=, wrap=, attrs={})
 | `.justify(justify: &str)` |
 | `.wrap(wrap: bool)` |
 
-共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。
+共用的 `class` / `slot_class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。

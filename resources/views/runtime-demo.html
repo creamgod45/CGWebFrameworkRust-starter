@@ -29,7 +29,7 @@
             {{ cg_button("顯示／隱藏說明", variant="ghost", toggles="hint") }}
         </div>
         <p data-state-show="hint" hidden>這段文字由 data-state-toggle 切換，沒有發出任何請求。</p>
-        {{ cg_modal("demoModal", title="示範視窗", body="按 Esc、點遮罩或右上角都可以關閉。") }}
+        {{ cg_modal("demoModal", title="示範視窗", body="按 Esc、點遮罩或右上角都可以關閉。", slots={"panel": "rounded-none", "title": "text-sky-700"}) }}
         {{ cg_drawer("demoDrawer", side="right", title="示範抽屜", body="抽屜的開關方式與視窗相同。") }}
     </section>
 

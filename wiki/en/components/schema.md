@@ -53,6 +53,10 @@ This is the actual output of the Rust example above (indented for reading; the r
 </form>
 ```
 
+## Styling inner layers
+
+This component has a single layer: add Tailwind classes with `class` (`attrs={"class": …}` in templates).
+
 ## Methods
 
 | Method |
@@ -94,4 +98,4 @@ This is the actual output of the Rust example above (indented for reading; the r
 | `.find_page(slug: &str)` |
 | `.get_slug()` |
 
-The shared `class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).
+The shared `class` / `slot_class` / `attribute` / `attributes` are covered in [Template functions & attributes](./templates).

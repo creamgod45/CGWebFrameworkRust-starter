@@ -37,6 +37,22 @@ cg_tooltip(trigger, text, id=, placement=, delay=, offset=, attrs={})
 </span>
 ```
 
+## 調整內層樣式
+
+`class`（樣板用 `attrs={"class": …}`）只加在根元素。要調整內層，用 `slot_class(插入點, class)`，樣板用 `slots={插入點: class}`，把 Tailwind class 加到下列元素上。沒有設定時，輸出跟 PHP 版完全相同。
+
+| 插入點 | 加在 |
+|---|---|
+| `bubble` | `<span class="cg-tooltip">` |
+
+<<< @/../crates/cg-component/tests/wiki_examples.rs#tooltip-slots{rust}
+
+```jinja
+{{ cg_tooltip(cg_button("?"), "點我看說明", placement="top", slots={"bubble": "p-4"}) }}
+```
+
+運作方式與注意事項見[樣板函式與屬性](./templates#調整內層樣式)。
+
 ## 可用方法
 
 | 方法 |
@@ -48,4 +64,4 @@ cg_tooltip(trigger, text, id=, placement=, delay=, offset=, attrs={})
 | `.delay(milliseconds: u16)` |
 | `.offset(pixels: u8)` |
 
-共用的 `class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。
+共用的 `class` / `slot_class` / `attribute` / `attributes` 見[樣板函式與屬性](./templates)。
