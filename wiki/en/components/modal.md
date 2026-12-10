@@ -19,10 +19,29 @@ A dialog window.
 Signature:
 
 ```text
-cg_modal(name, title=, description=, label=, variant=, body=, static_backdrop=, autofocus=, close_button=, attrs={})
+cg_modal(name, title=, description=, label=, variant=, body=, footer=, static_backdrop=, autofocus=, close_button=, attrs={})
 ```
 
 For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).
+
+## Content in a call block
+
+With many components inside, write the content in a `{% call %}…{% endcall %}` block; the output is the same as passing it as a parameter.
+
+```jinja
+{% call cg_modal("confirm-delete", title="刪除訂單") %}
+    <p>刪除後無法復原。</p>
+    {{ cg_text_input("reason", label="原因") }}
+    {% call cg_slot("footer") %}
+        {{ cg_button("取消", variant="ghost", closes="confirm-delete") }}
+        {{ cg_button("刪除", color="danger") }}
+    {% endcall %}
+{% endcall %}
+```
+
+Inside the block, `{% call cg_slot("name") %}…{% endcall %}` marks a named slot; everything else is the default slot. This component's named slots: `footer`.
+
+Rules and caveats: [Template functions & attributes](./templates#content-in-a-call-block).
 
 ## Output
 

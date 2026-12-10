@@ -19,10 +19,27 @@
 函式簽名：
 
 ```text
-cg_alert(message, title=, type=, icon=, dismissible=, close_label=, visibility_state=, scope=, actions=[], attrs={})
+cg_alert(message?, title=, type=, icon=, dismissible=, close_label=, visibility_state=, scope=, actions=[], attrs={})
 ```
 
 關於樣板的跳脫、`attrs` 與嚴格參數，見[樣板函式與屬性](./templates)。
+
+## 用 call 區塊放內容
+
+要放很多個元件時，可以把內容直接寫在 `{% call %}…{% endcall %}` 區塊裡，輸出跟用參數傳入相同。
+
+```jinja
+{% call cg_alert(title="已儲存", type="success") %}
+    變更已套用到 <strong>3</strong> 筆訂單。
+    {% call cg_slot("actions") %}
+        {{ cg_button("復原", variant="ghost", size="sm") }}
+    {% endcall %}
+{% endcall %}
+```
+
+區塊裡用 `{% call cg_slot("名稱") %}…{% endcall %}` 標出具名 slot，其餘內容是預設 slot。這個元件的具名 slot：`actions`。
+
+規則與注意事項見[樣板函式與屬性](./templates#用-call-區塊放內容)。
 
 ## 輸出
 

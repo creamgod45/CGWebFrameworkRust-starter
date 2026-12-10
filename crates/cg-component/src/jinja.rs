@@ -34,6 +34,7 @@ pub fn add_functions(environment: &mut Environment<'static>) {
     // Runtime helpers
     environment.add_function("cg_head", head);
     environment.add_function("cg_html_attrs", html_attrs);
+    environment.add_function("cg_slot", slot);
     environment.add_function("cg_render_object", render_object);
     environment.add_function("cg_linker_bind", linker_bind);
 
@@ -145,7 +146,7 @@ fn html_attrs(state: &State) -> Value {
 )]
 fn render_object(name: &str, allow: Option<Value>, kwargs: Kwargs) -> Result<Value, Error> {
     let keyword = kwargs.get::<Option<Value>>("allow")?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     let invalid = |message: String| Error::new(ErrorKind::InvalidOperation, message);
     if allow.is_some() && keyword.is_some() {
         return Err(invalid("cg_render_object 的 allow 只能給一次".to_owned()));
@@ -211,7 +212,7 @@ fn badge(label: Value, kwargs: Kwargs) -> Result<Value, Error> {
         badge = badge.rounded(rounded);
     }
     let attributes = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
 
     safe(badge.attributes(attributes))
 }
@@ -229,7 +230,7 @@ fn heading(text: Value, kwargs: Kwargs) -> Result<Value, Error> {
         heading = heading.description(description);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(heading.attributes(attrs))
 }
 
@@ -245,7 +246,7 @@ fn icon(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         icon = icon.label(label);
     }
     let attributes = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
 
     safe(icon.attributes(attributes))
 }
@@ -266,7 +267,7 @@ fn image(src: &str, kwargs: Kwargs) -> Result<Value, Error> {
         img = img.eager(eager);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(img.attributes(attrs))
 }
 
@@ -283,7 +284,7 @@ fn label(text: Value, kwargs: Kwargs) -> Result<Value, Error> {
         lbl = lbl.visually_hidden(hidden);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(lbl.attributes(attrs))
 }
 
@@ -297,17 +298,22 @@ fn separator(kwargs: Kwargs) -> Result<Value, Error> {
         sep = sep.orientation(orientation);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(sep.attributes(attrs))
 }
 
 /// `cg_stack(items=[], direction=, gap=, align=, justify=, wrap=, attrs={})`
-fn stack(kwargs: Kwargs) -> Result<Value, Error> {
+fn stack(state: &State, kwargs: Kwargs) -> Result<Value, Error> {
     let mut stack = Stack::new();
-    if let Some(items) = kwargs.get::<Option<Value>>("items")? {
+    let items = kwargs.get::<Option<Value>>("items")?;
+    let block = call_block(state, &kwargs, "cg_stack", ("items=", items.is_some()), &[])?;
+    if let Some(items) = items {
         for html in html_seq(&items)? {
             stack = stack.push_html(html);
         }
+    }
+    if let Some(html) = block.and_then(|block| block.body) {
+        stack = stack.push_html(html);
     }
     if let Some(direction) = kwargs.get::<Option<&str>>("direction")? {
         stack = stack.direction(direction);
@@ -330,7 +336,7 @@ fn stack(kwargs: Kwargs) -> Result<Value, Error> {
 }
 
 /// `cg_schema(kind="entries", items=[], method=, action=, csrf=, multipart=, novalidate=, attrs={})`
-fn schema(kwargs: Kwargs) -> Result<Value, Error> {
+fn schema(state: &State, kwargs: Kwargs) -> Result<Value, Error> {
     let mut schema = match kwargs.get::<Option<&str>>("kind")?.unwrap_or("entries") {
         "entries" => Schema::entries(),
         "actions" => Schema::actions(),
@@ -342,10 +348,15 @@ fn schema(kwargs: Kwargs) -> Result<Value, Error> {
             ));
         }
     };
-    if let Some(items) = kwargs.get::<Option<Value>>("items")? {
+    let items = kwargs.get::<Option<Value>>("items")?;
+    let block = call_block(state, &kwargs, "cg_schema", ("items=", items.is_some()), &[])?;
+    if let Some(items) = items {
         for html in html_seq(&items)? {
             schema = schema.push_html(html);
         }
+    }
+    if let Some(html) = block.and_then(|block| block.body) {
+        schema = schema.push_html(html);
     }
     if let Some(method) = kwargs.get::<Option<&str>>("method")? {
         schema = schema.method(method);
@@ -371,7 +382,7 @@ fn schema(kwargs: Kwargs) -> Result<Value, Error> {
 fn page(kwargs: Kwargs) -> Result<Value, Error> {
     let mut page = page_from(&kwargs)?;
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     page = page.attributes(attrs);
     safe(&page)
 }
@@ -425,7 +436,7 @@ fn cluster(kwargs: Kwargs) -> Result<Value, Error> {
         cluster = cluster.active_page(active);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(cluster.attributes(attrs))
 }
 
@@ -476,7 +487,7 @@ fn button(label: Value, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let interactions = interactions(&kwargs)?;
     let attributes = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
 
     let button = button.attributes(interactions).attributes(attributes);
     button.validate().map_err(invalid)?;
@@ -502,7 +513,7 @@ fn button_group(kwargs: Kwargs) -> Result<Value, Error> {
         group = group.label(label);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(group.attributes(attrs))
 }
 
@@ -551,7 +562,7 @@ fn dropdown_menu(label: Value, kwargs: Kwargs) -> Result<Value, Error> {
         menu = menu.open(open);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(menu.attributes(attrs))
 }
 
@@ -603,7 +614,7 @@ fn link(label: Value, url: &str, kwargs: Kwargs) -> Result<Value, Error> {
     }
     let interactions = interactions(&kwargs)?;
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(link.attributes(interactions).attributes(attrs))
 }
 
@@ -669,7 +680,7 @@ fn checkbox(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.checked(checked);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -689,7 +700,7 @@ fn color_picker(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.uppercase(uppercase);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -725,7 +736,7 @@ fn combobox(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.empty_message(empty);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -751,7 +762,7 @@ fn date_input(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.autocomplete(ac);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -780,7 +791,7 @@ fn date_picker(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.clearable(clearable);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -803,7 +814,7 @@ fn file_upload(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.max_size_kb(max_size_kb);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -907,7 +918,7 @@ fn file_drop(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     for (slot, classes) in slots(&kwargs)? {
         drop = crate::Slotted::try_slot_class(drop, &slot, &classes).map_err(invalid)?;
     }
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(drop)
 }
 
@@ -918,7 +929,7 @@ fn radio_button(name: &str, value: &str, kwargs: Kwargs) -> Result<Value, Error>
         field = field.checked(checked);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -938,7 +949,7 @@ fn rating(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.clearable(clearable);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -967,7 +978,7 @@ fn rich_text_editor(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.tools(parsed);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -987,7 +998,7 @@ fn search_input(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.submit_label(submit_label);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -1017,7 +1028,7 @@ fn segmented_control(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.block(block);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -1045,7 +1056,7 @@ fn select(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.multiple(multiple);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -1072,7 +1083,7 @@ fn slider(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.unit(suffix.unwrap_or(""), prefix.unwrap_or(""));
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -1095,7 +1106,7 @@ fn text_area(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.max_length(max_length);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -1133,7 +1144,7 @@ fn text_input(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.input_mode(mode);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -1163,7 +1174,7 @@ fn toggle(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         field = field.inline(inline);
     }
     apply_field_kwargs!(field, kwargs);
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(&field)
 }
 
@@ -1203,7 +1214,7 @@ fn accordion(kwargs: Kwargs) -> Result<Value, Error> {
         acc = acc.group_name(group);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(acc.attributes(attrs))
 }
 
@@ -1261,7 +1272,7 @@ fn chart(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         chart = chart.driver(driver);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(chart.attributes(attrs))
 }
 
@@ -1312,7 +1323,7 @@ fn item_list(kwargs: Kwargs) -> Result<Value, Error> {
         list = list.label(label);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(list.attributes(attrs))
 }
 
@@ -1372,7 +1383,7 @@ fn table(kwargs: Kwargs) -> Result<Value, Error> {
         table = table.sticky_header(sticky);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(table.attributes(attrs))
 }
 
@@ -1417,7 +1428,7 @@ fn tabs(kwargs: Kwargs) -> Result<Value, Error> {
         tabs = tabs.scope(scope);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(tabs.attributes(attrs))
 }
 
@@ -1477,7 +1488,7 @@ fn tree_view(kwargs: Kwargs) -> Result<Value, Error> {
         tree = tree.scope(scope);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(tree.attributes(attrs))
 }
 
@@ -1485,9 +1496,21 @@ fn tree_view(kwargs: Kwargs) -> Result<Value, Error> {
 // Feedback
 // ============================================================================
 
-/// `cg_alert(message, title=, type=, icon=, dismissible=, close_label=, visibility_state=, scope=, actions=[], attrs={})`
-fn alert(message: Value, kwargs: Kwargs) -> Result<Value, Error> {
-    let mut alert = Alert::new(content(&message));
+/// `cg_alert(message?, title=, type=, icon=, dismissible=, close_label=, visibility_state=, scope=, actions=[], attrs={})`
+fn alert(state: &State, message: Option<Value>, kwargs: Kwargs) -> Result<Value, Error> {
+    let message = message.filter(|message| !message.is_none() && !message.is_undefined());
+    let mut block = call_block(state, &kwargs, "cg_alert", ("message", message.is_some()), &["actions"])?;
+    let message = match (message, block.as_mut().and_then(|block| block.body.take())) {
+        (Some(message), _) => content(&message),
+        (None, Some(html)) => Content::Html(html),
+        (None, None) => {
+            return Err(invalid("cg_alert 需要 message 或 {% call %} 區塊內容。".to_owned()));
+        }
+    };
+    let mut alert = Alert::new(message);
+    if let Some(actions) = block.as_mut().and_then(|block| block.take("actions")) {
+        alert = alert.push_action_html(actions);
+    }
     if let Some(title) = kwargs.get::<Option<Value>>("title")? {
         alert = alert.title(content(&title));
     }
@@ -1525,9 +1548,27 @@ fn alert(message: Value, kwargs: Kwargs) -> Result<Value, Error> {
     safe(alert.attributes(attrs))
 }
 
-/// `cg_callout(message, title=, type=, icon=, dismissible=, close_label=, visibility_state=, actions=[], attrs={})`
-fn callout(message: Value, kwargs: Kwargs) -> Result<Value, Error> {
-    let mut callout = Callout::new(content(&message));
+/// `cg_callout(message?, title=, type=, icon=, dismissible=, close_label=, visibility_state=, actions=[], attrs={})`
+fn callout(state: &State, message: Option<Value>, kwargs: Kwargs) -> Result<Value, Error> {
+    let message = message.filter(|message| !message.is_none() && !message.is_undefined());
+    let mut block = call_block(
+        state,
+        &kwargs,
+        "cg_callout",
+        ("message", message.is_some()),
+        &["actions"],
+    )?;
+    let message = match (message, block.as_mut().and_then(|block| block.body.take())) {
+        (Some(message), _) => content(&message),
+        (None, Some(html)) => Content::Html(html),
+        (None, None) => {
+            return Err(invalid("cg_callout 需要 message 或 {% call %} 區塊內容。".to_owned()));
+        }
+    };
+    let mut callout = Callout::new(message);
+    if let Some(actions) = block.as_mut().and_then(|block| block.take("actions")) {
+        callout = callout.push_action_html(actions);
+    }
     if let Some(title) = kwargs.get::<Option<Value>>("title")? {
         callout = callout.title(content(&title));
     }
@@ -1604,7 +1645,7 @@ fn toast(message: Value, kwargs: Kwargs) -> Result<Value, Error> {
         }
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(toast.attributes(attrs))
 }
 
@@ -1641,7 +1682,7 @@ fn breadcrumbs(kwargs: Kwargs) -> Result<Value, Error> {
         bc = bc.separator(content(&sep));
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(bc.attributes(attrs))
 }
 
@@ -1701,7 +1742,7 @@ fn navigation(kwargs: Kwargs) -> Result<Value, Error> {
         nav = nav.group_name(group);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(nav.attributes(attrs))
 }
 
@@ -1724,7 +1765,7 @@ fn pagination(current_page: u64, last_page: u64, base_url: &str, kwargs: Kwargs)
         pag = pag.hide_when_single_page(hide);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(pag.attributes(attrs))
 }
 
@@ -1764,7 +1805,7 @@ fn progress_bar(label: &str, kwargs: Kwargs) -> Result<Value, Error> {
         bar = bar.size(size);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(bar.attributes(attrs))
 }
 
@@ -1794,7 +1835,7 @@ fn progress_indicator(label: &str, kwargs: Kwargs) -> Result<Value, Error> {
         pi = pi.size(size);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(pi.attributes(attrs))
 }
 
@@ -1821,7 +1862,7 @@ fn skeleton(kwargs: Kwargs) -> Result<Value, Error> {
         sk = sk.decorative(decorative);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(sk.attributes(attrs))
 }
 
@@ -1839,7 +1880,7 @@ fn spinner(kwargs: Kwargs) -> Result<Value, Error> {
         sp = sp.decorative(decorative);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(sp.attributes(attrs))
 }
 
@@ -1884,7 +1925,7 @@ fn stepper(kwargs: Kwargs) -> Result<Value, Error> {
         stepper = stepper.numbered(numbered);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(stepper.attributes(attrs))
 }
 
@@ -1917,12 +1958,12 @@ fn avatar(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
         av = av.decorative(decorative);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(av.attributes(attrs))
 }
 
 /// `cg_card(title=, description=, body=, key=, url=, image=, color=, heading_level=, collapsible=, collapsed=, attrs={})`
-fn card(kwargs: Kwargs) -> Result<Value, Error> {
+fn card(state: &State, kwargs: Kwargs) -> Result<Value, Error> {
     let mut card = Card::new();
     if let Some(key) = kwargs.get::<Option<&str>>("key")? {
         card = card.key(key);
@@ -1933,8 +1974,18 @@ fn card(kwargs: Kwargs) -> Result<Value, Error> {
     if let Some(desc) = kwargs.get::<Option<Value>>("description")? {
         card = card.description(content(&desc));
     }
-    if let Some(body) = kwargs.get::<Option<Value>>("body")? {
+    let body = kwargs.get::<Option<Value>>("body")?;
+    let mut block = call_block(state, &kwargs, "cg_card", ("body=", body.is_some()), &["actions"])?;
+    if let Some(body) = body {
         card = card.body(content(&body));
+    }
+    if let Some(block) = block.as_mut() {
+        if let Some(body) = block.body.take() {
+            card = card.push(body);
+        }
+        if let Some(actions) = block.take("actions") {
+            card = card.push_action(actions);
+        }
     }
     if let Some(url) = kwargs.get::<Option<&str>>("url")? {
         card = card.url(url);
@@ -2006,7 +2057,7 @@ fn carousel(kwargs: Kwargs) -> Result<Value, Error> {
         carousel = carousel.scope(scope);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(carousel.attributes(attrs))
 }
 
@@ -2045,7 +2096,7 @@ fn file(name: Value, url: &str, kwargs: Kwargs) -> Result<Value, Error> {
         f = f.disabled(disabled);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(f.attributes(attrs))
 }
 
@@ -2066,7 +2117,7 @@ fn quote(text: Value, kwargs: Kwargs) -> Result<Value, Error> {
         q = q.size(size);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(q.attributes(attrs))
 }
 
@@ -2095,7 +2146,7 @@ fn sound(src: &str, kwargs: Kwargs) -> Result<Value, Error> {
         s = s.transcript(content(&transcript), None, false);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(s.attributes(attrs))
 }
 
@@ -2135,7 +2186,7 @@ fn video(src: &str, kwargs: Kwargs) -> Result<Value, Error> {
         v = v.dimensions(width, height);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(v.attributes(attrs))
 }
 
@@ -2143,8 +2194,8 @@ fn video(src: &str, kwargs: Kwargs) -> Result<Value, Error> {
 // Overlay
 // ============================================================================
 
-/// `cg_drawer(name, side=, title=, description=, label=, body=, static_backdrop=, close_button=, attrs={})`
-fn drawer(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
+/// `cg_drawer(name, side=, title=, description=, label=, body=, footer=, static_backdrop=, close_button=, attrs={})`
+fn drawer(state: &State, name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     let mut d = Drawer::new(name);
     if let Some(side) = kwargs.get::<Option<&str>>("side")? {
         d = d.side(side);
@@ -2158,8 +2209,22 @@ fn drawer(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     if let Some(label) = kwargs.get::<Option<&str>>("label")? {
         d = d.label(label);
     }
-    if let Some(body) = kwargs.get::<Option<Value>>("body")? {
+    let body = kwargs.get::<Option<Value>>("body")?;
+    let footer = kwargs.get::<Option<Value>>("footer")?;
+    let mut block = call_block(state, &kwargs, "cg_drawer", ("body=", body.is_some()), &["footer"])?;
+    if let Some(body) = body {
         d = d.body(content(&body));
+    }
+    if let Some(footer) = footer {
+        d = d.push_footer(Html::raw(content(&footer).to_markup().into_owned()));
+    }
+    if let Some(block) = block.as_mut() {
+        if let Some(body) = block.body.take() {
+            d = d.push(body);
+        }
+        if let Some(footer) = block.take("footer") {
+            d = d.push_footer(footer);
+        }
     }
     if let Some(is_static) = kwargs.get::<Option<bool>>("static_backdrop")? {
         d = d.static_backdrop(is_static);
@@ -2172,8 +2237,8 @@ fn drawer(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     safe(d.attributes(attrs))
 }
 
-/// `cg_modal(name, title=, description=, label=, variant=, body=, static_backdrop=, autofocus=, close_button=, attrs={})`
-fn modal(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
+/// `cg_modal(name, title=, description=, label=, variant=, body=, footer=, static_backdrop=, autofocus=, close_button=, attrs={})`
+fn modal(state: &State, name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     let mut m = Modal::new(name);
     if let Some(title) = kwargs.get::<Option<Value>>("title")? {
         m = m.title(content(&title));
@@ -2187,8 +2252,22 @@ fn modal(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     if let Some(variant) = kwargs.get::<Option<&str>>("variant")? {
         m = m.variant(variant);
     }
-    if let Some(body) = kwargs.get::<Option<Value>>("body")? {
+    let body = kwargs.get::<Option<Value>>("body")?;
+    let footer = kwargs.get::<Option<Value>>("footer")?;
+    let mut block = call_block(state, &kwargs, "cg_modal", ("body=", body.is_some()), &["footer"])?;
+    if let Some(body) = body {
         m = m.body(content(&body));
+    }
+    if let Some(footer) = footer {
+        m = m.push_footer(Html::raw(content(&footer).to_markup().into_owned()));
+    }
+    if let Some(block) = block.as_mut() {
+        if let Some(body) = block.body.take() {
+            m = m.push(body);
+        }
+        if let Some(footer) = block.take("footer") {
+            m = m.push_footer(footer);
+        }
     }
     if let Some(is_static) = kwargs.get::<Option<bool>>("static_backdrop")? {
         m = m.static_backdrop(is_static);
@@ -2204,9 +2283,16 @@ fn modal(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     safe(m.attributes(attrs))
 }
 
-/// `cg_popover(trigger, body, id=, title=, label=, placement=, align=, width=, offset=, open=, dismissible=, close_label=, state_key=, scope=, attrs={})`
-fn popover(trigger: Value, body: Value, kwargs: Kwargs) -> Result<Value, Error> {
-    let mut p = Popover::with_trigger_html(Html::raw(trigger.to_string()), content(&body));
+/// `cg_popover(trigger, body?, id=, title=, label=, placement=, align=, width=, offset=, open=, dismissible=, close_label=, state_key=, scope=, attrs={})`
+fn popover(state: &State, trigger: Value, body: Option<Value>, kwargs: Kwargs) -> Result<Value, Error> {
+    let body = body.filter(|body| !body.is_none() && !body.is_undefined());
+    let block = call_block(state, &kwargs, "cg_popover", ("body", body.is_some()), &[])?;
+    let body = match (body, block.and_then(|block| block.body)) {
+        (Some(body), _) => content(&body),
+        (None, Some(html)) => Content::Html(html),
+        (None, None) => return Err(invalid("cg_popover 需要 body 或 {% call %} 區塊內容。".to_owned())),
+    };
+    let mut p = Popover::with_trigger_html(Html::raw(trigger.to_string()), body);
     if let Some(id) = kwargs.get::<Option<&str>>("id")? {
         p = p.id(id);
     }
@@ -2261,7 +2347,7 @@ fn tooltip(trigger: Value, text: &str, kwargs: Kwargs) -> Result<Value, Error> {
         tt = tt.offset(offset);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(tt.attributes(attrs))
 }
 
@@ -2270,12 +2356,17 @@ fn tooltip(trigger: Value, text: &str, kwargs: Kwargs) -> Result<Value, Error> {
 // ============================================================================
 
 /// `cg_field_set(legend, items=[], description=, description_id=, disabled=, hide_legend=, columns=, attrs={})`
-fn field_set(legend: Value, kwargs: Kwargs) -> Result<Value, Error> {
+fn field_set(state: &State, legend: Value, kwargs: Kwargs) -> Result<Value, Error> {
     let mut fs = FieldSet::new(content(&legend));
-    if let Some(items) = kwargs.get::<Option<Value>>("items")? {
+    let items = kwargs.get::<Option<Value>>("items")?;
+    let block = call_block(state, &kwargs, "cg_field_set", ("items=", items.is_some()), &[])?;
+    if let Some(items) = items {
         for html in html_seq(&items)? {
             fs = fs.push_html(html);
         }
+    }
+    if let Some(html) = block.and_then(|block| block.body) {
+        fs = fs.push_html(html);
     }
     if let Some(desc) = kwargs.get::<Option<Value>>("description")? {
         fs = fs.description(content(&desc));
@@ -2310,7 +2401,7 @@ fn footer(kwargs: Kwargs) -> Result<Value, Error> {
         f = f.bordered(bordered);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(f.attributes(attrs))
 }
 
@@ -2334,7 +2425,7 @@ fn header(kwargs: Kwargs) -> Result<Value, Error> {
         h = h.compact(compact);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(h.attributes(attrs))
 }
 
@@ -2360,7 +2451,7 @@ fn hero(title: Value, kwargs: Kwargs) -> Result<Value, Error> {
         h = h.tone(tone);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(h.attributes(attrs))
 }
 
@@ -2378,7 +2469,7 @@ fn skip_link(target: &str, kwargs: Kwargs) -> Result<Value, Error> {
         link = link.position(position);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(link.attributes(attrs))
 }
 
@@ -2392,13 +2483,127 @@ fn visually_hidden(text: Value, kwargs: Kwargs) -> Result<Value, Error> {
         vh = vh.focusable(focusable);
     }
     let attrs = attributes(&kwargs)?;
-    kwargs.assert_all_used()?;
+    finish(&kwargs)?;
     safe(vh.attributes(attrs))
 }
 
 // ============================================================================
 // Helpers
 // ============================================================================
+
+// ============================================================================
+// Call blocks and content slots
+// ============================================================================
+
+/// Template functions that take a `{% call %}` block, for the error other functions give.
+const BLOCK_FUNCTIONS: &str =
+    "cg_card, cg_modal, cg_drawer, cg_popover, cg_alert, cg_callout, cg_field_set, cg_stack, cg_schema";
+
+/// `kwargs.assert_all_used()`, with a readable error when a `{% call %}` block reaches a function
+/// that has nowhere to put it.
+fn finish(kwargs: &Kwargs) -> Result<(), Error> {
+    if kwargs.has("caller") {
+        return Err(invalid(format!(
+            "這個樣板函式不接受 {{% call %}} 區塊；可以放區塊的有：{BLOCK_FUNCTIONS}。"
+        )));
+    }
+    kwargs.assert_all_used()
+}
+
+const SLOT_FRAMES: &str = "cg_component.slot_frames";
+
+/// Named slots collected while a container's call block runs; one frame per open container, so a
+/// card inside a drawer gets its own slots.
+#[derive(Debug, Default)]
+struct SlotFrames(std::sync::Mutex<Vec<Vec<(String, String)>>>);
+
+impl laravel::view::minijinja::value::Object for SlotFrames {}
+
+fn slot_frames(state: &State) -> std::sync::Arc<SlotFrames> {
+    state.get_or_set_temp_object(SLOT_FRAMES, SlotFrames::default)
+}
+
+/// What a container's call block produced: the default slot and the named ones, in order.
+struct Block {
+    body: Option<Html>,
+    named: Vec<(String, String)>,
+}
+
+impl Block {
+    fn take(&mut self, name: &str) -> Option<Html> {
+        let mut html = String::new();
+        self.named.retain(|(slot, content)| {
+            if slot == name {
+                html.push_str(content);
+                false
+            } else {
+                true
+            }
+        });
+        (!html.is_empty()).then(|| Html::raw(html))
+    }
+}
+
+/// Runs the `{% call %}` block given to `function` once. `named` lists the `cg_slot` names it
+/// takes; `keyword` is the parameter the default slot replaces, which can't be given as well.
+fn call_block(
+    state: &State,
+    kwargs: &Kwargs,
+    function: &str,
+    keyword: (&str, bool),
+    named: &[&str],
+) -> Result<Option<Block>, Error> {
+    let Some(caller) = kwargs.get::<Option<Value>>("caller")? else {
+        return Ok(None);
+    };
+    let frames = slot_frames(state);
+    lock(&frames).push(Vec::new());
+    let rendered = caller.call(state, &[]);
+    let collected = lock(&frames).pop().unwrap_or_default();
+    let body = rendered?.to_string();
+
+    if let Some((unknown, _)) = collected.iter().find(|(slot, _)| !named.contains(&slot.as_str())) {
+        return Err(invalid(if named.is_empty() {
+            format!("{function} 沒有具名 slot [{unknown}]；內容直接寫在區塊裡即可。")
+        } else {
+            format!("{function} 沒有 slot [{unknown}]；可用：{}。", named.join(", "))
+        }));
+    }
+    let body = (!body.trim().is_empty()).then(|| Html::raw(body));
+    let (name, given) = keyword;
+    if body.is_some() && given {
+        return Err(invalid(format!(
+            "{function} 的 {name} 和 {{% call %}} 區塊內容只能擇一。"
+        )));
+    }
+    Ok(Some(Block { body, named: collected }))
+}
+
+fn lock(frames: &SlotFrames) -> std::sync::MutexGuard<'_, Vec<Vec<(String, String)>>> {
+    frames.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// `{% call cg_slot("footer") %}…{% endcall %}` inside a container's call block: puts the content
+/// into that container's named slot (Blade `<x-slot name="footer">`) and outputs nothing here.
+fn slot(state: &State, name: &str, kwargs: Kwargs) -> Result<Value, Error> {
+    let Some(caller) = kwargs.get::<Option<Value>>("caller")? else {
+        return Err(invalid(format!(
+            "cg_slot 要寫成 {{% call cg_slot(\"{name}\") %}}…{{% endcall %}}。"
+        )));
+    };
+    kwargs.assert_all_used()?;
+    let frames = slot_frames(state);
+    if lock(&frames).is_empty() {
+        return Err(invalid(format!(
+            "cg_slot 只能放在元件的 {{% call %}} 區塊裡，例如 {BLOCK_FUNCTIONS}。"
+        )));
+    }
+    let html = caller.call(state, &[])?.to_string();
+    if let Some(frame) = lock(&frames).last_mut() {
+        frame.push((name.to_owned(), html));
+    }
+    Ok(Value::from_safe_string(String::new()))
+}
 
 fn safe(component: impl Component) -> Result<Value, Error> {
     if let Some(message) = component.slot_error() {

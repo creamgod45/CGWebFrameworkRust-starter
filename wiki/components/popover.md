@@ -19,10 +19,24 @@
 函式簽名：
 
 ```text
-cg_popover(trigger, body, id=, title=, label=, placement=, align=, width=, offset=, open=, dismissible=, close_label=, state_key=, scope=, attrs={})
+cg_popover(trigger, body?, id=, title=, label=, placement=, align=, width=, offset=, open=, dismissible=, close_label=, state_key=, scope=, attrs={})
 ```
 
 關於樣板的跳脫、`attrs` 與嚴格參數，見[樣板函式與屬性](./templates)。
+
+## 用 call 區塊放內容
+
+要放很多個元件時，可以把內容直接寫在 `{% call %}…{% endcall %}` 區塊裡，輸出跟用參數傳入相同。
+
+```jinja
+{% call cg_popover(cg_button("說明"), title="運費") %}
+    <p>滿 NT$1,000 免運，離島另計。</p>
+{% endcall %}
+```
+
+這個元件沒有具名 slot，區塊內容全部放進主要內容。
+
+規則與注意事項見[樣板函式與屬性](./templates#用-call-區塊放內容)。
 
 ## 輸出
 

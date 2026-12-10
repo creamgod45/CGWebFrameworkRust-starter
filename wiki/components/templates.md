@@ -20,6 +20,7 @@
 | `cg_badge(label, …)` | `color`、`size`、`icon`、`rounded`、`attrs` | [Badge](./badge) |
 | `cg_button(label, …)` | `color`、`size`、`variant`、`icon`、`icon_position`、`icon_only`、`disabled`、`type`、`name`、`value`、`opens`、`closes`、`toggles`、`state_set`、`linker_call`、`linker_bind`、`attrs` | [Button](./button) |
 | `cg_icon(name, …)` | `size`、`label`、`attrs` | [Icon](./icon) |
+| `cg_slot(name)` | 只能寫成 `{% call cg_slot("footer") %}…{% endcall %}`，放在容器元件的 call 區塊裡 | 把內容放進該元件的具名 slot，見[用 call 區塊放內容](#用-call-區塊放內容) |
 | `cg_head()` | — | 版型 `<head>` 用：CSRF、render token、端點 meta 標籤 |
 | `cg_html_attrs()` | — | 版型 `<html>` 用：` data-cg-endpoints="m-…"` |
 | `cg_render_object(name, allow)` | `allow`：`render`、`state:read`、`state:write` 的清單 | PHP `@renderObject`：` data-render-blade-object="…" data-render-allow="…"` |
@@ -104,6 +105,57 @@ assert_eq!(attrs.render(&["base"]), r#" class="base extra more" data-x="2" hidde
 1. 元件自己的 class（`render` 的參數）
 2. 你加的 class，依加入順序
 3. 其他屬性，依第一次設定的順序
+
+## 用 call 區塊放內容
+
+容器元件要放很多個元件時，可以直接把內容寫在 `{% call %}…{% endcall %}` 區塊裡，不必先用 `{% set %}` 組好再傳給 `body=`。區塊裡用 `cg_slot` 標出具名 slot，用法跟 Blade 的 `<x-slot name="footer">` 一樣：
+
+```jinja
+{% call cg_drawer("filters", side="right", title="篩選") %}
+    {# 沒有標記的內容是預設 slot（body） #}
+    {{ cg_text_input("q", label="關鍵字") }}
+    {{ cg_date_input("from", label="開始日期") }}
+
+    {# 具名 slot #}
+    {% call cg_slot("footer") %}
+        {{ cg_button("取消", variant="ghost", closes="filters") }}
+        {{ cg_button("套用", type="submit") }}
+    {% endcall %}
+{% endcall %}
+```
+
+| 函式 | 預設 slot 放到 | 具名 slot |
+|---|---|---|
+| `cg_card` | 內容（`body`） | `actions` |
+| `cg_modal`、`cg_drawer` | 內容（`body`） | `footer` |
+| `cg_alert`、`cg_callout` | 訊息（`message`，有區塊時可以省略） | `actions` |
+| `cg_popover` | 內容（第二個參數 `body`，有區塊時可以省略） | — |
+| `cg_field_set`、`cg_stack`、`cg_schema` | 子內容（跟 `items=` 一樣） | — |
+
+區塊裡可以用迴圈、外層變數，也可以再包另一個容器元件。`cg_slot` 一律交給最近的那一層，所以卡片的 `actions` 不會跑到外面抽屜的 `footer`。
+
+不用區塊時，`cg_modal` / `cg_drawer` 也可以用 `footer=` 傳底部內容，通常搭配 `{% set %}`：
+
+```jinja
+{% set actions %}{{ cg_button("取消") }}{{ cg_button("套用", type="submit") }}{% endset %}
+{{ cg_drawer("filters", title="篩選", body=fields, footer=actions) }}
+```
+
+規則：
+
+| 情況 | 結果 |
+|---|---|
+| 同時給參數（`body=`、`message`、`items=`）和區塊裡的預設內容 | 錯誤，內容不會被默默蓋掉。區塊裡只放具名 slot 時，`body=` 照常可用 |
+| 同一個具名 slot 出現多次 | 依出現順序接在一起 |
+| `cg_slot` 名稱打錯 | 錯誤，列出這個元件的具名 slot |
+| `cg_slot` 放在容器的 call 區塊外面，或寫成 `{{ cg_slot(...) }}` | 錯誤 |
+| 對不接受區塊的函式用 call，例如 `{% call cg_badge(…) %}` | 錯誤，列出接受區塊的函式 |
+| 區塊只有空白 | 視為沒有內容 |
+
+- 區塊只執行一次。具名 slot 在原位置不輸出任何東西。
+- 區塊內容當成 HTML 放進元件，跟 `{% set %}` 擷取的內容一樣。區塊裡用 `{{ }}` 輸出的一般變數照樣會跳脫。
+- 想把同一段內容用在很多頁，用 `{% macro %}` 定義，再在區塊裡呼叫。
+- 這裡的「slot」是放內容的位置。上一節的 `slot_class` / `slots={…}` 是「調整內層樣式」的插入點，兩者不同。
 
 ## 調整內層樣式
 

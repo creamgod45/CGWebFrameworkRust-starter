@@ -24,6 +24,24 @@ cg_card(title=, description=, body=, key=, url=, image=, color=, heading_level=,
 
 For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).
 
+## Content in a call block
+
+With many components inside, write the content in a `{% call %}…{% endcall %}` block; the output is the same as passing it as a parameter.
+
+```jinja
+{% call cg_card(title="方案") %}
+    <p>適合小型團隊</p>
+    {{ cg_badge("熱門", color="success") }}
+    {% call cg_slot("actions") %}
+        {{ cg_button("選擇方案") }}
+    {% endcall %}
+{% endcall %}
+```
+
+Inside the block, `{% call cg_slot("name") %}…{% endcall %}` marks a named slot; everything else is the default slot. This component's named slots: `actions`.
+
+Rules and caveats: [Template functions & attributes](./templates#content-in-a-call-block).
+
 ## Output
 
 This is the actual output of the Rust example above (indented for reading; the real output has no line breaks).

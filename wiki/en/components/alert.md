@@ -19,10 +19,27 @@ An inline alert or status message.
 Signature:
 
 ```text
-cg_alert(message, title=, type=, icon=, dismissible=, close_label=, visibility_state=, scope=, actions=[], attrs={})
+cg_alert(message?, title=, type=, icon=, dismissible=, close_label=, visibility_state=, scope=, actions=[], attrs={})
 ```
 
 For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).
+
+## Content in a call block
+
+With many components inside, write the content in a `{% call %}…{% endcall %}` block; the output is the same as passing it as a parameter.
+
+```jinja
+{% call cg_alert(title="已儲存", type="success") %}
+    變更已套用到 <strong>3</strong> 筆訂單。
+    {% call cg_slot("actions") %}
+        {{ cg_button("復原", variant="ghost", size="sm") }}
+    {% endcall %}
+{% endcall %}
+```
+
+Inside the block, `{% call cg_slot("name") %}…{% endcall %}` marks a named slot; everything else is the default slot. This component's named slots: `actions`.
+
+Rules and caveats: [Template functions & attributes](./templates#content-in-a-call-block).
 
 ## Output
 

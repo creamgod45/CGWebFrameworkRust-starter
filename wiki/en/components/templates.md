@@ -20,6 +20,7 @@ With a bare MiniJinja `Environment` (in tests, say), use `cg_component::jinja::a
 | `cg_badge(label, …)` | `color`, `size`, `icon`, `rounded`, `attrs` | [Badge](./badge) |
 | `cg_button(label, …)` | `color`, `size`, `variant`, `icon`, `icon_position`, `icon_only`, `disabled`, `type`, `name`, `value`, `opens`, `closes`, `toggles`, `state_set`, `linker_call`, `linker_bind`, `attrs` | [Button](./button) |
 | `cg_icon(name, …)` | `size`, `label`, `attrs` | [Icon](./icon) |
+| `cg_slot(name)` | Only as `{% call cg_slot("footer") %}…{% endcall %}` inside a container's call block | Puts the content into that component's named slot; see [Content in a call block](#content-in-a-call-block) |
 | `cg_head()` | — | For the layout's `<head>`: CSRF, render token and endpoint meta tags |
 | `cg_html_attrs()` | — | For the layout's `<html>`: ` data-cg-endpoints="m-…"` |
 | `cg_render_object(name, allow)` | `allow`: a list of `render`, `state:read`, `state:write` | PHP `@renderObject`: ` data-render-blade-object="…" data-render-allow="…"` |
@@ -104,6 +105,57 @@ A component's `.attribute(..)`, `.class(..)` and `.attributes(..)` all wrap this
 1. The component's own classes (the `render` argument)
 2. The classes you add, in the order added
 3. Other attributes, in the order first set
+
+## Content in a call block
+
+When a container holds many components, write its content in a `{% call %}…{% endcall %}` block instead of building it with `{% set %}` and passing `body=`. Inside the block, `cg_slot` marks named slots, like Blade's `<x-slot name="footer">`:
+
+```jinja
+{% call cg_drawer("filters", side="right", title="Filters") %}
+    {# unmarked content is the default slot (body) #}
+    {{ cg_text_input("q", label="Keyword") }}
+    {{ cg_date_input("from", label="From") }}
+
+    {# a named slot #}
+    {% call cg_slot("footer") %}
+        {{ cg_button("Cancel", variant="ghost", closes="filters") }}
+        {{ cg_button("Apply", type="submit") }}
+    {% endcall %}
+{% endcall %}
+```
+
+| Function | Default slot goes to | Named slots |
+|---|---|---|
+| `cg_card` | Content (`body`) | `actions` |
+| `cg_modal`, `cg_drawer` | Content (`body`) | `footer` |
+| `cg_alert`, `cg_callout` | Message (`message`, optional with a block) | `actions` |
+| `cg_popover` | Content (the second parameter `body`, optional with a block) | — |
+| `cg_field_set`, `cg_stack`, `cg_schema` | Children (like `items=`) | — |
+
+Blocks can use loops and outer variables and can nest other containers. A `cg_slot` always goes to the nearest container, so a card's `actions` never lands in the surrounding drawer's `footer`.
+
+Without a block, `cg_modal` / `cg_drawer` also take the footer as `footer=`, usually from `{% set %}`:
+
+```jinja
+{% set actions %}{{ cg_button("Cancel") }}{{ cg_button("Apply", type="submit") }}{% endset %}
+{{ cg_drawer("filters", title="Filters", body=fields, footer=actions) }}
+```
+
+Rules:
+
+| Case | Result |
+|---|---|
+| Both the parameter (`body=`, `message`, `items=`) and default content in the block | Error, so nothing is silently replaced. A block holding only named slots still works with `body=` |
+| The same named slot several times | Joined in order |
+| A misspelt `cg_slot` name | Error listing the component's named slots |
+| `cg_slot` outside a container's call block, or written as `{{ cg_slot(...) }}` | Error |
+| A call block on a function that doesn't take one, such as `{% call cg_badge(…) %}` | Error listing the functions that do |
+| A block holding only whitespace | Treated as no content |
+
+- The block runs once. A named slot outputs nothing where it stands.
+- Block content goes into the component as HTML, like content captured by `{% set %}`. Plain variables printed with `{{ }}` inside it are still escaped.
+- To reuse the same content on many pages, define it with `{% macro %}` and call it inside the block.
+- These slots are places for content. `slot_class` / `slots={…}` in the next section are insertion points for styling inner layers; they're a different thing.
 
 ## Styling inner layers
 

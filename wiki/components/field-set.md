@@ -24,6 +24,21 @@ cg_field_set(legend, items=[], description=, description_id=, disabled=, hide_le
 
 關於樣板的跳脫、`attrs` 與嚴格參數，見[樣板函式與屬性](./templates)。
 
+## 用 call 區塊放內容
+
+要放很多個元件時，可以把內容直接寫在 `{% call %}…{% endcall %}` 區塊裡，輸出跟用參數傳入相同。
+
+```jinja
+{% call cg_field_set("聯絡方式") %}
+    {{ cg_text_input("phone", label="電話") }}
+    {{ cg_text_input("email", label="電子郵件", type="email") }}
+{% endcall %}
+```
+
+這個元件沒有具名 slot，區塊內容全部放進主要內容。
+
+規則與注意事項見[樣板函式與屬性](./templates#用-call-區塊放內容)。
+
 ## 輸出
 
 以下是上面 Rust 範例的實際輸出（為了好讀加了縮排，實際輸出沒有換行）。

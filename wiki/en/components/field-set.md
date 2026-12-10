@@ -24,6 +24,21 @@ cg_field_set(legend, items=[], description=, description_id=, disabled=, hide_le
 
 For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).
 
+## Content in a call block
+
+With many components inside, write the content in a `{% call %}…{% endcall %}` block; the output is the same as passing it as a parameter.
+
+```jinja
+{% call cg_field_set("聯絡方式") %}
+    {{ cg_text_input("phone", label="電話") }}
+    {{ cg_text_input("email", label="電子郵件", type="email") }}
+{% endcall %}
+```
+
+This component has no named slots: the whole block becomes its main content.
+
+Rules and caveats: [Template functions & attributes](./templates#content-in-a-call-block).
+
 ## Output
 
 This is the actual output of the Rust example above (indented for reading; the real output has no line breaks).

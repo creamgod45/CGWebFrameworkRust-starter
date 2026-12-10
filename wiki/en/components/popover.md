@@ -19,10 +19,24 @@ Floating content positioned next to its trigger.
 Signature:
 
 ```text
-cg_popover(trigger, body, id=, title=, label=, placement=, align=, width=, offset=, open=, dismissible=, close_label=, state_key=, scope=, attrs={})
+cg_popover(trigger, body?, id=, title=, label=, placement=, align=, width=, offset=, open=, dismissible=, close_label=, state_key=, scope=, attrs={})
 ```
 
 For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).
+
+## Content in a call block
+
+With many components inside, write the content in a `{% call %}…{% endcall %}` block; the output is the same as passing it as a parameter.
+
+```jinja
+{% call cg_popover(cg_button("說明"), title="運費") %}
+    <p>滿 NT$1,000 免運，離島另計。</p>
+{% endcall %}
+```
+
+This component has no named slots: the whole block becomes its main content.
+
+Rules and caveats: [Template functions & attributes](./templates#content-in-a-call-block).
 
 ## Output
 

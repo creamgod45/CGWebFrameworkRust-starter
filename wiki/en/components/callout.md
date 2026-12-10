@@ -19,10 +19,27 @@ A supplementary note set beside the content.
 Signature:
 
 ```text
-cg_callout(message, title=, type=, icon=, dismissible=, close_label=, visibility_state=, actions=[], attrs={})
+cg_callout(message?, title=, type=, icon=, dismissible=, close_label=, visibility_state=, actions=[], attrs={})
 ```
 
 For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).
+
+## Content in a call block
+
+With many components inside, write the content in a `{% call %}…{% endcall %}` block; the output is the same as passing it as a parameter.
+
+```jinja
+{% call cg_callout(title="提示", type="info") %}
+    匯入前請先確認欄位對應。
+    {% call cg_slot("actions") %}
+        {{ cg_link("看說明", "/docs/import") }}
+    {% endcall %}
+{% endcall %}
+```
+
+Inside the block, `{% call cg_slot("name") %}…{% endcall %}` marks a named slot; everything else is the default slot. This component's named slots: `actions`.
+
+Rules and caveats: [Template functions & attributes](./templates#content-in-a-call-block).
 
 ## Output
 

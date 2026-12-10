@@ -19,10 +19,29 @@
 函式簽名：
 
 ```text
-cg_modal(name, title=, description=, label=, variant=, body=, static_backdrop=, autofocus=, close_button=, attrs={})
+cg_modal(name, title=, description=, label=, variant=, body=, footer=, static_backdrop=, autofocus=, close_button=, attrs={})
 ```
 
 關於樣板的跳脫、`attrs` 與嚴格參數，見[樣板函式與屬性](./templates)。
+
+## 用 call 區塊放內容
+
+要放很多個元件時，可以把內容直接寫在 `{% call %}…{% endcall %}` 區塊裡，輸出跟用參數傳入相同。
+
+```jinja
+{% call cg_modal("confirm-delete", title="刪除訂單") %}
+    <p>刪除後無法復原。</p>
+    {{ cg_text_input("reason", label="原因") }}
+    {% call cg_slot("footer") %}
+        {{ cg_button("取消", variant="ghost", closes="confirm-delete") }}
+        {{ cg_button("刪除", color="danger") }}
+    {% endcall %}
+{% endcall %}
+```
+
+區塊裡用 `{% call cg_slot("名稱") %}…{% endcall %}` 標出具名 slot，其餘內容是預設 slot。這個元件的具名 slot：`footer`。
+
+規則與注意事項見[樣板函式與屬性](./templates#用-call-區塊放內容)。
 
 ## 輸出
 

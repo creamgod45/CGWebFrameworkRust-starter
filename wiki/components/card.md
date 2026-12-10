@@ -24,6 +24,24 @@ cg_card(title=, description=, body=, key=, url=, image=, color=, heading_level=,
 
 關於樣板的跳脫、`attrs` 與嚴格參數，見[樣板函式與屬性](./templates)。
 
+## 用 call 區塊放內容
+
+要放很多個元件時，可以把內容直接寫在 `{% call %}…{% endcall %}` 區塊裡，輸出跟用參數傳入相同。
+
+```jinja
+{% call cg_card(title="方案") %}
+    <p>適合小型團隊</p>
+    {{ cg_badge("熱門", color="success") }}
+    {% call cg_slot("actions") %}
+        {{ cg_button("選擇方案") }}
+    {% endcall %}
+{% endcall %}
+```
+
+區塊裡用 `{% call cg_slot("名稱") %}…{% endcall %}` 標出具名 slot，其餘內容是預設 slot。這個元件的具名 slot：`actions`。
+
+規則與注意事項見[樣板函式與屬性](./templates#用-call-區塊放內容)。
+
 ## 輸出
 
 以下是上面 Rust 範例的實際輸出（為了好讀加了縮排，實際輸出沒有換行）。

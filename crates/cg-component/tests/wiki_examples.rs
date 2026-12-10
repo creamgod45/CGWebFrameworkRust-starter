@@ -2487,3 +2487,147 @@ fn hero_slots() {
     assert!(html.as_str().contains("p-4"), "hero slot eyebrow: {html}");
     assert!(rendered.contains("p-4"), "hero template slot eyebrow: {rendered}");
 }
+
+#[test]
+fn card_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "card-call",
+        &html,
+        r####"{% call cg_card(title="方案") %}
+    <p>適合小型團隊</p>
+    {{ cg_badge("熱門", color="success") }}
+    {% call cg_slot("actions") %}
+        {{ cg_button("選擇方案") }}
+    {% endcall %}
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "card: {rendered}");
+    assert!(rendered.contains("__actions"), "card actions: {rendered}");
+}
+
+#[test]
+fn modal_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "modal-call",
+        &html,
+        r####"{% call cg_modal("confirm-delete", title="刪除訂單") %}
+    <p>刪除後無法復原。</p>
+    {{ cg_text_input("reason", label="原因") }}
+    {% call cg_slot("footer") %}
+        {{ cg_button("取消", variant="ghost", closes="confirm-delete") }}
+        {{ cg_button("刪除", color="danger") }}
+    {% endcall %}
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "modal: {rendered}");
+    assert!(rendered.contains("cg-modal-foot"), "modal footer: {rendered}");
+}
+
+#[test]
+fn drawer_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "drawer-call",
+        &html,
+        r####"{% call cg_drawer("filters", side="right", title="篩選") %}
+    {{ cg_text_input("q", label="關鍵字") }}
+    {{ cg_date_input("from", label="開始日期") }}
+    {% call cg_slot("footer") %}
+        {{ cg_button("套用", type="submit") }}
+    {% endcall %}
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "drawer: {rendered}");
+    assert!(rendered.contains("cg-modal-foot"), "drawer footer: {rendered}");
+}
+
+#[test]
+fn alert_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "alert-call",
+        &html,
+        r####"{% call cg_alert(title="已儲存", type="success") %}
+    變更已套用到 <strong>3</strong> 筆訂單。
+    {% call cg_slot("actions") %}
+        {{ cg_button("復原", variant="ghost", size="sm") }}
+    {% endcall %}
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "alert: {rendered}");
+    assert!(rendered.contains("__actions"), "alert actions: {rendered}");
+}
+
+#[test]
+fn callout_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "callout-call",
+        &html,
+        r####"{% call cg_callout(title="提示", type="info") %}
+    匯入前請先確認欄位對應。
+    {% call cg_slot("actions") %}
+        {{ cg_link("看說明", "/docs/import") }}
+    {% endcall %}
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "callout: {rendered}");
+    assert!(rendered.contains("__actions"), "callout actions: {rendered}");
+}
+
+#[test]
+fn popover_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "popover-call",
+        &html,
+        r####"{% call cg_popover(cg_button("說明"), title="運費") %}
+    <p>滿 NT$1,000 免運，離島另計。</p>
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "popover: {rendered}");
+}
+
+#[test]
+fn field_set_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "field-set-call",
+        &html,
+        r####"{% call cg_field_set("聯絡方式") %}
+    {{ cg_text_input("phone", label="電話") }}
+    {{ cg_text_input("email", label="電子郵件", type="email") }}
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "field-set: {rendered}");
+}
+
+#[test]
+fn stack_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "stack-call",
+        &html,
+        r####"{% call cg_stack(direction="row", gap="sm") %}
+    {{ cg_button("儲存") }}
+    {{ cg_button("取消", variant="ghost") }}
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "stack: {rendered}");
+}
+
+#[test]
+fn schema_call_block() {
+    let html = Html::raw(String::from("call block"));
+    let rendered = check(
+        "schema-call",
+        &html,
+        r####"{% call cg_schema(kind="form", action="/orders") %}
+    {{ cg_text_input("number", label="訂單編號") }}
+    {{ cg_button("送出", type="submit") }}
+{% endcall %}"####,
+    );
+    assert!(!rendered.contains("{% call"), "schema: {rendered}");
+}

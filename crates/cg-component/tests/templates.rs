@@ -396,7 +396,9 @@ fn render_object_lists_the_permissions_it_accepts() {
         .render_str(r#"{{ cg_render_object("x", allow=["Render"]) }}"#, ())
         .unwrap_err();
     assert!(
-        error.to_string().contains("不認得的權限：Render；可用：render, state:read, state:write"),
+        error
+            .to_string()
+            .contains("不認得的權限：Render；可用：render, state:read, state:write"),
         "{error}"
     );
 }

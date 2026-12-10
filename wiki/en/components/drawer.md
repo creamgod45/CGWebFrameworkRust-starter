@@ -19,10 +19,28 @@ A drawer that slides in from the side.
 Signature:
 
 ```text
-cg_drawer(name, side=, title=, description=, label=, body=, static_backdrop=, close_button=, attrs={})
+cg_drawer(name, side=, title=, description=, label=, body=, footer=, static_backdrop=, close_button=, attrs={})
 ```
 
 For escaping, `attrs` and strict parameters, see [Template functions & attributes](./templates).
+
+## Content in a call block
+
+With many components inside, write the content in a `{% call %}…{% endcall %}` block; the output is the same as passing it as a parameter.
+
+```jinja
+{% call cg_drawer("filters", side="right", title="篩選") %}
+    {{ cg_text_input("q", label="關鍵字") }}
+    {{ cg_date_input("from", label="開始日期") }}
+    {% call cg_slot("footer") %}
+        {{ cg_button("套用", type="submit") }}
+    {% endcall %}
+{% endcall %}
+```
+
+Inside the block, `{% call cg_slot("name") %}…{% endcall %}` marks a named slot; everything else is the default slot. This component's named slots: `footer`.
+
+Rules and caveats: [Template functions & attributes](./templates#content-in-a-call-block).
 
 ## Output
 

@@ -83,6 +83,15 @@ def write_tests():
             f"    let rendered = check(\"{c['id']}-slots\", &html, r####\"{jinja}\"####);\n"
             f"{checks}}}\n"
         )
+    for id, (named, jinja) in CALL_BLOCKS.items():
+        out.append(
+            f"\n#[test]\nfn {id.replace('-', '_')}_call_block() {{\n"
+            f"    let html = Html::raw(String::from(\"call block\"));\n"
+            f"    let rendered = check(\"{id}-call\", &html, r####\"{jinja}\"####);\n"
+            f"    assert!(!rendered.contains(\"{{% call\"), \"{id}: {{rendered}}\");\n"
+            + "".join(f"    assert!(rendered.contains(\"{SLOT_MARKERS[n]}\"), \"{id} {n}: {{rendered}}\");\n" for n in named)
+            + "}\n"
+        )
     TESTS.write_text("".join(out))
     print(f"wrote {TESTS.relative_to(ROOT)} ({len(C)} examples)")
 
@@ -129,6 +138,95 @@ def catalog():
     for m in re.finditer(r'builtin!\(\s*"([\w-]+)",\s*"(\w+)",\s*"(\w+)",\s*"(\w+)"', text):
         found[m.group(1)] = dict(module=m.group(3), template=m.group(4))
     return found
+
+
+# Containers that take a `{% call %}` block: (named content slots, example). The examples are
+# rendered by wiki_examples.rs, so each one has to work.
+CALL_BLOCKS = {
+    "card": (["actions"], """{% call cg_card(title="方案") %}
+    <p>適合小型團隊</p>
+    {{ cg_badge("熱門", color="success") }}
+    {% call cg_slot("actions") %}
+        {{ cg_button("選擇方案") }}
+    {% endcall %}
+{% endcall %}"""),
+    "modal": (["footer"], """{% call cg_modal("confirm-delete", title="刪除訂單") %}
+    <p>刪除後無法復原。</p>
+    {{ cg_text_input("reason", label="原因") }}
+    {% call cg_slot("footer") %}
+        {{ cg_button("取消", variant="ghost", closes="confirm-delete") }}
+        {{ cg_button("刪除", color="danger") }}
+    {% endcall %}
+{% endcall %}"""),
+    "drawer": (["footer"], """{% call cg_drawer("filters", side="right", title="篩選") %}
+    {{ cg_text_input("q", label="關鍵字") }}
+    {{ cg_date_input("from", label="開始日期") }}
+    {% call cg_slot("footer") %}
+        {{ cg_button("套用", type="submit") }}
+    {% endcall %}
+{% endcall %}"""),
+    "alert": (["actions"], """{% call cg_alert(title="已儲存", type="success") %}
+    變更已套用到 <strong>3</strong> 筆訂單。
+    {% call cg_slot("actions") %}
+        {{ cg_button("復原", variant="ghost", size="sm") }}
+    {% endcall %}
+{% endcall %}"""),
+    "callout": (["actions"], """{% call cg_callout(title="提示", type="info") %}
+    匯入前請先確認欄位對應。
+    {% call cg_slot("actions") %}
+        {{ cg_link("看說明", "/docs/import") }}
+    {% endcall %}
+{% endcall %}"""),
+    "popover": ([], """{% call cg_popover(cg_button("說明"), title="運費") %}
+    <p>滿 NT$1,000 免運，離島另計。</p>
+{% endcall %}"""),
+    "field-set": ([], """{% call cg_field_set("聯絡方式") %}
+    {{ cg_text_input("phone", label="電話") }}
+    {{ cg_text_input("email", label="電子郵件", type="email") }}
+{% endcall %}"""),
+    "stack": ([], """{% call cg_stack(direction="row", gap="sm") %}
+    {{ cg_button("儲存") }}
+    {{ cg_button("取消", variant="ghost") }}
+{% endcall %}"""),
+    "schema": ([], """{% call cg_schema(kind="form", action="/orders") %}
+    {{ cg_text_input("number", label="訂單編號") }}
+    {{ cg_button("送出", type="submit") }}
+{% endcall %}"""),
+}
+
+SLOT_MARKERS = {"footer": "cg-modal-foot", "actions": "__actions"}
+
+CALL_TEXT = {
+    "zh": dict(
+        title="用 call 區塊放內容",
+        intro="要放很多個元件時，可以把內容直接寫在 `{% call %}…{% endcall %}` 區塊裡，輸出跟用參數傳入相同。",
+        named="區塊裡用 `{% call cg_slot(\"名稱\") %}…{% endcall %}` 標出具名 slot，其餘內容是預設 slot。這個元件的具名 slot：",
+        none="這個元件沒有具名 slot，區塊內容全部放進主要內容。",
+        more="規則與注意事項見[樣板函式與屬性](./templates#用-call-區塊放內容)。",
+    ),
+    "en": dict(
+        title="Content in a call block",
+        intro="With many components inside, write the content in a `{% call %}…{% endcall %}` block; the output is the same as passing it as a parameter.",
+        named="Inside the block, `{% call cg_slot(\"name\") %}…{% endcall %}` marks a named slot; everything else is the default slot. This component's named slots:",
+        none="This component has no named slots: the whole block becomes its main content.",
+        more="Rules and caveats: [Template functions & attributes](./templates#content-in-a-call-block).",
+    ),
+}
+
+
+def call_section(lang, c):
+    if c["id"] not in CALL_BLOCKS:
+        return ""
+    t = CALL_TEXT[lang]
+    named, jinja = CALL_BLOCKS[c["id"]]
+    names = ", ".join(f"`{n}`" for n in named)
+    if not named:
+        lead = t["none"]
+    elif lang == "zh":
+        lead = f"{t['named']}{names}。"
+    else:
+        lead = f"{t['named']} {names}."
+    return f"## {t['title']}\n\n{t['intro']}\n\n```jinja\n{jinja}\n```\n\n{lead}\n\n{t['more']}\n\n"
 
 
 def slots_of(module, struct):
@@ -316,6 +414,7 @@ def page(lang, c, cat, module_info):
     out.append(f"## {t['rust']}\n\n<<< @/../crates/cg-component/tests/wiki_examples.rs#{c['id']}{{rust}}\n\n")
     out.append(f"## {t['tmpl']}\n\n```jinja\n{c['jinja']}\n```\n\n{t['sig']}：\n\n" if lang == "zh" else f"## {t['tmpl']}\n\n```jinja\n{c['jinja']}\n```\n\n{t['sig']}:\n\n")
     out.append(f"```text\n{template_signature(module_info['template'])}\n```\n\n{t['guide']}\n\n")
+    out.append(call_section(lang, c))
     out.append(f"## {t['output']}\n\n{t['output_note']}\n\n```html\n{html}\n```\n\n")
     out.append(slot_section(lang, c, module_info, (HTML_DIR / f"{c['id']}.html").read_text()))
     notes = c.get("notes_zh" if lang == "zh" else "notes_en")
